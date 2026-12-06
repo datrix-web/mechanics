@@ -234,20 +234,6 @@ export function loadBodyBase(body, urlBase = '../assets/models/'){
 }
 
 /* Fit a base mesh to a model's real dimensions and split it into teardown parts. */
-const SIL_N = 48;
-function sampleSil(sil, u){
-  if (!sil || !sil.length) return 1;
-  if (u <= sil[0][0]) return sil[0][1];
-  for (let i=1;i<sil.length;i++){
-    if (u <= sil[i][0]){
-      const [u0,v0] = sil[i-1], [u1,v1] = sil[i];
-      const k = (u - u0) / Math.max(1e-6, u1 - u0);
-      return v0 + (v1 - v0) * k;
-    }
-  }
-  return sil[sil.length-1][1];
-}
-
 /* Fit a licensed base mesh to a model: real dimensions plus that model's side silhouette. */
 export function fitBodyMesh(src, spec, mats){
   const root = src.clone(true);
@@ -274,60 +260,10 @@ export function fitBodyMesh(src, spec, mats){
   const isInWheel = (o) => wheelNodes.some(w => { let p = o; while (p) { if (p === w) return true; p = p.parent; } return false; });
   root.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !isInWheel(o)) bodyMeshes.push(o); });
 
-  // base top profile (0 = front .. 1 = rear)
-  const prof = new Float32Array(SIL_N).fill(-Infinity);
-  const v = new THREE.Vector3();
-  bodyMeshes.forEach(o => {
-    const pos = o.geometry.attributes.position;
-    for (let i=0;i<pos.count;i++){
-      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-      let u = (v.z - zLo) / len0;
-      if (!frontIsLow) u = 1 - u;
-      const b = Math.min(SIL_N-1, Math.max(0, Math.round(u*(SIL_N-1))));
-      if (v.y > prof[b]) prof[b] = v.y;
-    }
-  });
-  for (let i=0;i<SIL_N;i++) if (!isFinite(prof[i])) prof[i] = bb0.max.y;
-
-  const sil = (spec.sil && spec.useSil) ? spec.sil : null;
-  const inv = new THREE.Matrix4();
-
-  if (sil){
-    const belt = 0.55 * spec.H;                      // blend starts at the beltline
-    bodyMeshes.forEach(o => {
-      const pos = o.geometry.attributes.position;
-      inv.copy(o.matrixWorld).invert();
-      for (let i=0;i<pos.count;i++){
-        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-        let u = (v.z - zLo) / len0;
-        if (!frontIsLow) u = 1 - u;
-        const b = Math.min(SIL_N-1, Math.max(0, Math.round(u*(SIL_N-1))));
-        const baseTop = Math.max(1e-3, prof[b] - yFloor);
-        const targetTop = sampleSil(sil, u) * spec.H;
-        const ratio = targetTop / baseTop;             // >1 taller, <1 lower
-        // pure vertical stretch per station: neighbours move together, so parts stay joined
-        v.y = yFloor + Math.max(0, v.y - yFloor) * ratio;
-        v.applyMatrix4(inv);
-        pos.setXYZ(i, v.x, v.y, v.z);
-      }
-      pos.needsUpdate = true;
-      o.geometry.computeVertexNormals();
-    });
-    // wheels: uniform scale to the model's wheel radius, on its wheelbase, on the floor
-    const frontZ = zLo + 0.185 * spec.L;
-    wheelNodes.forEach(w => {
-      const bb = new THREE.Box3().setFromObject(w);
-      const r = Math.max(0.05, (bb.max.y - bb.min.y) / 2);
-      const k = spec.wr / r;
-      w.scale.multiplyScalar(k);
-      const isFront = /wheel_?f/i.test(w.name || '');
-      w.position.z = isFront ? frontZ : frontZ + spec.wb;
-      w.position.x *= (spec.W / size0.x) * 0.98;
-      w.position.y = yFloor + spec.wr;
-    });
-  } else {
-    root.scale.set(spec.W / size0.x, spec.H / size0.y, spec.L / size0.z);
-  }
+  // Per-model shape = the licensed shell scaled to that model's real width, height and length.
+  // A per-vertex silhouette warp was tried twice and rejected: it tears the shell.
+  root.scale.set(spec.W / size0.x, spec.H / size0.y, spec.L / size0.z);
+  root.updateMatrixWorld(true);
 
   // exterior panels in the model's colour
   const tally = new Map();
