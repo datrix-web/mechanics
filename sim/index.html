@@ -99,7 +99,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=35';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=36';
 import { MODELS } from '../assets/models.js?v=6d3d9195';
 
 const canvas = document.getElementById('c3d');
@@ -113,14 +113,26 @@ let autoSpin = false;
 const typeBar = document.getElementById('types');
 const mksel = document.getElementById('mksel');
 const mspec = document.getElementById('mspec');
-const PAINTS = [0xc9cdd3, 0x1b2f52, 0xe9ebee, 0x8c1f24, 0x3c4147, 0x2b5f4a,
-                0xb0b5bc, 0x1a1d22, 0x6b7078, 0x24354d, 0x8a7a5c, 0xd6d9dd];
+function hsl2hex(h, s, l){
+  s/=100; l/=100;
+  const k = n => (n + h/30) % 12;
+  const a = s * Math.min(l, 1-l);
+  const f = n => l - a * Math.max(-1, Math.min(Math.min(k(n)-3, 9-k(n)), 1));
+  return (Math.round(f(0)*255) << 16) | (Math.round(f(8)*255) << 8) | Math.round(f(4)*255);
+}
+// every model gets its own hue (golden-angle steps) so two cars never share a colour,
+// and a make keeps a family look by starting from a fixed hue offset per make
+const MAKE_HUE = {};
 function paintFor(m){
   const i = MODELS.indexOf(m);
-  if (i >= 0) return PAINTS[i % PAINTS.length];
-  let h = 0; const k = String(m);
-  for (let j = 0; j < k.length; j++) h = (h * 31 + k.charCodeAt(j)) | 0;
-  return PAINTS[Math.abs(h) % PAINTS.length];
+  const key = m.make || '';
+  if (!(key in MAKE_HUE)) MAKE_HUE[key] = (Object.keys(MAKE_HUE).length * 47) % 360;
+  const base = MAKE_HUE[key];
+  const step = i >= 0 ? i : 0;
+  const h = (base + step * 137.508) % 360;
+  const sat = 34 + ((step * 17) % 26);        // 34-60%
+  const lig = 34 + ((step * 11) % 18);        // 34-52%
+  return hsl2hex(h, sat, lig);
 }
 function specFor(m){
   return { body:m.body, mesh:m.mesh, L:m.L/1000, W:m.W/1000, H:m.H/1000, wb:m.wb/1000,
