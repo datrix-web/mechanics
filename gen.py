@@ -42,7 +42,9 @@ def head(title, desc, root, active=None, extra=""):
 <link rel="stylesheet" href="{root}assets/style.css">
 {extra}
 </head>
-<body>"""
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+"""
 
 def nav(active, root):
     items = [("", "الرئيسية", "home")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
@@ -66,6 +68,7 @@ def footer(root):
 <div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
 </footer>
 <script src="{root}assets/app.js" defer></script>
+<script src="{root}assets/motion.js" defer></script>
 </body></html>"""
 
 def render_blocks(blocks):
