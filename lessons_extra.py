@@ -500,7 +500,7 @@ EXTRA.append({
 
 # ---------------- BATCH 4 ----------------
 EXTRA.append({
- "slug":"brakes","section":"mechanics","level":"متوسط","minutes":11,"hot":True,
+ "slug":"brakes","audio_len":"0:52","section":"mechanics","level":"متوسط","minutes":11,"hot":True,
  "title":"الفرامل: من الدواسة للعجلة بالحساب",
  "sub":"هيدروليك، سيرفو، ABS، وأرقام بتقولك الطنبورة والفحمة خلصوا ولا لسه.",
  "blocks":[
@@ -542,7 +542,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"suspension-steering","section":"mechanics","level":"متوسط","minutes":11,
+ "slug":"suspension-steering","audio_len":"0:42","section":"mechanics","level":"متوسط","minutes":11,
  "title":"العفشة والتوجيه: إيه اللي بيمسك العربية على الأرض",
  "sub":"ماكفرسون، ذراعين، طورسيون — وزوايا العجل اللي بتاكل الكاوتش لو غلطت.",
  "blocks":[
@@ -582,7 +582,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"fuel-injection","section":"mechanics","level":"متقدم","minutes":12,
+ "slug":"fuel-injection","audio_len":"0:51","section":"mechanics","level":"متقدم","minutes":12,
  "title":"الوقود والحقن: من التنك للبخاخ",
  "sub":"ضغط، نبضة، وأرقام البنزين اللي بتفرق بين عربية سليمة وعربية بتقطع.",
  "blocks":[
