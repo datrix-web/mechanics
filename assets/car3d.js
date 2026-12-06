@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { RGBELoader } from './vendor/RGBELoader.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
 
 export const TYPES = {
   sedan:  {ar:'سيدان', L:4.68, W:1.82, H:1.44, wb:2.72, wr:0.33, ww:0.24, clear:0.14, paint:0x1e5fa8, cab:[0.33,0.80],
@@ -197,6 +198,62 @@ function lerpKeys(keys, t){
 }
 
 /* ---------- car builder ---------- */
+/* ---------- licensed CC BY 4.0 base meshes (vinish.dev) ---------- */
+export const MESH_BASE = { sedan:'executive-sedan', suv:'luxury-suv', hatch:'hot-hatchback' };
+const _gltfLoader = new GLTFLoader();
+const _meshCache = {};
+
+export function loadBodyBase(body, urlBase = '../assets/models/'){
+  const name = MESH_BASE[body] || MESH_BASE.sedan;
+  if (_meshCache[name]) return Promise.resolve(_meshCache[name]);
+  return new Promise((resolve, reject) => {
+    _gltfLoader.load(urlBase + name + '.glb',
+      g => { _meshCache[name] = g.scene; resolve(g.scene); },
+      undefined,
+      err => reject(err));
+  });
+}
+
+/* Fit a base mesh to a model's real dimensions and split it into teardown parts. */
+export function fitBodyMesh(src, spec, mats){
+  const root = src.clone(true);
+  const bb0 = new THREE.Box3().setFromObject(root);
+  const size = bb0.getSize(new THREE.Vector3());
+  const center = bb0.getCenter(new THREE.Vector3());
+  root.position.sub(center);                       // origin at model centre
+
+  const sL = spec.L / size.z, sW = spec.W / size.x, sH = spec.H / size.y;
+  root.scale.set(sW, sH, sL);
+
+  // keep wheels circular: undo the length/width stretch on wheel meshes
+  const wheelMeshes = [], glassMeshes = [], rest = [];
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const n = (o.name || '') + '|' + (o.parent && o.parent.name || '');
+    if (/wheel|tyre|tire|rim/i.test(n)) { wheelMeshes.push(o); o.scale.set(sH/sW, 1, sH/sL); }
+    else if (/glass|window|windshield|screen/i.test(n)) glassMeshes.push(o);
+    else rest.push(o);
+  });
+
+  // repaint the body shell in the model's colour, keep chrome/glass/tyres as authored
+  rest.forEach(o => {
+    const m = o.material;
+    if (!m) return;
+    const nm = (m.name || '').toLowerCase();
+    if (/paint|body|car|blue|red|white|black|grey|gray|silver/i.test(nm) || m.metalness !== undefined) {
+      if (!/glass|chrome|tyre|tire|rim|seat|leather|light|lamp|plastic|rubber|trim/i.test(nm)) {
+        o.material = mats.paint;
+      }
+    }
+    o.castShadow = true; o.receiveShadow = true;
+  });
+
+  const wrap = new THREE.Group();
+  wrap.add(root);
+  wrap.rotation.y = Math.PI / 2;                   // length along X, like the procedural car
+  return { root: wrap, wheelMeshes, glassMeshes, rest };
+}
+
 export function buildCar(spec, mats){
   const T = (typeof spec === 'string') ? TYPES[spec]
           : Object.assign({}, TYPES[spec.body] || TYPES.sedan, spec);
