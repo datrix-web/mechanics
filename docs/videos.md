@@ -42,3 +42,18 @@ and a dot on the part it names. Arabic is shaped by libass, so no image renderin
 Labels are pure Arabic; Latin inside an Arabic label (e.g. "ECU") reorders badly in libass, so the
 engine control unit is written "الكنترول" in callouts. Callouts are composited over the photo video
 with a second `subtitles=` filter, after the narration captions.
+
+### overheating assets (in progress, Wikimedia Commons)
+
+| file | Commons title | author | licence | source |
+|---|---|---|---|---|
+| gauge.jpg | Close-up of temperature gauge on car dashboard (49006317368).jpg | Ivan Radic | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Close-up_of_temperature_gauge_on_car_dashboard_(49006317368).jpg |
+| thermostat.jpg | Replacement Thermostat.jpg | Hoikka1 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Replacement_Thermostat.jpg |
+| radiator-cap.jpg | Tappo pressurizzato per radiatore.jpg | A7N8X | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tappo_pressurizzato_per_radiatore.jpg |
+| coolant-level.jpg | Antifreeze in the radiator.jpg | EvelynGiggles | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Antifreeze_in_the_radiator.jpg |
+
+Rejected after looking at the full-size file (recorded so they are not reused):
+"Water pump.jpg" (Sze Ning) is a hand pump in a field, not an engine pump; "Radiator.jpg" (Daryl Mitchell)
+is a cast-iron house radiator; "Automobile radiator.jpg" and "Honeycomb radiator tubes.jpg" are
+529 px and 381 px and the second is a line drawing. Still needed: a real car radiator in an engine bay
+and a real engine water pump.
