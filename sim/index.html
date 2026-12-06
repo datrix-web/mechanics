@@ -99,7 +99,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=37';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=38';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
@@ -236,20 +236,27 @@ function load(spec){
       document.body.dataset.mesh = 'ok';
     }).catch(err => { console.warn('mesh base failed', err); document.body.dataset.mesh = 'fail'; });
   }
-  controls.target.set(0, 0.7, 0);
-  const _L = T.L || 4.6, _W = T.W || 1.8;
+  const _L = T.L || 4.6, _W = T.W || 1.8, _H = T.H || 1.45;
   if (contact) contact.scale.set(_L * 1.55, _W * 2.0, 1);
-  const d = Math.max(7.4, _L * 1.95);
+  // frame the car from its real size and the canvas shape: the old fixed distance left a 4.6 m
+  // car small in a wide frame, and clipped it badly in portrait on a phone
+  const aspect = Math.max(0.42, (canvas.clientWidth || 1) / Math.max(1, canvas.clientHeight));
+  const fov = aspect < 1.05 ? Math.min(52, 30 * (1.05 / aspect)) : 30;
+  camera.fov = fov; camera.updateProjectionMatrix();
+  const halfV = Math.tan((fov * Math.PI / 180) / 2);
+  const d = Math.max((_L / 0.80) / (2 * halfV * aspect), (_H / 0.50) / (2 * halfV), 5.0);
+  controls.maxDistance = Math.max(17, d * 2.2);
+  controls.target.set(0, _H * 0.46, 0);
   // deterministic camera presets for comparison shots: ?view=side|front|three
   const _view = new URLSearchParams(location.search).get('view');
   if (_view === 'side'){
-    camera.position.set(0, _L * 0.30, d * 1.12);
-    controls.target.set(0, _L * 0.16, 0);
+    camera.position.set(0, _H * 0.95, d);
+    controls.target.set(0, _H * 0.46, 0);
   } else if (_view === 'front'){
-    camera.position.set(d * 1.12, _L * 0.30, 0);
-    controls.target.set(0, _L * 0.16, 0);
+    camera.position.set(d, _H * 0.95, 0);
+    controls.target.set(0, _H * 0.46, 0);
   } else {
-    camera.position.set(d * 0.66, _L * 0.60, d * 0.78);
+    camera.position.set(d * 0.60, _H * 1.75, d * 0.72);
   }
   controls.update();
 }
