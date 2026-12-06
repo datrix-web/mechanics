@@ -97,7 +97,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=18';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=19';
 import { MODELS } from '../assets/models.js?v=17';
 
 const canvas = document.getElementById('c3d');
@@ -171,7 +171,8 @@ function load(spec){
   document.getElementById('expv').textContent = '0%';
   applyExplode();
   buildPartList();
-  if (typeof spec !== 'string' && spec && spec.body){
+  const _useMesh = new URLSearchParams(location.search).get('mesh') === '1';
+  if (_useMesh && typeof spec !== 'string' && spec && spec.body){
     const mats2 = makeMaterials(spec.paint || 0xc9cdd3);
     loadBodyBase(spec.body).then(base => {
       if (current !== built) return;
