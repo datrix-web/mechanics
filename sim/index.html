@@ -99,7 +99,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=36';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=37';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
@@ -342,8 +342,15 @@ function resize(){
 }
 window.addEventListener('resize', resize);
 
+let canvasVisible = true;
+if ('IntersectionObserver' in window){
+  new IntersectionObserver(es => { canvasVisible = es[0].isIntersecting; }, {threshold: 0.01}).observe(canvas);
+}
 function tick(){
   requestAnimationFrame(tick);
+  // stop drawing when the viewer is scrolled out of view or the tab is hidden: phones were
+  // burning battery redrawing a canvas nobody could see
+  if (!canvasVisible || document.hidden) return;
   if (autoSpin) current && (current.car.rotation.y += 0.0035);
   controls.update();
   renderer.render(scene, camera);

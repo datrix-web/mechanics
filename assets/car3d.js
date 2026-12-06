@@ -51,8 +51,9 @@ export const PART_INFO = {
 };
 
 export function createViewer(canvas) {
-  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const smallScreen = Math.min(innerWidth, innerHeight) < 760 || /Mobi|Android/i.test(navigator.userAgent);
+  const renderer = new THREE.WebGLRenderer({canvas, antialias: !smallScreen, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, smallScreen ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.28;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -77,13 +78,13 @@ export function createViewer(canvas) {
   const hemi = new THREE.HemisphereLight(0xdfe9f5, 0x0b1018, 1.1); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffffff, 3.6);
   key.position.set(6, 9, 5); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(smallScreen ? 1024 : 2048, smallScreen ? 1024 : 2048);
   key.shadow.camera.near = 1; key.shadow.camera.far = 32;
   key.shadow.camera.left = -9; key.shadow.camera.right = 9;
   key.shadow.camera.top = 9; key.shadow.camera.bottom = -9;
   key.shadow.bias = -0.0004;
-  key.shadow.radius = 3.5;
-  key.shadow.blurSamples = 16;
+  key.shadow.radius = smallScreen ? 2.5 : 3.5;
+  key.shadow.blurSamples = smallScreen ? 8 : 16;
   scene.add(key);
   const rim = new THREE.DirectionalLight(0x66b8ff, 3.0); rim.position.set(-7, 4.5, -6); scene.add(rim);
   const fill = new THREE.DirectionalLight(0x88c8ff, 1.0); fill.position.set(0, 2.5, 8); scene.add(fill);
