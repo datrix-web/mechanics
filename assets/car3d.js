@@ -53,7 +53,7 @@ export function createViewer(canvas) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.35;
+  renderer.toneMappingExposure = 1.12;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -105,9 +105,9 @@ export function createViewer(canvas) {
 
 export function makeMaterials(paintHex) {
   return {
-    paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.55, roughness:0.30, clearcoat:1, clearcoatRoughness:0.06, envMapIntensity:1.4}),
+    paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.12, roughness:0.34, clearcoat:1, clearcoatRoughness:0.05, envMapIntensity:1.0}),
     paintDark: new THREE.MeshPhysicalMaterial({color:0x0a0d12, metalness:0.4, roughness:0.5, clearcoat:0.5, envMapIntensity:0.8}),
-    glass: new THREE.MeshPhysicalMaterial({color:0x1b2836, metalness:0.0, roughness:0.03, transparent:true, opacity:0.62, envMapIntensity:3.0, clearcoat:1, clearcoatRoughness:0.03, side:THREE.DoubleSide}),
+    glass: new THREE.MeshPhysicalMaterial({color:0x0d1622, metalness:0.0, roughness:0.03, transparent:true, opacity:0.55, envMapIntensity:2.2, clearcoat:1, clearcoatRoughness:0.03, side:THREE.DoubleSide}),
     chrome: new THREE.MeshStandardMaterial({color:0xc8d6e6, metalness:1, roughness:0.12, envMapIntensity:1.6}),
     rubber: new THREE.MeshStandardMaterial({color:0x0e1013, metalness:0, roughness:0.95}),
     rim: new THREE.MeshStandardMaterial({color:0x9aa9bb, metalness:1, roughness:0.22, envMapIntensity:1.5}),
@@ -278,10 +278,11 @@ export function buildCar(spec, mats){
     roofGrp.add(p);
   };
   const xa = -halfL + (c0+0.055*(c1-c0))*L, xb = -halfL + (c0+0.60*(c1-c0))*L, xc = -halfL + (c1-0.04*(c1-c0))*L;
+  const roofAt = (u) => lerpKeys(roofKeys, u);
   [-1,1].forEach(s=>{
-    pil(xa, belt-0.05, roof-0.06, s*cabW*0.93);
-    pil(xb, belt-0.05, roof-0.04, s*cabW*0.95);
-    pil(xc, belt-0.05, roof-0.06, s*cabW*0.93);
+    pil(xa, belt-0.05, roofAt(0.055)-0.015, s*cabW*0.93);
+    pil(xb, belt-0.05, roofAt(0.60)-0.015, s*cabW*0.95);
+    pil(xc, belt-0.05, roofAt(0.96)-0.015, s*cabW*0.93);
   });
   addPart('roof', roofGrp, [0, 1.75, 0]);
 
