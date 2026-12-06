@@ -96,3 +96,13 @@ no drawing and no 3D render is ever substituted.
 | maxscan-oe509-img10.jpg | MaxScan OE509 img10.jpg | Arp | Public domain | https://commons.wikimedia.org/wiki/File:MaxScan_OE509_img10.jpg |
 | maxscan-oe509-img91.jpg | MaxScan OE509 img91.jpg | Arp | Public domain | https://commons.wikimedia.org/wiki/File:MaxScan_OE509_img91.jpg |
 | obd2-datenanzeigee.jpg | OBD2 Datenanzeigee.JPG | KarleHorn | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:OBD2_Datenanzeigee.JPG |
+
+### dealer-tools assets (Wikimedia Commons)
+
+| file | Commons title | author | licence | source |
+|---|---|---|---|---|
+| young-mechanic-with-laptop-doing-car-dia.jpg | Young mechanic with laptop doing car diagnostic at automobile repair shop | Shixart1985 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Young_mechanic_with_laptop_doing_car_diagnostic_at_automobile_repair_shop.jpg |
+| young-mechanic-with-modern-laptop-doing-.jpg | Young mechanic with modern laptop doing car diagnostic at automobile repair shop | Shixart1985 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Young_mechanic_with_modern_laptop_doing_car_diagnostic_at_automobile_repair_shop.jpg |
+| tacho-vcds.jpg | Tacho VCDS.jpg | PCI-Support-Bernhard | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tacho_VCDS.jpg |
+
+The dealer-tools video also reuses the OBD-II port and MaxScan photos recorded under dtc-reading.

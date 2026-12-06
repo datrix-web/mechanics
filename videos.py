@@ -169,6 +169,12 @@ def mmss(s):
 # Videos we build ourselves from real licensed photographs (no 3D, no drawings).
 # Each entry: file under media/, poster frame, and the credit line shown under the player.
 OURS = {
+ "dealer-tools": {
+  "file": "media/dealer-tools.mp4",
+  "poster": "media/dealer-tools.jpg",
+  "title": "سكانر الوكيل: إيه اللي بيعمله زيادة — صور حقيقية",
+  "credit": "صور حقيقية من Wikimedia Commons بترخيص حر — التفاصيل في ذيل الصفحة.",
+ },
  "dtc-reading": {
   "file": "media/dtc-reading.mp4",
   "poster": "media/dtc-reading.jpg",
