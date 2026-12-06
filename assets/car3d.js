@@ -331,6 +331,20 @@ export function fitBodyMesh(src, spec, mats){
   });
   let bodyColor = null, best = 0;
   tally.forEach((val, k) => { if (val > best) { best = val; bodyColor = k; } });
+  if (bodyColor === null){
+    // nothing qualified as paint: fall back to the biggest opaque material so every car still
+    // takes the model's colour instead of keeping the donor's
+    const byKey = new Map();
+    bodyMeshes.forEach(o => {
+      const m = o.material;
+      if (!m || !m.color || (m.transparent && m.opacity < 0.95)) return;
+      const sz = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+      const k = m.color.getHex();
+      byKey.set(k, (byKey.get(k) || 0) + Math.max(1e-4, sz.x * sz.y * sz.z));
+    });
+    let best2 = 0;
+    byKey.forEach((val, k) => { if (val > best2) { best2 = val; bodyColor = k; } });
+  }
   bodyMeshes.forEach(o => {
     const m = o.material;
     if (m && m.color && bodyColor !== null && m.color.getHex() === bodyColor &&
