@@ -53,7 +53,7 @@ export function createViewer(canvas) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.28;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -73,7 +73,7 @@ export function createViewer(canvas) {
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.target.set(0, 0.78, 0);
 
-  const key = new THREE.DirectionalLight(0xffffff, 3.1);
+  const key = new THREE.DirectionalLight(0xffffff, 3.6);
   key.position.set(6, 9, 5); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.camera.near = 1; key.shadow.camera.far = 32;
@@ -81,8 +81,8 @@ export function createViewer(canvas) {
   key.shadow.camera.top = 9; key.shadow.camera.bottom = -9;
   key.shadow.bias = -0.0006;
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x66b8ff, 2.0); rim.position.set(-7, 4.5, -6); scene.add(rim);
-  const fill = new THREE.DirectionalLight(0x88c8ff, 0.6); fill.position.set(0, 2.5, 8); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0x66b8ff, 3.0); rim.position.set(-7, 4.5, -6); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0x88c8ff, 1.0); fill.position.set(0, 2.5, 8); scene.add(fill);
   scene.add(new THREE.AmbientLight(0x2a3a4f, 1.5));
 
   const floor = new THREE.Mesh(new THREE.CircleGeometry(17, 64),
