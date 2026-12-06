@@ -53,14 +53,14 @@ export function createViewer(canvas) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.22;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x05080e);
-  scene.fog = new THREE.Fog(0x05080e, 16, 40);
+  scene.fog = new THREE.Fog(0x05080e, 22, 55);
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
   camera.position.set(5.6, 2.9, 6.4);
@@ -73,7 +73,7 @@ export function createViewer(canvas) {
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.target.set(0, 0.7, 0);
 
-  const key = new THREE.DirectionalLight(0xffffff, 2.4);
+  const key = new THREE.DirectionalLight(0xffffff, 3.1);
   key.position.set(6, 9, 5); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.camera.near = 1; key.shadow.camera.far = 32;
@@ -81,9 +81,9 @@ export function createViewer(canvas) {
   key.shadow.camera.top = 9; key.shadow.camera.bottom = -9;
   key.shadow.bias = -0.0006;
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x4aa8ff, 1.5); rim.position.set(-7, 4.5, -6); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0x66b8ff, 2.0); rim.position.set(-7, 4.5, -6); scene.add(rim);
   const fill = new THREE.DirectionalLight(0x88c8ff, 0.6); fill.position.set(0, 2.5, 8); scene.add(fill);
-  scene.add(new THREE.AmbientLight(0x1b2634, 1.1));
+  scene.add(new THREE.AmbientLight(0x2a3a4f, 1.5));
 
   const floor = new THREE.Mesh(new THREE.CircleGeometry(17, 64),
     new THREE.MeshStandardMaterial({color:0x080c13, roughness:0.45, metalness:0.2}));
@@ -152,6 +152,49 @@ function taper(obj, beltY, roofY, kRoof=0.26, kEnd=0.10, halfL=2.3){
   p.needsUpdate = true; obj.geometry.computeVertexNormals();
 }
 
+
+/* ---------- lofted body ---------- */
+function squircle(w, yb, yt, n=3.4, M=32){
+  const cy=(yb+yt)/2, hy=Math.max(0.01,(yt-yb)/2), pts=[];
+  for(let j=0;j<M;j++){
+    const th = j/M*Math.PI*2, c=Math.cos(th), si=Math.sin(th);
+    const z = Math.sign(c)*Math.pow(Math.abs(c), 2/n)*w;
+    const y = cy + Math.sign(si)*Math.pow(Math.abs(si), 2/n)*hy;
+    pts.push([z,y]);
+  }
+  return pts;
+}
+function loft(sections, mat, capStart=true, capEnd=true){
+  const M = sections[0].pts.length, N = sections.length;
+  const pos=[], idx=[];
+  for (let i=0;i<N;i++){ const s=sections[i];
+    for (let j=0;j<M;j++){ pos.push(s.x, s.pts[j][1], s.pts[j][0]); } }
+  for (let i=0;i<N-1;i++){
+    for (let j=0;j<M;j++){
+      const j2=(j+1)%M, a=i*M+j, b=i*M+j2, c=(i+1)*M+j2, d=(i+1)*M+j;
+      idx.push(a,b,c, a,c,d);
+    }
+  }
+  // caps
+  if (capStart){ const c0 = pos.length/3; pos.push(sections[0].x, (sections[0].pts.reduce((a,p)=>a+p[1],0))/M, 0);
+    for(let j=0;j<M;j++){ idx.push(c0, (j+1)%M, j); } }
+  if (capEnd){ const c1 = pos.length/3, base=(N-1)*M; const s=sections[N-1];
+    pos.push(s.x, (s.pts.reduce((a,p)=>a+p[1],0))/M, 0);
+    for(let j=0;j<M;j++){ idx.push(c1, base+j, base+(j+1)%M); } }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.castShadow=true; m.receiveShadow=true; return m;
+}
+function lerpKeys(keys, t){
+  if (t<=keys[0][0]) return keys[0][1];
+  for (let i=0;i<keys.length-1;i++){
+    const [t0,v0]=keys[i],[t1,v1]=keys[i+1];
+    if (t>=t0 && t<=t1) return v0 + (v1-v0)*(t-t0)/(t1-t0);
+  }
+  return keys[keys.length-1][1];
+}
+
 /* ---------- car builder ---------- */
 export function buildCar(typeKey, mats){
   const T = TYPES[typeKey];
@@ -173,68 +216,90 @@ export function buildCar(typeKey, mats){
     return g;
   };
 
-  /* ----- lower body ----- */
-  const prof = [
-    [-halfL+0.02, y0+0.02], [-halfL+0.05, y0+0.26], [-halfL+0.22, belt-0.04],
-    [-halfL+0.62, belt], [halfL-0.55, belt], [halfL-0.16, belt-0.02],
-    [halfL-0.03, y0+0.30], [halfL-0.06, y0+0.02]
-  ];
-  const bodyMesh = extrudeProfile(prof, W, mats.paint, 0.06);
-  taper(bodyMesh, belt, roof, 0.10, 0.13, halfL);
+  /* ----- lower body (lofted) ----- */
+  const isPickup = (typeKey === 'pickup');
+  const topKeys = isPickup
+    ? [[0, y0+0.18],[0.05, y0+0.30],[0.12, belt*0.92],[0.26, belt],[0.44, belt*0.99],[0.50, belt*0.72],[0.98, belt*0.72],[1, y0+0.26]]
+    : [[0, y0+0.16],[0.04, y0+0.30],[0.11, belt*0.88],[0.24, belt*0.99],[0.40, belt],[0.86, belt],[0.96, belt*0.96],[1, y0+0.26]];
+  const widthKeys = [[0, W*0.40],[0.07, W*0.455],[0.18, W*0.50],[0.80, W*0.50],[0.94, W*0.475],[1, W*0.42]];
+  const secs = [];
+  const N = 44;
+  for (let i=0;i<N;i++){
+    const t = i/(N-1), x = -halfL + t*L;
+    const yt = lerpKeys(topKeys, t), w = lerpKeys(widthKeys, t);
+    secs.push({x, pts: squircle(w, y0, yt, 3.6)});
+  }
+  const bodyMesh = loft(secs, mats.paint);
   const bodyGrp = new THREE.Group(); bodyGrp.add(bodyMesh);
-
-  // bumpers + sills (same part)
-  bodyGrp.add(box(0.16, 0.22, W*0.94, mats.paintDark, -halfL+0.06, y0+0.16, 0));
-  bodyGrp.add(box(0.16, 0.22, W*0.94, mats.paintDark,  halfL-0.06, y0+0.16, 0));
-  bodyGrp.add(box(L*0.42, 0.10, W*1.01, mats.paintDark, 0, y0+0.04, 0));
+  // wheel arch trims
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{
+    const arch = mesh(new THREE.TorusGeometry(wr+0.05, 0.028, 8, 24, Math.PI), mats.paintDark,
+      sx*(wb/2), wr+0.02, sz*(halfW-0.02));
+    arch.rotation.y = Math.PI/2;
+    bodyGrp.add(arch);
+  });
+  // bumpers + sills
+  bodyGrp.add(box(0.14, 0.20, W*0.86, mats.paintDark, -halfL+0.05, y0+0.13, 0));
+  bodyGrp.add(box(0.14, 0.20, W*0.86, mats.paintDark,  halfL-0.05, y0+0.13, 0));
+  bodyGrp.add(box(L*0.46, 0.09, W*0.99, mats.paintDark, 0, y0+0.03, 0));
   addPart('body', bodyGrp, [0, 1.9, 0]);
 
-  /* ----- greenhouse (glass) ----- */
-  const ghX0 = -L*0.16, ghX1 = L*0.30, ghRoofY = roof-0.02;
-  const gh = [
-    [ghX0, belt-0.02], [ghX0+L*0.16, ghRoofY], [ghX1-L*0.13, ghRoofY],
-    [ghX1, belt-0.02]
-  ];
-  const glassMesh = extrudeProfile(gh, W*0.80, mats.glass, 0.03);
-  addPart('glass', glassMesh, [0, 1.35, 0]);
+  /* ----- greenhouse: glass loft + roof + pillars ----- */
+  const c0 = isPickup ? 0.30 : 0.33, c1 = isPickup ? 0.66 : 0.80;
+  const cabLen = (c1-c0)*L;
+  const roofKeys = [[0, belt-0.02],[0.10, roof-0.03],[0.22, roof],[0.78, roof],[0.90, roof-0.04],[1, belt-0.02]];
+  const cabW = W*0.405;
+  const gsecs = [];
+  const GN = 26;
+  for (let i=0;i<GN;i++){
+    const u = i/(GN-1), x = -halfL + (c0 + u*(c1-c0))*L;
+    const yt = lerpKeys(roofKeys, u);
+    const w = cabW * (0.86 + 0.14*Math.sin(Math.PI*u));
+    gsecs.push({x, pts: squircle(w, belt-0.03, yt, 4.0)});
+  }
+  addPart('glass', loft(gsecs, mats.glass), [0, 1.5, 0]);
 
-  // roof panel
   const roofGrp = new THREE.Group();
-  const roofProf = [[ghX0+L*0.15, ghRoofY-0.01],[ghX1-L*0.12, ghRoofY-0.01],[ghX1-L*0.12, ghRoofY+0.05],[ghX0+L*0.15, ghRoofY+0.05]];
-  const roofMesh = extrudeProfile(roofProf, W*0.815, mats.paint, 0.03);
-  roofGrp.add(roofMesh);
-  // pillars
-  const pil = (x1,y1,x2,y2,z)=>{
-    const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy);
-    const p = box(0.075, len, 0.06, mats.paintDark, (x1+x2)/2, (y1+y2)/2, z);
-    p.rotation.z = Math.atan2(dy,dx) - Math.PI/2;
+  const rsecs = [];
+  for (let i=0;i<GN;i++){
+    const u = i/(GN-1), x = -halfL + (c0 + u*(c1-c0))*L;
+    const yt = lerpKeys(roofKeys, u);
+    const w = cabW * (0.86 + 0.14*Math.sin(Math.PI*u)) * 1.005;
+    rsecs.push({x, pts: squircle(w, yt-0.055, yt+0.012, 5.0)});
+  }
+  roofGrp.add(loft(rsecs, mats.paint));
+  const pil = (x, y1, y2, z)=>{
+    const p = box(0.085, Math.abs(y2-y1), 0.055, mats.paintDark, x, (y1+y2)/2, z);
     roofGrp.add(p);
   };
+  const xa = -halfL + (c0+0.055*(c1-c0))*L, xb = -halfL + (c0+0.60*(c1-c0))*L, xc = -halfL + (c1-0.04*(c1-c0))*L;
   [-1,1].forEach(s=>{
-    pil(ghX0+0.02, belt, ghX0+L*0.17, ghRoofY-0.02, s*W*0.405);          // A
-    pil(ghX0+L*0.42, belt, ghX0+L*0.42, ghRoofY-0.02, s*W*0.405);        // B
-    pil(ghX1-0.02, belt, ghX1-L*0.14, ghRoofY-0.02, s*W*0.405);          // C
+    pil(xa, belt-0.05, roof-0.06, s*cabW*0.93);
+    pil(xb, belt-0.05, roof-0.04, s*cabW*0.95);
+    pil(xc, belt-0.05, roof-0.06, s*cabW*0.93);
   });
-  addPart('roof', roofGrp, [0, 1.7, 0]);
+  addPart('roof', roofGrp, [0, 1.75, 0]);
 
   /* ----- doors ----- */
   const doors = new THREE.Group();
-  const dLen = (ghX1-ghX0)*0.52, dH = belt-y0-0.10;
+  const dH = belt-y0-0.08;
+  const xd0 = -halfL + (c0+0.06*(c1-c0))*L, xd1 = -halfL + (c1-0.05*(c1-c0))*L;
+  const dMid = (xd0+xd1)/2;
   [-1,1].forEach(s=>{
-    doors.add(box(dLen*0.5, dH, 0.035, mats.paint, ghX0+dLen*0.26, y0+0.06+dH/2, s*(W*0.492)));
-    doors.add(box(dLen*0.48, dH, 0.035, mats.paint, ghX0+dLen*0.78, y0+0.06+dH/2, s*(W*0.492)));
-    // handles
-    doors.add(box(0.16,0.03,0.02, mats.chrome, ghX0+dLen*0.42, belt-0.12, s*(W*0.505)));
-    doors.add(box(0.16,0.03,0.02, mats.chrome, ghX0+dLen*0.92, belt-0.12, s*(W*0.505)));
+    doors.add(box((xd1-xd0)*0.46, dH, 0.03, mats.paint, xd0+(xd1-xd0)*0.24, y0+0.05+dH/2, s*(halfW-0.012)));
+    doors.add(box((xd1-xd0)*0.44, dH, 0.03, mats.paint, xd0+(xd1-xd0)*0.73, y0+0.05+dH/2, s*(halfW-0.012)));
+    doors.add(box(0.15,0.028,0.02, mats.chrome, xd0+(xd1-xd0)*0.40, belt-0.10, s*(halfW+0.004)));
+    doors.add(box(0.15,0.028,0.02, mats.chrome, xd0+(xd1-xd0)*0.90, belt-0.10, s*(halfW+0.004)));
+    // mirror
+    doors.add(box(0.10,0.06,0.06, mats.paintDark, xa+0.12, belt-0.02, s*(cabW+0.10)));
   });
-  addPart('doors', doors, [0,0,1.6]);
+  addPart('doors', doors, [0,0,1.7]);
 
   /* ----- hood & trunk ----- */
-  const hood = box(L*0.30, 0.04, W*0.80, mats.paint, -halfL+L*0.30, belt-0.015, 0);
-  hood.rotation.z = -0.035;
+  const hood = box(L*0.26, 0.035, W*0.72, mats.paint, -halfL+L*0.17, belt*0.985, 0);
   addPart('hood', hood, [0, 1.5, 0]);
   if (T.parts.includes('trunk')){
-    const trunk = box(L*0.17, 0.04, W*0.78, mats.paint, halfL-L*0.16, belt-0.02, 0);
+    const trunk = box(L*0.15, 0.035, W*0.70, mats.paint, halfL-L*0.13, belt*0.99, 0);
     addPart('trunk', trunk, [0, 1.4, 0]);
   }
 
