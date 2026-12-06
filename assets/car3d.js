@@ -304,13 +304,9 @@ export function fitBodyMesh(src, spec, mats){
         const b = Math.min(SIL_N-1, Math.max(0, Math.round(u*(SIL_N-1))));
         const baseTop = Math.max(1e-3, prof[b] - yFloor);
         const targetTop = sampleSil(sil, u) * spec.H;
-        const ratio = targetTop / baseTop;             // >1 taller cabin, <1 lower
-        const yRel = Math.max(0, v.y - yFloor);
-        const w = Math.min(1, Math.max(0, (yRel - belt) / Math.max(1e-3, baseTop - belt)));
-        const ww = w * w * (3 - 2 * w);                // smoothstep
-        v.y = yFloor + yRel * (1 + (ratio - 1) * ww);
-        v.z = zLo + (frontIsLow ? u : 1 - u) * spec.L;
-        v.x *= spec.W / size0.x;
+        const ratio = targetTop / baseTop;             // >1 taller, <1 lower
+        // pure vertical stretch per station: neighbours move together, so parts stay joined
+        v.y = yFloor + Math.max(0, v.y - yFloor) * ratio;
         v.applyMatrix4(inv);
         pos.setXYZ(i, v.x, v.y, v.z);
       }
