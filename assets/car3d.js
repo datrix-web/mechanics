@@ -73,6 +73,7 @@ export function createViewer(canvas) {
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.target.set(0, 0.78, 0);
 
+  const hemi = new THREE.HemisphereLight(0xdfe9f5, 0x0b1018, 1.1); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffffff, 3.6);
   key.position.set(6, 9, 5); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -105,7 +106,7 @@ export function createViewer(canvas) {
 
 export function makeMaterials(paintHex) {
   return {
-    paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.12, roughness:0.34, clearcoat:1, clearcoatRoughness:0.05, envMapIntensity:1.0}),
+    paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.12, roughness:0.34, clearcoat:1, clearcoatRoughness:0.05, envMapIntensity:1.6}),
     paintDark: new THREE.MeshPhysicalMaterial({color:0x0a0d12, metalness:0.4, roughness:0.5, clearcoat:0.5, envMapIntensity:0.8}),
     glass: new THREE.MeshPhysicalMaterial({color:0x121a18, metalness:0.0, roughness:0.05, transparent:true, opacity:0.38, envMapIntensity:1.0, clearcoat:1, clearcoatRoughness:0.03, side:THREE.DoubleSide}),
     chrome: new THREE.MeshStandardMaterial({color:0xc8d6e6, metalness:1, roughness:0.12, envMapIntensity:1.6}),
