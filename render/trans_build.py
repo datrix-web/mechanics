@@ -41,15 +41,17 @@ CAPTIONS = [
 
 CALLOUTS = [
     dict(start=1.0,  end=8.0,  text="التروس", label=(560, 260), point=(980, 520)),
-    dict(start=8.2,  end=14.5, text="عمود الخرج", label=(1400, 700), point=(1500, 620)),
-    dict(start=15.0, end=22.0, text="قرص الكلتش", label=(520, 780), point=(960, 560)),
-    dict(start=22.2, end=28.0, text="السوسته الدبرياج", label=(1300, 260), point=(980, 470)),
-    dict(start=29.0, end=36.0, text="حلقة التزامن", label=(560, 300), point=(1000, 540)),
-    dict(start=36.2, end=42.0, text="سنة الحلقة", label=(1300, 760), point=(980, 620)),
-    dict(start=43.0, end=50.0, text="الكوبلن", label=(520, 300), point=(980, 560)),
-    dict(start=50.2, end=56.0, text="الرمان بلي", label=(1350, 300), point=(900, 520)),
-    dict(start=57.0, end=63.0, text="مجموعة التروس", label=(560, 780), point=(1000, 560)),
-    dict(start=63.2, end=67.5, text="والكلتش", label=(1350, 760), point=(980, 560)),
+    dict(start=8.2,  end=11.2, text="عمود الخرج", label=(1400, 700), point=(1500, 620)),
+    dict(start=12.0, end=17.0, text="قرص الكلتش", label=(520, 780), point=(960, 560)),
+    dict(start=17.2, end=22.5, text="السوسته الدبرياج", label=(1300, 260), point=(980, 470)),
+    dict(start=23.0, end=28.5, text="حلقة التزامن", label=(560, 300), point=(1000, 540)),
+    dict(start=28.7, end=33.8, text="سنة الحلقة", label=(1300, 760), point=(980, 620)),
+    dict(start=34.5, end=40.0, text="الكوبلن", label=(520, 300), point=(980, 560)),
+    dict(start=40.2, end=45.2, text="الرمان بلي", label=(1350, 300), point=(900, 520)),
+    dict(start=46.0, end=51.0, text="التروس بضغط الزيت", label=(560, 780), point=(1000, 560)),
+    dict(start=51.2, end=56.5, text="عمود الخرج", label=(1350, 760), point=(1500, 620)),
+    dict(start=57.0, end=62.5, text="الكلتشات", label=(520, 300), point=(980, 560)),
+    dict(start=62.7, end=67.6, text="قرص الكلتش", label=(1350, 760), point=(960, 560)),
 ]
 
 
