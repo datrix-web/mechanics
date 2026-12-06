@@ -233,7 +233,7 @@ export function buildCar(typeKey, mats){
     });
     secs.push({x, pts});
   }
-  const bodyMesh = loft(secs, mats.paint);
+  const bodyMesh = loft(secs, new THREE.MeshPhysicalMaterial({color:0xff2244, metalness:0.2, roughness:0.4}));
   const bodyGrp = new THREE.Group(); bodyGrp.add(bodyMesh);
   // wheel arch trims
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{
