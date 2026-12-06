@@ -97,8 +97,8 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO } from '../assets/car3d.js?v=12';
-import { MODELS } from '../assets/models.js?v=12';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO } from '../assets/car3d.js?v=13';
+import { MODELS } from '../assets/models.js?v=13';
 
 const canvas = document.getElementById('c3d');
 const { renderer, scene, camera, controls } = createViewer(canvas);
@@ -111,7 +111,8 @@ let autoSpin = false;
 const typeBar = document.getElementById('types');
 const mksel = document.getElementById('mksel');
 const mspec = document.getElementById('mspec');
-const PAINTS = [0x1e5fa8, 0x8a2b38, 0x3b4453, 0x267a5e, 0x1f8a72, 0x8a5f33, 0x2b2f3a, 0xb8bcc4, 0x6b1f2b, 0x1b3f6b];
+const PAINTS = [0xc9cdd3, 0xe9ebee, 0x111317, 0x3c4147, 0x1b2f52, 0x5a1420, 0x24282d,
+                0xa8adb4, 0xe4e6ea, 0x0f1115, 0x2b3a4a, 0x4a2a2f];
 function paintFor(slug){ let h=0; for (let i=0;i<slug.length;i++) h=(h*31+slug.charCodeAt(i))|0; return PAINTS[Math.abs(h)%PAINTS.length]; }
 function specFor(m){
   return { body:m.body, L:m.L/1000, W:m.W/1000, H:m.H/1000, wb:m.wb/1000,

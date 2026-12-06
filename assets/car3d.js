@@ -107,10 +107,10 @@ export function makeMaterials(paintHex) {
   return {
     paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.12, roughness:0.34, clearcoat:1, clearcoatRoughness:0.05, envMapIntensity:1.0}),
     paintDark: new THREE.MeshPhysicalMaterial({color:0x0a0d12, metalness:0.4, roughness:0.5, clearcoat:0.5, envMapIntensity:0.8}),
-    glass: new THREE.MeshPhysicalMaterial({color:0x0b1219, metalness:0.0, roughness:0.06, transparent:true, opacity:0.42, envMapIntensity:0.9, clearcoat:1, clearcoatRoughness:0.03, side:THREE.DoubleSide}),
+    glass: new THREE.MeshPhysicalMaterial({color:0x121a18, metalness:0.0, roughness:0.05, transparent:true, opacity:0.38, envMapIntensity:1.0, clearcoat:1, clearcoatRoughness:0.03, side:THREE.DoubleSide}),
     chrome: new THREE.MeshStandardMaterial({color:0xc8d6e6, metalness:1, roughness:0.12, envMapIntensity:1.6}),
-    rubber: new THREE.MeshStandardMaterial({color:0x0e1013, metalness:0, roughness:0.95}),
-    rim: new THREE.MeshStandardMaterial({color:0x9aa9bb, metalness:1, roughness:0.22, envMapIntensity:1.5}),
+    rubber: new THREE.MeshStandardMaterial({color:0x0a0b0d, metalness:0, roughness:0.88}),
+    rim: new THREE.MeshStandardMaterial({color:0xb4bcc6, metalness:1, roughness:0.28, envMapIntensity:1.1}),
     steel: new THREE.MeshStandardMaterial({color:0x8d97a3, metalness:0.95, roughness:0.4}),
     iron: new THREE.MeshStandardMaterial({color:0x4c545e, metalness:0.8, roughness:0.6}),
     alu: new THREE.MeshStandardMaterial({color:0xb9c3cf, metalness:0.9, roughness:0.35}),
