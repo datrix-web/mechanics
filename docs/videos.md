@@ -59,3 +59,14 @@ is a cast-iron house radiator; "Automobile radiator.jpg" and "Honeycomb radiator
 529 px and 381 px and the second is a line drawing. The radiator with its electric fan came from Flickr (CC BY 2.0) through Openverse.
 Still needed: a real engine water pump; the narration line about the pump is carried by the
 thermostat and radiator shots for now, and no drawing or render is used in its place.
+
+### transmission-faults assets (in progress, Wikimedia Commons)
+
+| file | Commons title | author | licence | source |
+|---|---|---|---|---|
+| gearbox.jpg | Porsche-gearbox-cutaway.jpg | (see file page) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Porsche-gearbox-cutaway.jpg |
+| cv-joint.jpg | Gelenk-welle.jpg | Nutzdatenbegleiter | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Gelenk-welle.jpg |
+| synchronizer.jpg | Sincronizzatore.jpg | A7N8X | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Sincronizzatore.jpg |
+
+Rejected: Clutchdisc.jpg (450 px) and Automatic transmission cut.jpg (505 px) are too small to hold
+up at 1080p. Still wanted: a clutch disc or pressure plate at full resolution.
