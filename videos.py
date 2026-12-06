@@ -169,6 +169,12 @@ def mmss(s):
 # Videos we build ourselves from real licensed photographs (no 3D, no drawings).
 # Each entry: file under media/, poster frame, and the credit line shown under the player.
 OURS = {
+ "coding-adaptation": {
+  "file": "media/coding-adaptation.mp4",
+  "poster": "media/coding-adaptation.jpg",
+  "title": "الكودنج والتكيف على جهاز حقيقي — من المنيو للقراءة بعد العملية",
+  "credit": "صور حقيقية لجهاز فحص حقيقي ومنفذ OBD من Wikimedia Commons بترخيص حر — التفاصيل في ذيل الصفحة.",
+ },
  "dealer-tools": {
   "file": "media/dealer-tools.mp4",
   "poster": "media/dealer-tools.jpg",
