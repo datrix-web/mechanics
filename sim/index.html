@@ -97,7 +97,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=17';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=18';
 import { MODELS } from '../assets/models.js?v=17';
 
 const canvas = document.getElementById('c3d');
@@ -185,6 +185,14 @@ function load(spec){
       built.car.add(g);
       built.parts.body = { obj: g, dir: new THREE.Vector3(0, 1.9, 0), home: new THREE.Vector3(0,0,0) };
       g.traverse(o => { o.userData.part = 'body'; });
+      Object.keys(built.parts).forEach(k => {
+        if (k === 'body') return;
+        const p = built.parts[k];
+        p.obj.scale.multiplyScalar(0.80);
+        p.home.multiplyScalar(0.80);
+        p.dir.multiplyScalar(0.80);
+        p.obj.position.copy(p.home);
+      });
       document.body.dataset.mesh = 'ok';
     }).catch(err => { console.warn('mesh base failed', err); document.body.dataset.mesh = 'fail'; });
   }
