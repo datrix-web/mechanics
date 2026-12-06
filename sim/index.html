@@ -71,6 +71,7 @@
     <label>تفكيك <input type="range" id="explode" min="0" max="100" value="0"><span class="val" id="expv">0%</span></label>
     <button id="reset">رجّع العربية</button>
     <button id="spin">لف تلقائي</button>
+    <button id="mode" class="on">شكل واقعي</button>
   </div>
 </div>
 
@@ -97,7 +98,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=20';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=21';
 import { MODELS } from '../assets/models.js?v=17';
 
 const canvas = document.getElementById('c3d');
@@ -155,6 +156,7 @@ function disposeCar(){
 }
 
 function load(spec){
+  lastSpec = spec;
   disposeCar();
   const T = (typeof spec === 'string') ? TYPES[spec] : spec;
   const built = buildCar(spec, makeMaterials(T.paint || 0x1e5fa8));
@@ -171,7 +173,7 @@ function load(spec){
   document.getElementById('expv').textContent = '0%';
   applyExplode();
   buildPartList();
-  const _useMesh = new URLSearchParams(location.search).get('mesh') !== '0';
+  const _useMesh = meshMode && new URLSearchParams(location.search).get('mesh') !== '0';
   if (_useMesh && typeof spec !== 'string' && spec && spec.body){
     const mats2 = makeMaterials(spec.paint || 0xc9cdd3);
     loadBodyBase(spec.body).then(base => {
@@ -186,6 +188,13 @@ function load(spec){
       built.car.add(g);
       built.parts.body = { obj: g, dir: new THREE.Vector3(0, 1.9, 0), home: new THREE.Vector3(0,0,0) };
       g.traverse(o => { o.userData.part = 'body'; });
+      // licensed shell only: the procedural internals do not fit inside it, they live in teardown mode
+      Object.keys(built.parts).forEach(k => {
+        if (k === 'body') return;
+        built.car.remove(built.parts[k].obj);
+        delete built.parts[k];
+      });
+      buildPartList();
       const shellBB = new THREE.Box3().setFromObject(g);
       const shS = shellBB.getSize(new THREE.Vector3());
       const shC = shellBB.getCenter(new THREE.Vector3());
@@ -263,6 +272,16 @@ document.getElementById('reset').onclick = () => { hidePanel(); selected = null;
   document.getElementById('explode').value = 0; document.getElementById('expv').textContent = '0%';
   applyExplode(); controls.target.set(0,0.7,0); camera.position.set(5.6,2.9,6.4); };
 document.getElementById('spin').onclick = (e) => { autoSpin = !autoSpin; e.target.classList.toggle('on', autoSpin); };
+
+let meshMode = true;
+let lastSpec = null;
+const modeBtn = document.getElementById('mode');
+function syncModeBtn(){
+  modeBtn.textContent = meshMode ? 'شكل واقعي' : 'وضع التفكيك';
+  modeBtn.classList.toggle('on', meshMode);
+}
+modeBtn.onclick = () => { meshMode = !meshMode; syncModeBtn(); if (lastSpec !== null) load(lastSpec); };
+syncModeBtn();
 
 // raycast
 const ray = new THREE.Raycaster();
