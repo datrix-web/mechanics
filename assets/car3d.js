@@ -280,9 +280,9 @@ export function buildCar(spec, mats){
   const xa = -halfL + (c0+0.055*(c1-c0))*L, xb = -halfL + (c0+0.60*(c1-c0))*L, xc = -halfL + (c1-0.04*(c1-c0))*L;
   const roofAt = (u) => lerpKeys(roofKeys, u);
   [-1,1].forEach(s=>{
-    pil(xa, belt-0.05, roofAt(0.055)-0.015, s*cabW*0.93);
-    pil(xb, belt-0.05, roofAt(0.60)-0.015, s*cabW*0.95);
-    pil(xc, belt-0.05, roofAt(0.96)-0.015, s*cabW*0.93);
+    pil(xa, belt-0.05, roofAt(0.055)-0.035, s*cabW*0.80);
+    pil(xb, belt-0.05, roofAt(0.60)-0.035, s*cabW*0.82);
+    pil(xc, belt-0.05, roofAt(0.96)-0.035, s*cabW*0.80);
   });
   addPart('roof', roofGrp, [0, 1.75, 0]);
 
