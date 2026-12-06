@@ -106,3 +106,18 @@ no drawing and no 3D render is ever substituted.
 | tacho-vcds.jpg | Tacho VCDS.jpg | PCI-Support-Bernhard | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tacho_VCDS.jpg |
 
 The dealer-tools video also reuses the OBD-II port and MaxScan photos recorded under dtc-reading.
+
+### coding-adaptation video (67.3 s, 5 shots, 5 callouts)
+
+Reuses the licensed photographs already recorded above; no new downloads:
+
+| shot | file | author | licence | source |
+|---|---|---|---|---|
+| 1 | young-mechanic-with-modern-laptop-doing-.jpg | Shixart1985 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Young_mechanic_with_modern_laptop_doing_car_diagnostic_at_automobile_repair_shop.jpg |
+| 2 | maxscan-oe509-img06.jpg | Arp | Public domain | https://commons.wikimedia.org/wiki/File:MaxScan_OE509_img06.jpg |
+| 3 | obd2-datenanzeigee.jpg | KarleHorn | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:OBD2_Datenanzeigee.JPG |
+| 4 | young-mechanic-with-laptop-doing-car-dia.jpg | Shixart1985 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Young_mechanic_with_laptop_doing_car_diagnostic_at_automobile_repair_shop.jpg |
+| 5 | 2016-07-odb-ii-connector-01.jpg | 0x010C | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:2016-07_ODB-II_connector_01.JPG |
+
+Callouts: برمجة وتكيف / قايمة الوظائف / قيم التصحيح (on the fuel-trim line of a live-data screen) /
+نسخة قبل الكتابة / الوظيفة مش مدعومة. Captions are Arabic only.
