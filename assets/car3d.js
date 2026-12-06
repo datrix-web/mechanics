@@ -262,10 +262,58 @@ export function fitBodyMesh(src, spec, mats){
   const isInWheel = (o) => wheelNodes.some(w => { let p = o; while (p) { if (p === w) return true; p = p.parent; } return false; });
   root.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !isInWheel(o)) bodyMeshes.push(o); });
 
-  // Per-model shape = the licensed shell scaled to that model's real width, height and length.
-  // A per-vertex silhouette warp was tried twice and rejected: it tears the shell.
+  // Per-model shape = the licensed shell scaled to that model's real width, height and length,
+  // then a continuous piecewise-linear remap of the length axis that puts the donor's axles on
+  // this model's real wheelbase and overhangs. It is a function of z only, so neighbouring
+  // vertices move together and the panels stay joined. (A per-station vertical silhouette warp
+  // was tried twice and rejected: it tears the shell.)
   root.scale.set(spec.W / size0.x, spec.H / size0.y, spec.L / size0.z);
   root.updateMatrixWorld(true);
+
+  const _bbS = new THREE.Box3().setFromObject(root);
+  const zLo2 = _bbS.min.z, zHi2 = _bbS.max.z;
+  const fAxle = [], rAxle = [];
+  wheelNodes.forEach(w => {
+    const p = new THREE.Vector3();
+    w.getWorldPosition(p);
+    (/wheel_?f/i.test(w.name || '') ? fAxle : rAxle).push(p.z);
+  });
+  if (fAxle.length && rAxle.length){
+    const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const a = zLo2, d = zHi2;
+    let b = mean(fAxle), c = mean(rAxle);
+    if (b > c){ const t = b; b = c; c = t; }
+    // targets: same overall length, this model's wheelbase, overhangs split 45 / 55
+    const over = Math.max(0.1, spec.L - spec.wb);
+    const A = a, B = a + over * 0.45, C = B + spec.wb, D = d;
+    if (b > a && c > b && c < d && C < d && B > A){
+      const remap = (z) => {
+        if (z <= b) return A + (B - A) * ((z - a) / Math.max(1e-6, b - a));
+        if (z <= c) return B + (C - B) * ((z - b) / Math.max(1e-6, c - b));
+        return C + (D - C) * ((z - c) / Math.max(1e-6, d - c));
+      };
+      const v2 = new THREE.Vector3(), inv2 = new THREE.Matrix4();
+      bodyMeshes.forEach(o => {
+        const pos = o.geometry.attributes.position;
+        inv2.copy(o.matrixWorld).invert();
+        for (let i = 0; i < pos.count; i++){
+          v2.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+          if (v2.z > a && v2.z < d) v2.z = remap(v2.z);
+          v2.applyMatrix4(inv2);
+          pos.setXYZ(i, v2.x, v2.y, v2.z);
+        }
+        pos.needsUpdate = true;
+        o.geometry.computeVertexNormals();
+        o.geometry.computeBoundingSphere();
+      });
+      wheelNodes.forEach(w => {
+        const p = new THREE.Vector3();
+        w.getWorldPosition(p);
+        if (p.z > a && p.z < d) w.position.z += (remap(p.z) - p.z) / Math.max(1e-6, root.scale.z);
+      });
+      root.updateMatrixWorld(true);
+    }
+  }
 
   // exterior panels in the model's colour
   const tally = new Map();
