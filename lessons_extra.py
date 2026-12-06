@@ -406,7 +406,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"remap","section":"tuning","level":"متقدم","minutes":10,
+ "slug":"remap","audio_len":"1:09","section":"tuning","level":"متقدم","minutes":10,
  "title":"الريماپ: إيه اللي بيتغير فعلاً",
  "sub":"خرايط الوقود والتوقيت وضغط التيربو — وأين الحد اللي بعده بتدفع تمنه في الموتور.",
  "blocks":[
@@ -436,7 +436,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"transmission-faults","section":"faults","level":"متقدم","minutes":11,
+ "slug":"transmission-faults","audio_len":"1:08","section":"faults","level":"متقدم","minutes":11,
  "title":"أعطال الفتيس الأوتوماتيك: من الزيت للسولينويد",
  "sub":"زحلقة، نقلات خشنة، تأخير في التعشيق — إزاي تفرّق بين عطل زيت وعطل ميكانيكي.",
  "blocks":[
@@ -468,7 +468,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"oil-leaks","section":"faults","level":"متوسط","minutes":9,
+ "slug":"oil-leaks","audio_len":"1:05","section":"faults","level":"متوسط","minutes":9,
  "title":"تسريب الزيت: من فين وبإيه دليل",
  "sub":"PCV، جوانات، سيلات، وحوض الزيت — إزاي تحدد مصدر التسريب في 10 دقايق.",
  "blocks":[
