@@ -122,11 +122,15 @@ def video_html_for(les, root="../"):
     v = VIDEOS.get(les["slug"])
     if not v:
         return ""
-    first = v["chapters"][0][0] if v["chapters"] else 0
+    chs = v.get("chapters") or []
+    first = chs[0][0] if chs else 0
     src = f"https://www.youtube-nocookie.com/embed/{v['id']}?rel=0&modestbranding=1&start={int(first)}"
-    jumps = "".join(
-        f'<button class="jump" data-t="{int(t)}"><b>{mmss(t)}</b><span>{esc(lab)}</span><i>{esc(note)}</i></button>'
-        for t, lab, note in v["chapters"])
+    if chs:
+        jumps = "".join(
+            f'<button class="jump" data-t="{int(t)}"><b>{mmss(t)}</b><span>{esc(lab)}</span><i>{esc(note)}</i></button>'
+            for t, lab, note in v["chapters"])
+    else:
+        jumps = f'<div class="vidwatch"><b>شوف إيه في الفيديو</b><span>{esc(v.get("watch",""))}</span></div>'
     return f"""<div class="vidbox" data-vid="{v['id']}">
 <div class="vidwrap"><iframe src="{src}" title="{esc(v['title'])}" loading="lazy"
  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
