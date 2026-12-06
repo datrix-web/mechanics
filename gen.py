@@ -65,6 +65,7 @@ def footer(root):
 <a class="brand" href="{root}index.html"><img src="{root}assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
 <nav>{links}</nav>
 <div>© 2026 ENG:Datrix</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات ثلاثية الأبعاد: "Realistic Cars" by vinish.dev — CC BY 4.0 (تم تغيير الأبعاد والنسب لتناسب كل موديل).</div>
 </div>
 <div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
 </footer>
