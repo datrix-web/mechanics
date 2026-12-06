@@ -145,7 +145,7 @@ def render_lesson(les, idx):
         audio_html = f"""<div class="audio"><div class="ap-ico"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
 <div class="ap-body"><div class="ap-t">اسمع الدرس · {esc(les.get("audio_len","~1 دقيقة"))}</div>
 <div class="ap-s">{esc(les.get("audio_desc","تعليق صوتي بالعامية المصرية"))}</div>
-<audio controls preload="none" src="{root}{audio_file}"></audio></div></div>"""
+<audio controls preload="metadata" src="{root}{audio_file}"></audio></div></div>"""
     else:
         audio_html = """<div class="audio pending"><div class="ap-ico"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></div>
 <div class="ap-body"><div class="ap-t">التعليق الصوتي بيتسجل</div>
