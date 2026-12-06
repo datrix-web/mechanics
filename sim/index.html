@@ -99,7 +99,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=30';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=31';
 import { MODELS } from '../assets/models.js?v=25';
 
 const canvas = document.getElementById('c3d');
@@ -222,7 +222,18 @@ function load(spec){
   const _L = T.L || 4.6, _W = T.W || 1.8;
   if (contact) contact.scale.set(_L * 1.55, _W * 2.0, 1);
   const d = Math.max(7.4, _L * 1.95);
-  camera.position.set(d * 0.66, _L * 0.60, d * 0.78);
+  // deterministic camera presets for comparison shots: ?view=side|front|three
+  const _view = new URLSearchParams(location.search).get('view');
+  if (_view === 'side'){
+    camera.position.set(0, _L * 0.30, d * 1.12);
+    controls.target.set(0, _L * 0.16, 0);
+  } else if (_view === 'front'){
+    camera.position.set(d * 1.12, _L * 0.30, 0);
+    controls.target.set(0, _L * 0.16, 0);
+  } else {
+    camera.position.set(d * 0.66, _L * 0.60, d * 0.78);
+  }
+  controls.update();
 }
 
 function applyExplode(){
