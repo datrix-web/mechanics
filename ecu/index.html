@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الـECU وحلقة التحكم: إزاي الكمبيوتر بياخد قراره — ENG:Datrix</title>
+<meta name="description" content="خرائط، حلقة مفتوحة ومغلقة، fuel trims — والرقم اللي بيقولك فيه هوا زائد ولا بنزين زيادة.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="الـECU وحلقة التحكم: إزاي الكمبيوتر بياخد قراره — ENG:Datrix">
+<meta property="og:description" content="خرائط، حلقة مفتوحة ومغلقة، fuel trims — والرقم اللي بيقولك فيه هوا زائد ولا بنزين زيادة.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../cars/">العربيات</a><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/" class="on">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap lesson">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../control/">الكنترول</a> / <span>الـECU وحلقة التحكم: إزاي الكمبيوتر بياخد قراره</span></div>
+<div class="lesson-grid">
+<article>
+<h1>الـECU وحلقة التحكم: إزاي الكمبيوتر بياخد قراره</h1>
+<p class="sub">خرائط، حلقة مفتوحة ومغلقة، fuel trims — والرقم اللي بيقولك فيه هوا زائد ولا بنزين زيادة.</p>
+<div class="tags"><span>متوسط</span><span>10 دقيقة قراءة</span><span class="hot">أهم درس في القسم</span></div>
+<div class="audio pending"><div class="ap-ico"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></div>
+<div class="ap-body"><div class="ap-t">التعليق الصوتي بيتسجل</div>
+<div class="ap-s">النسخة الصوتية للدرس هتتضاف هنا قريب — النص الكامل تحت.</div></div></div>
+<div class="prose"><h2 id="idea">القرار في ثلاث خطوات</h2>
+<p>الـECU بيشتغل في حلقة: يقرأ (حساسات) ← يحسب (خرائط + تصحيح) ← ينفّذ (بخاخات وكويلات وتوقيت). الوقت الكامل للحلقة أجزاء من المللي ثانية، والتصحيح بيحصل كل دورة اشتعال.</p>
+<h2 id="maps">الخريطة مش جدول ثابت</h2>
+<p>الخريطة جدول: المحور الأفقي لفات المحرك، والعمودي الحمل (ضغط المانيفولد أو كتلة الهوا). كل خلية فيها رقم: كمية وقود، أو درجة توقيت. الـECU بيقرأ بين الخلايا (interpolation) مش بيختار خلية واحدة.</p>
+<h2 id="loop">حلقة مفتوحة ومغلقة</h2>
+<p>على السلانسيه والحمل الخفيف: حلقة مغلقة — الـECU بيقرأ O2 ويصحّح. عند الدوس الكامل أو البرد: حلقة مفتوحة — بيستخدم الخريطة زي ما هي عشان يحمي المحرك ويضمن قدرة.</p>
+<table><thead><tr><th>الحالة</th><th>الوضع</th><th>الهدف</th></tr></thead><tbody><tr><td>سلانسيه/حمل خفيف</td><td>حلقة مغلقة</td><td>14.7 : 1 (stoichiometric)</td></tr><tr><td>دوس كامل</td><td>حلقة مفتوحة</td><td>12.0 – 12.8 : 1 (غني للأمان والقدرة)</td></tr><tr><td>بداية باردة</td><td>حلقة مفتوحة + إثراء</td><td>غني جدًا + رفع لفات</td></tr><tr><td>قطع وقود (deceleration)</td><td>قطع</td><td>صفر حقن فوق 1500 لفة والفرامل مش مدوسة</td></tr></tbody></table>
+<h2 id="trims">Fuel trims — الرقم اللي بيكشف المستخبي</h2>
+<p>التصحيح قصير المدى (STFT) بيتحرك لحظيًا، وطويل المدى (LTFT) بيتحفظ ويتعلم. القيمة المثالية ±5%. من +10 لـ+25% معناه إن الـECU بيزوّد بنزين عشان يعوّض هوا زايد (تسريب فراغ). القيمة السالبة معناها بيقلّل بنزين عشان فيه بنزين زيادة (بخاخ بيسيل، ضغط عالي، حساس MAF بيقرأ زيادة).</p>
+<table><thead><tr><th>LTFT</th><th>المعنى</th><th>أول حاجة تفحصها</th></tr></thead><tbody><tr><td>+15% وأكتر</td><td>هوا زايد / خليط فقير</td><td>خراطيم فراغ، مانيفولد مش محكم، MAF</td></tr><tr><td>-15% وأقل</td><td>بنزين زايد</td><td>بخاخ سايل، ضغط وقود عالي، MAF ملوث</td></tr><tr><td>قريب من صفر بس العربية ضعيفة</td><td>المشكلة مش في الخليط</td><td>توقيت، سحق، عادم مسدود، ضغط وقود ضعيف تحت الحمل</td></tr></tbody></table>
+<div class="callout "><b class="t">التعلم والتصفير</b>لو صلّحت تسريب هوا، لازم تمسح قيم التعلم (adaptation) وتسيب العربية تتعلم من جديد. غير كده هتفضل شايف LTFT عالي يومين وتحسب المشكلة لسه موجودة.</div>
+<h2 id="limp">أوضاع الحماية</h2>
+<p>لو الـECU فقد إشارة حرجة (MAF أو TPS)، بيدخل وضع الحماية (limp home): توقيت ثابت، لفات محدودة، فتيس على غيار واحد. ده مش عطل إضافي — ده الكمبيوتر بيحمي المحرك. العطل الحقيقي هو اللي خلاه يدخل الوضع ده.</p>
+<div class="callout key"><b class="t">الخلاصة</b>اقرأ القراءة الحية وحلّلها كمنظومة: MAF/MAP + O2 + trims + التوقيت. الكود بيقولك فيه مشكلة، والأرقام بتقولك فين.</div></div>
+<div class="pager"><a href="../sensors/"><span>الدرس السابق</span><b>الحساسات: عيون الكمبيوتر</b></a><a class="next" href="../can-obd/"><span>الدرس التالي</span><b>شبكة CAN و OBD-II: إزاي وحدات العربية بتتكلم</b></a></div>
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b><a href="#idea">القرار في ثلاث خطوات</a><a href="#maps">الخريطة مش جدول ثابت</a><a href="#loop">حلقة مفتوحة ومغلقة</a><a href="#trims">Fuel trims — الرقم اللي بيكشف المستخبي</a><a href="#limp">أوضاع الحماية</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js" defer></script>
+<script src="../assets/motion.js" defer></script>
+</body></html>

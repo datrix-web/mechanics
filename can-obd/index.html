@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شبكة CAN و OBD-II: إزاي وحدات العربية بتتكلم — ENG:Datrix</title>
+<meta name="description" content="500 كيلوبت في الثانية، أكواد P/C/B/U، والفرق بين قارئ رخيص وجهاز وكيل.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="شبكة CAN و OBD-II: إزاي وحدات العربية بتتكلم — ENG:Datrix">
+<meta property="og:description" content="500 كيلوبت في الثانية، أكواد P/C/B/U، والفرق بين قارئ رخيص وجهاز وكيل.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../cars/">العربيات</a><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/" class="on">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap lesson">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../control/">الكنترول</a> / <span>شبكة CAN و OBD-II: إزاي وحدات العربية بتتكلم</span></div>
+<div class="lesson-grid">
+<article>
+<h1>شبكة CAN و OBD-II: إزاي وحدات العربية بتتكلم</h1>
+<p class="sub">500 كيلوبت في الثانية، أكواد P/C/B/U، والفرق بين قارئ رخيص وجهاز وكيل.</p>
+<div class="tags"><span>متقدم</span><span>9 دقيقة قراءة</span></div>
+<div class="audio pending"><div class="ap-ico"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></div>
+<div class="ap-body"><div class="ap-t">التعليق الصوتي بيتسجل</div>
+<div class="ap-s">النسخة الصوتية للدرس هتتضاف هنا قريب — النص الكامل تحت.</div></div></div>
+<div class="prose"><h2 id="net">الشبكة</h2>
+<p>العربية الحديثة فيها 30–80 وحدة إلكترونية (ECU، ABS، إيرباج، بودي، تكييف، عدادات). كلهم بيتكلموا على سلكين مجدولين (CAN High / CAN Low) بسرعة 500 كيلوبت/ثانية للشبكة السريعة، و125 كيلوبت/ثانية للشبكة البطيئة (بودي).</p>
+<p>الطرفية: مقاومتين 120 أوم على طرفي الشبكة، فالمقاومة الكلية بين السلكين حوالي 60 أوم. لو قست 60 أوم تمام، الشبكة سليمة فيزيائيًا. لو 120 أوم = طرف مقطوع، ولو 0 = قصر.</p>
+<h2 id="obd">OBD-II</h2>
+<p>OBD-II هو المعيار اللي بيفتح باب القراءة لأي جهاز. 16 pin، والبروتوكول الأغلب في العربيات من 2008 هو CAN. الخدمات الأساسية (modes):</p>
+<table><thead><tr><th>Mode</th><th>الوظيفة</th></tr></thead><tbody><tr><td>01</td><td>قراءة البيانات الحية (PIDs)</td></tr><tr><td>02</td><td>Freeze frame — صورة اللحظة اللي حصل فيها العطل</td></tr><tr><td>03 / 07</td><td>أكواد الأعطال المؤكدة / المعلّقة</td></tr><tr><td>04</td><td>مسح الأكواد وقيم التعلم</td></tr><tr><td>05 / 06</td><td>نتائج حساس الأكسجين واختبارات المراقبة</td></tr><tr><td>09</td><td>رقم الهيكل VIN ومعلومات المعايرة</td></tr><tr><td>0A</td><td>الأكواد الدائمة (ما تتمسحش بالمسح)</td></tr></tbody></table>
+<h2 id="dtc">أنواع الأكواد</h2>
+<table><thead><tr><th>الحرف</th><th>النظام</th><th>مثال</th></tr></thead><tbody><tr><td>P</td><td>Powertrain (محرك/فتيس)</td><td>P0171 خليط فقير — بنك 1</td></tr><tr><td>C</td><td>Chassis (فرامل/تعليق)</td><td>C0035 حساس سرعة عجلة</td></tr><tr><td>B</td><td>Body (بودي/إيرباج/تكييف)</td><td>B1000 وحدة بودي</td></tr><tr><td>U</td><td>Network (شبكة)</td><td>U0100 فقد الاتصال بـECM</td></tr></tbody></table>
+<div class="callout "><b class="t">Freeze frame أهم من الكود</b>الكود بيقول «خليط فقير»، والـfreeze frame بيقول حصل امتى: على 2400 لفة، حمل 45%، حرارة 88°. ده بيوديك للتسريب أو للمضخة على طول. خد صورة للـfreeze frame قبل أي مسح — المسح بيمسحها.</div>
+<div class="callout key"><b class="t">الخلاصة</b>قارئ OBD2 الرخيص بيقرأ المحرك وبعض الفتيس. مش بيقرأ ABS ولا إيرباج ولا بودي ولا بيعمل coding. لو محتاج تشوف الوحدات كلها أو تعمل معايرة، ده جهاز احترافي أو جهاز وكيل — مش ELM327.</div></div>
+<div class="pager"><a href="../ecu/"><span>الدرس السابق</span><b>الـECU وحلقة التحكم: إزاي الكمبيوتر بياخد قراره</b></a><a class="next" href="../turbo/"><span>الدرس التالي</span><b>التيربو: قدرة من الهوا</b></a></div>
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b><a href="#net">الشبكة</a><a href="#obd">OBD-II</a><a href="#dtc">أنواع الأكواد</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js" defer></script>
+<script src="../assets/motion.js" defer></script>
+</body></html>
