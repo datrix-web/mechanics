@@ -53,7 +53,7 @@ export function createViewer(canvas) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 1.35;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -105,7 +105,7 @@ export function createViewer(canvas) {
 
 export function makeMaterials(paintHex) {
   return {
-    paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.72, roughness:0.26, clearcoat:1, clearcoatRoughness:0.06, envMapIntensity:1.4}),
+    paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.55, roughness:0.30, clearcoat:1, clearcoatRoughness:0.06, envMapIntensity:1.4}),
     paintDark: new THREE.MeshPhysicalMaterial({color:0x0a0d12, metalness:0.4, roughness:0.5, clearcoat:0.5, envMapIntensity:0.8}),
     glass: new THREE.MeshPhysicalMaterial({color:0x0a1018, metalness:0.1, roughness:0.05, transparent:true, opacity:0.74, envMapIntensity:2.4, side:THREE.DoubleSide}),
     chrome: new THREE.MeshStandardMaterial({color:0xc8d6e6, metalness:1, roughness:0.12, envMapIntensity:1.6}),
@@ -227,7 +227,11 @@ export function buildCar(typeKey, mats){
   for (let i=0;i<N;i++){
     const t = i/(N-1), x = -halfL + t*L;
     const yt = lerpKeys(topKeys, t), w = lerpKeys(widthKeys, t);
-    secs.push({x, pts: squircle(w, y0, yt, 3.6)});
+    const pts = squircle(w, y0, yt, 3.6).map(([z,y])=>{
+      const k = Math.max(0, Math.min(1,(y-y0)/Math.max(0.01,(yt-y0))));
+      return [z*(1 - 0.34*Math.pow(k,1.7)), y];
+    });
+    secs.push({x, pts});
   }
   const bodyMesh = loft(secs, mats.paint);
   const bodyGrp = new THREE.Group(); bodyGrp.add(bodyMesh);
@@ -296,7 +300,7 @@ export function buildCar(typeKey, mats){
   addPart('doors', doors, [0,0,1.7]);
 
   /* ----- hood & trunk ----- */
-  const hood = box(L*0.26, 0.035, W*0.72, mats.paint, -halfL+L*0.17, belt*0.985, 0);
+  const hood = box(L*0.26, 0.03, W*0.60, mats.paint, -halfL+L*0.17, belt*0.99, 0);
   addPart('hood', hood, [0, 1.5, 0]);
   if (T.parts.includes('trunk')){
     const trunk = box(L*0.15, 0.035, W*0.70, mats.paint, halfL-L*0.13, belt*0.99, 0);
