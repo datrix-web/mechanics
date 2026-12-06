@@ -113,6 +113,10 @@ def render_blocks(blocks):
 def toc_of(blocks):
     return [(b[1], b[2]) for b in blocks if b[0] == "h2"]
 
+def _audio_count():
+    return sum(1 for l in LESSONS if (BASE / "audio" / (l["slug"] + ".mp3")).exists())
+
+
 def render_lesson(les, idx):
     root = "../"
     sec = SEC_BY_ID[les["section"]]
@@ -205,7 +209,7 @@ def render_home():
 <p class="lede">{HOME["lede"]}</p>
 <div class="hero-actions"><a class="btn pri" href="sim/">شوف العربية 3D وهي بتتفك ←</a><a class="btn gho" href="mechanics/">ابدأ من الميكانيكا</a></div>
 <div class="stats">
-<div class="stat"><b>{len(LESSONS)}</b><span>دروس جاهزة بالصوت</span></div>
+<div class="stat"><b>{len(LESSONS)}</b><span>درس مكتوب · {_audio_count()} بالصوت</span></div>
 <div class="stat"><b>3D</b><span>مجسم تفاعلي بيتفك قطعة قطعة</span></div>
 <div class="stat"><b>1</b><span>محاكاة جاهزة الآن</span></div>
 <div class="stat"><b>∞</b><span>مفتوح للكل، من غير تسجيل</span></div>
