@@ -260,6 +260,9 @@ export function fitBodyMesh(src, spec, mats){
   const wrap = new THREE.Group();
   wrap.add(root);
   wrap.rotation.y = Math.PI / 2;                   // length along X, like the procedural car
+  wrap.updateMatrixWorld(true);
+  const bbW = new THREE.Box3().setFromObject(wrap);
+  wrap.position.y -= bbW.min.y;                    // sit the tyres on the floor
   return { root: wrap, bodyColor };
 }
 
