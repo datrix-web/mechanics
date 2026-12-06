@@ -112,3 +112,19 @@ SIL = {
 for _mk, _m in ALL_MODELS:
     if _m["slug"] in SIL:
         _m["sil"] = SIL[_m["slug"]]
+
+# Which licensed CC BY body from the vinish.dev "Realistic Cars" pack each model uses.
+# Bodies are matched by body style; dimensions, colour and stance come from the model itself.
+MESH_BY_BODY = {"sedan":"executive-sedan", "suv":"luxury-suv", "hatch":"hot-hatchback"}
+MESH_OVERRIDE = {
+    # fastback / sportier sedans use the fastback shells
+    "hyundai-elantra-2021":"electric-fastback",
+    "kia-cerato-2020":"sport-sedan",
+    "fiat-tipo-2019":"sport-sedan",
+    "honda-civic-2019":"sport-sedan",
+    "skoda-octavia-2019":"sport-sedan",
+    "mercedes-c180-2019":"sport-sedan",
+    "bmw-320i-2019":"sport-sedan",
+}
+for _mk, _m in ALL_MODELS:
+    _m["mesh"] = MESH_OVERRIDE.get(_m["slug"]) or MESH_BY_BODY.get(_m["body"], "executive-sedan")

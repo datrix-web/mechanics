@@ -218,12 +218,14 @@ function lerpKeys(keys, t){
 
 /* ---------- car builder ---------- */
 /* ---------- licensed CC BY 4.0 base meshes (vinish.dev) ---------- */
-export const MESH_BASE = { sedan:'executive-sedan', suv:'luxury-suv', hatch:'hot-hatchback' };
+export const MESH_BASE = { sedan:'executive-sedan', suv:'luxury-suv', hatch:'hot-hatchback',
+  fastback:'electric-fastback', sport:'sport-sedan' };
 const _gltfLoader = new GLTFLoader();
 const _meshCache = {};
 
 export function loadBodyBase(body, urlBase = '../assets/models/'){
-  const name = MESH_BASE[body] || MESH_BASE.sedan;
+  // body is the licensed shell name from the catalog (spec.mesh), or a body type as a fallback
+  const name = MESH_BASE[body] || body || MESH_BASE.sedan;
   if (_meshCache[name]) return Promise.resolve(_meshCache[name]);
   return new Promise((resolve, reject) => {
     _gltfLoader.load(urlBase + name + '.glb',

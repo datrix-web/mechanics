@@ -65,7 +65,7 @@ def footer(root):
 <a class="brand" href="{root}index.html"><img src="{root}assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
 <nav>{links}</nav>
 <div>© 2026 ENG:Datrix</div>
-<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات ثلاثية الأبعاد: "Realistic Cars" by vinish.dev — CC BY 4.0 (تم تغيير الأبعاد والنسب لتناسب كل موديل).</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات ثلاثية الأبعاد: "Realistic Cars" by vinish.dev — CC BY 4.0 (كل موديل بيستخدم أقرب جسم من المجموعة، والأبعاد والنسب بتتظبط على مقاسات الموديل نفسه).</div>
 </div>
 <div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
 </footer>
@@ -250,7 +250,7 @@ def main():
     _rows = []
     for _mk, _m in _AM:
         _rows.append({"slug": _m["slug"], "make": _mk["ar"], "name": _m["ar"], "en": _m["en"],
-                      "year": _m["year"], "body": _m["body"], "L": _m["L"], "W": _m["W"], "H": _m["H"],
+                      "year": _m["year"], "body": _m["body"], "mesh": _m["mesh"], "L": _m["L"], "W": _m["W"], "H": _m["H"],
                       "wb": _m["wb"], "track": _m["track"], "wr": _m["wheelR"],
                       "hp": _m["hp"], "nm": _m["nm"], "cc": _m["cc"], "gear": _m["gear"],
                       "weight": _m["weight"], "acc": _m["acc"], "drive": _m["drive"], "eng": _m["eng"],

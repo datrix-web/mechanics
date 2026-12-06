@@ -78,9 +78,9 @@
 <div class="plist" id="plist"></div>
 
 <div class="honest"><b>إيه الحقيقي وإيه التقريبي</b>
-اختار موديل من فوق، والعربية بتتحمّل من مجسم مرخّص <strong>CC BY 4.0</strong> (Realistic Cars by vinish.dev) وبيتشوّه على <strong>أبعاد الموديل الحقيقية</strong>: الطول والعرض والارتفاع وقاعدة العجلات وقطر العجل. القشرة الخارجية والعجل والزجاج والداخلية من المجسم المرخّص، والألوان بتتغير لدهان العربية المختارة.
+اختار موديل من فوق، والعربية بتتحمّل من جسم مرخّص <strong>CC BY 4.0</strong> من مجموعة Realistic Cars by vinish.dev — كل موديل بياخد أقرب جسم من المجموعة لشكله (سيدان عادي، سيدان رياضية بظهر منحدر، هاتشباك، SUV)، وبعدين الأبعاد بتتظبط على <strong>مقاسات الموديل الحقيقية</strong>: الطول والعرض والارتفاع وقاعدة العجلات وقطر العجل. القشرة والعجل والزجاج والداخلية من الجسم المرخّص، واللون بيتغير لدهان العربية المختارة.
 زرار <strong>شكل واقعي / وضع التفكيك</strong> بيبدّل بين المجسم الواقعي ووضع التفكيك. في وضع التفكيك القشرة برمجية (مبنية من بروفايل جانبي بكوات عجل) والأجزاء الداخلية نماذج هندسية مبسطة في أماكنها الوظيفية الصحيحة — المحرك قدام، الفتيس وراه، التانك تحت الكنبة، العفشة عند العجل.
-اللي <strong>مش</strong> حقيقي: التفاصيل الداخلية للمحرك والفتيس مبسطة للشرح، مش قطع مصنع، والشكل الناتج من تشويه المجسم على أبعاد الموديل تقريب هندسي — <strong>مش سكان مرخّص من المصنع</strong>. الأبعاد والمواصفات في صفحة كل موديل هي المرجع.</div>
+اللي <strong>مش</strong> حقيقي: الجسم مرخّص لكنه <strong>مش سكان من المصنع</strong> — هو أقرب شكل من المجموعة المتاحة، مش نسخة مطابقة للموديل، فخط السقف وزوايا القوايم وانحدار الكبوت تقريب. التفاصيل الداخلية للمحرك والفتيس مبسطة للشرح، مش قطع مصنع. الأبعاد والمواصفات في صفحة كل موديل هي المرجع.</div>
 
 <div class="prose">
 <h2 id="how">إزاي تستخدمه</h2>
@@ -99,8 +99,8 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=29';
-import { MODELS } from '../assets/models.js?v=24';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=30';
+import { MODELS } from '../assets/models.js?v=25';
 
 const canvas = document.getElementById('c3d');
 const { renderer, scene, camera, controls, contact } = createViewer(canvas);
@@ -177,7 +177,7 @@ function load(spec){
   const _useMesh = meshMode && new URLSearchParams(location.search).get('mesh') !== '0';
   if (_useMesh && typeof spec !== 'string' && spec && spec.body){
     const mats2 = makeMaterials(spec.paint || 0xc9cdd3);
-    loadBodyBase(spec.body).then(base => {
+    loadBodyBase(spec.mesh || spec.body).then(base => {
       if (current !== built) return;
       const fitted = fitBodyMesh(base, spec, mats2);
       ['body','glass','roof','hood','trunk','doors','wheels','lights'].forEach(k => {
