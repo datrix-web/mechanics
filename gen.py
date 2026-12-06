@@ -255,6 +255,9 @@ def main():
                       "weight": _m["weight"], "acc": _m["acc"], "drive": _m["drive"], "eng": _m["eng"]})
     (BASE / "assets" / "models.js").write_text(
         "export const MODELS = " + _json.dumps(_rows, ensure_ascii=False) + ";\n", encoding="utf-8")
+    import shutil as _sh
+    if (BASE / "cars").exists():
+        _sh.rmtree(BASE / "cars")
     (BASE / "cars").mkdir(exist_ok=True)
     (BASE / "cars" / "index.html").write_text(
         head(f'كتالوج العربيات — {SITE}', 'ماركات وموديلات بأرقامها المنشورة، ومجسم 3D لكل موديل.', "../", "cars")

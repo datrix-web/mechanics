@@ -76,3 +76,18 @@ MAKES = [
 ]
 
 ALL_MODELS = [(mk, m) for mk in MAKES for m in mk["models"]]
+
+# make the slug globally unique and readable: <make>-<model>
+for _mk, _m in ALL_MODELS:
+    _s = _m["slug"]
+    if not _s.startswith(_mk["slug"] + "-"):
+        _m["slug"] = _mk["slug"] + "-" + _s
+for _mk in MAKES:
+    if _mk["slug"] == "mg":
+        _mk["ar"] = "إم جي"
+        for _m in _mk["models"]:
+            _m["ar"] = _m["ar"].replace("MG ", "")
+            _m["en"] = _m["en"].replace("MG ", "")
+    if _mk["slug"] == "byd":
+        _mk["ar"] = "بي واي دي"
+
