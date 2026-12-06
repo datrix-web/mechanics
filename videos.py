@@ -170,7 +170,7 @@ def mmss(s):
 # Each entry: file under media/, poster frame, and the credit line shown under the player.
 OURS = {
  "fuel-injection": {
-  "file": "media/fuel-injection.mp4?v=2",
+  "file": "media/fuel-injection.mp4?v=3",
   "poster": "media/fuel-injection.jpg",
   "title": "دورة البنزين من التانك للرشاش — صور حقيقية",
   "credit": "صور حقيقية لمكونات حقيقية من Wikimedia Commons بترخيص حر — التفاصيل في ذيل الصفحة.",
