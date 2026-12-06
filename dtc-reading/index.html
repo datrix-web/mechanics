@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قراءة الأعطال: من الكود للسبب مش للقطعة — ENG:Datrix</title>
+<meta name="description" content="إيه اللي الكود بيقوله فعلًا، وإيه اللي إنت اللي بتستنتجه.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="قراءة الأعطال: من الكود للسبب مش للقطعة — ENG:Datrix">
+<meta property="og:description" content="إيه اللي الكود بيقوله فعلًا، وإيه اللي إنت اللي بتستنتجه.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../cars/">العربيات</a><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/" class="on">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap lesson">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../scanners/">أجهزة الكشف</a> / <span>قراءة الأعطال: من الكود للسبب مش للقطعة</span></div>
+<div class="lesson-grid">
+<article>
+<h1>قراءة الأعطال: من الكود للسبب مش للقطعة</h1>
+<p class="sub">إيه اللي الكود بيقوله فعلًا، وإيه اللي إنت اللي بتستنتجه.</p>
+<div class="tags"><span>متوسط</span><span>10 دقيقة قراءة</span><span class="hot">أهم درس في القسم</span></div>
+<div class="audio pending"><div class="ap-ico"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></div>
+<div class="ap-body"><div class="ap-t">التعليق الصوتي بيتسجل</div>
+<div class="ap-s">النسخة الصوتية للدرس هتتضاف هنا قريب — النص الكامل تحت.</div></div></div>
+<div class="prose"><h2 id="idea">الكود عنوان مش تشخيص</h2>
+<p>الكود P0171 معناه «خليط فقير في البنك الأول». مش معناه «غيّر حساس الأكسجين». الـECU بيقارن قراءات ويطلع كود لما القراءة تخرج عن المدى المسموح لمدة معينة. الكود بيقولك الدايرة اللي فيها المشكلة، وإنت اللي بتحدد القطعة بالقياس.</p>
+<h2 id="structure">تركيب الكود</h2>
+<table><thead><tr><th>الحرف</th><th>النظام</th><th>مثال</th></tr></thead><tbody><tr><td>P</td><td>مجموعة نقل الحركة (محرك/فتيس)</td><td>P0301 = misfire في السلندر 1</td></tr><tr><td>C</td><td>الهيكل (فرامل، تعليق، ABS)</td><td>C0035 = حساس عجلة أمامي شمال</td></tr><tr><td>B</td><td>البودي (إيرباج، تكييف، إنذار)</td><td>B1318 = بطارية منخفضة</td></tr><tr><td>U</td><td>شبكة الاتصال بين الوحدات</td><td>U0100 = فقد اتصال بالـECU</td></tr></tbody></table>
+<p>والأرقام بعد الحرف ليها معنى: P0xxx كود عام موحّد، P1xxx خاص بالمصنّع، P2xxx وP3xxx تفاصيل أكتر. الرقم الأخير في كود الـmisfire (P0301, P0302) هو رقم السلندر — معلومة بتوفر وقت كبير.</p>
+<h2 id="logic">الكود بيتسجل إمتى</h2>
+<ul><li>Pending: ظهر مرة واحدة، لسه مش مؤكد — بيظهر في السكانر وبيختفي لو الحالة اتصلحت.</li><li>Confirmed: اتأكد بعد دورتين قيادة — ده اللي بيولّع اللمبة.</li><li>Permanent: بيفضل مخزّن لحد ما الحالة تتحل، وبيمنع مسح اللمبة قبل الإصلاح.</li><li>Freeze Frame: صورة الأرقام لحظة ظهور الكود — أهم من الكود نفسه.</li></ul>
+<h2 id="flow">من الكود للفحص</h2>
+<ol><li>اقرا الكود والـFreeze Frame مع بعض.</li><li>افتح البيانات الحية وشوف الأرقام المرتبطة بالكود.</li><li>اختبر الدايرة بالقياس: جهد، مقاومة، أو إشارة على الأوسيلوسكوب.</li><li>اتأكد من السبب الجذري: تسريب هوا، ضغط وقود، توصيل، أو الحساس نفسه.</li><li>صلّح، امسح الكود، واعمل دورة قيادة كاملة لحد ما الـreadiness monitors تبقى جاهزة.</li><li>لو الكود رجع، المشكلة لسه موجودة — مفيش حاجة اسمها «الكود عاند».</li></ol>
+<div class="callout warn"><b class="t">ممنوع المسح قبل الفحص</b>مسح الكودات بيمسح الـFreeze Frame ومعاه الـreadiness monitors، والعربية مش هتعدّي فحص الانبعاثات قبل ما تعمل دورة قيادة كاملة. وساعات المسح بيخفي مشكلة متقطعة لسه موجودة.</div>
+<div class="callout key"><b class="t">الخلاصة</b>الكود بيقول الدايرة، والـFreeze Frame بيقول الظروف، والقياس بيقول القطعة. لو بدأت بتغيير القطعة، إنت بتشتري تخمين.</div></div>
+<div class="pager"><a href="../live-data/"><span>الدرس السابق</span><b>البيانات الحية: إزاي تقرا الأرقام صح</b></a><a class="next" href="../dealer-tools/"><span>الدرس التالي</span><b>أجهزة الوكيل: إيه اللي بتعمله ومتى تحتاجها</b></a></div>
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b><a href="#idea">الكود عنوان مش تشخيص</a><a href="#structure">تركيب الكود</a><a href="#logic">الكود بيتسجل إمتى</a><a href="#flow">من الكود للفحص</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات ثلاثية الأبعاد: "Realistic Cars" by vinish.dev — CC BY 4.0 (كل موديل بيستخدم أقرب جسم من المجموعة، والأبعاد والنسب بتتظبط على مقاسات الموديل نفسه).</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js" defer></script>
+<script src="../assets/motion.js" defer></script>
+</body></html>
