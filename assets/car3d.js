@@ -107,7 +107,7 @@ export function makeMaterials(paintHex) {
   return {
     paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.12, roughness:0.34, clearcoat:1, clearcoatRoughness:0.05, envMapIntensity:1.0}),
     paintDark: new THREE.MeshPhysicalMaterial({color:0x0a0d12, metalness:0.4, roughness:0.5, clearcoat:0.5, envMapIntensity:0.8}),
-    glass: new THREE.MeshPhysicalMaterial({color:0x0d1622, metalness:0.0, roughness:0.03, transparent:true, opacity:0.55, envMapIntensity:2.2, clearcoat:1, clearcoatRoughness:0.03, side:THREE.DoubleSide}),
+    glass: new THREE.MeshPhysicalMaterial({color:0x0b1219, metalness:0.0, roughness:0.06, transparent:true, opacity:0.42, envMapIntensity:0.9, clearcoat:1, clearcoatRoughness:0.03, side:THREE.DoubleSide}),
     chrome: new THREE.MeshStandardMaterial({color:0xc8d6e6, metalness:1, roughness:0.12, envMapIntensity:1.6}),
     rubber: new THREE.MeshStandardMaterial({color:0x0e1013, metalness:0, roughness:0.95}),
     rim: new THREE.MeshStandardMaterial({color:0x9aa9bb, metalness:1, roughness:0.22, envMapIntensity:1.5}),
@@ -253,7 +253,7 @@ export function buildCar(spec, mats){
   const c0 = isPickup ? 0.30 : (T.cab ? T.cab[0] : 0.33), c1 = isPickup ? 0.66 : (T.cab ? T.cab[1] : 0.80);
   const cabLen = (c1-c0)*L;
   const roofKeys = [[0, belt-0.02],[0.10, roof-0.03],[0.22, roof],[0.78, roof],[0.90, roof-0.04],[1, belt-0.02]];
-  const cabW = W*0.345;
+  const cabW = W*0.33;
   const gsecs = [];
   const GN = 26;
   for (let i=0;i<GN;i++){
@@ -269,8 +269,8 @@ export function buildCar(spec, mats){
   for (let i=0;i<GN;i++){
     const u = i/(GN-1), x = -halfL + (c0 + u*(c1-c0))*L;
     const yt = lerpKeys(roofKeys, u);
-    const w = cabW * (0.86 + 0.14*Math.sin(Math.PI*u)) * 1.005;
-    rsecs.push({x, pts: squircle(w, yt-0.055, yt+0.012, 5.0)});
+    const w = cabW * (0.86 + 0.14*Math.sin(Math.PI*u)) * 0.97;
+    rsecs.push({x, pts: squircle(w, yt-0.03, yt+0.02, 4.6)});
   }
   roofGrp.add(loft(rsecs, mats.paint));
   const pil = (x, y1, y2, z)=>{
