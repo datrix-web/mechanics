@@ -619,7 +619,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"overheating","section":"faults","level":"أساسي","minutes":10,"hot":True,
+ "slug":"overheating","audio_len":"0:50","section":"faults","level":"أساسي","minutes":10,"hot":True,
  "title":"السخونة الزائدة: خطوات مرتبة بدل التخمين",
  "sub":"ثرموستات، طرمبة، مروحة، غطا، جوان — إزاي تعرف السبب قبل ما تفك حاجة.",
  "blocks":[
@@ -651,7 +651,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"ac-not-cooling","section":"faults","level":"متوسط","minutes":10,
+ "slug":"ac-not-cooling","audio_len":"0:46","section":"faults","level":"متوسط","minutes":10,
  "title":"التكييف مش بيبرد: قراءة الضغوط قبل أي شحن",
  "sub":"دورة التبريد، الضغوط الطبيعية، والفرق بين نقص فريون ومكثف مسدود.",
  "blocks":[
@@ -679,7 +679,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"live-data","section":"scanners","level":"متقدم","minutes":11,
+ "slug":"live-data","audio_len":"0:45","section":"scanners","level":"متقدم","minutes":11,
  "title":"البيانات الحية: إزاي تقرا الأرقام صح",
  "sub":"أرقام مرجعية للسلانسيه والتحميل، وطريقة تقارن بيها بدل ما تخمّن.",
  "blocks":[
