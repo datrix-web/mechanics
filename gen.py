@@ -40,7 +40,7 @@ def head(title, desc, root, active=None, extra=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{root}assets/style.css?v=5">
+<link rel="stylesheet" href="{root}assets/style.css?v=6">
 {extra}
 </head>
 <body>
@@ -118,7 +118,15 @@ def _audio_count():
 
 
 def video_html_for(les, root="../"):
-    from videos import VIDEOS, mmss
+    from videos import VIDEOS, OURS, mmss
+    o = OURS.get(les["slug"])
+    if o:
+        return f"""<div class="vidbox ourvid">
+<div class="vidwrap"><video controls preload="metadata" playsinline poster="{root}{o['poster']}">
+<source src="{root}{o['file']}" type="video/mp4">
+متصفحك مش بيدعم تشغيل الفيديو.</video></div>
+<div class="vidmeta"><b>فيديو من صنعنا: {esc(o['title'])}</b><span>{esc(o['credit'])}</span></div>
+</div>"""
     v = VIDEOS.get(les["slug"])
     if not v:
         return ""

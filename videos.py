@@ -165,3 +165,14 @@ VIDEOS = {
 def mmss(s):
     s = int(round(s))
     return "%d:%02d" % (s // 60, s % 60)
+
+# Videos we build ourselves from real licensed photographs (no 3D, no drawings).
+# Each entry: file under media/, poster frame, and the credit line shown under the player.
+OURS = {
+ "fuel-injection": {
+  "file": "media/fuel-injection.mp4",
+  "poster": "media/fuel-injection.jpg",
+  "title": "دورة البنزين من التانك للرشاش — صور حقيقية",
+  "credit": "صور حقيقية لمكونات حقيقية من Wikimedia Commons بترخيص حر — التفاصيل في ذيل الصفحة.",
+ },
+}
