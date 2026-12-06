@@ -225,33 +225,42 @@ export function fitBodyMesh(src, spec, mats){
   const sL = spec.L / size.z, sW = spec.W / size.x, sH = spec.H / size.y;
   root.scale.set(sW, sH, sL);
 
-  // keep wheels circular: undo the length/width stretch on wheel meshes
-  const wheelMeshes = [], glassMeshes = [], rest = [];
+  const meshes = [];
   root.traverse(o => {
-    if (!o.isMesh) return;
-    const n = (o.name || '') + '|' + (o.parent && o.parent.name || '');
-    if (/wheel|tyre|tire|rim/i.test(n)) { wheelMeshes.push(o); o.scale.set(sH/sW, 1, sH/sL); }
-    else if (/glass|window|windshield|screen/i.test(n)) glassMeshes.push(o);
-    else rest.push(o);
+    if (o.isMesh && o.material) meshes.push({ o, n: (o.name || '') + '|' + ((o.parent && o.parent.name) || ''), m: o.material });
   });
 
-  // repaint the body shell in the model's colour, keep chrome/glass/tyres as authored
-  rest.forEach(o => {
-    const m = o.material;
-    if (!m) return;
-    const nm = (m.name || '').toLowerCase();
-    if (/paint|body|car|blue|red|white|black|grey|gray|silver/i.test(nm) || m.metalness !== undefined) {
-      if (!/glass|chrome|tyre|tire|rim|seat|leather|light|lamp|plastic|rubber|trim/i.test(nm)) {
-        o.material = mats.paint;
-      }
+  // dominant exterior colour, weighted by mesh volume (glass, chrome and tyres excluded)
+  const tally = new Map();
+  meshes.forEach(({ o, m }) => {
+    if (m.transparent && m.opacity < 0.95) return;
+    if (m.metalness !== undefined && m.metalness > 0.85 && (m.roughness || 0) < 0.35) return;
+    if (!m.color) return;
+    const l = (m.color.r + m.color.g + m.color.b) / 3;
+    if (l < 0.12) return;
+    const sz = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+    const vol = Math.max(0.0001, sz.x * sz.y * sz.z);
+    const k = m.color.getHex();
+    tally.set(k, (tally.get(k) || 0) + vol);
+  });
+  let bodyColor = null, best = 0;
+  tally.forEach((v, k) => { if (v > best) { best = v; bodyColor = k; } });
+
+  meshes.forEach(({ o, n, m }) => {
+    if (/wheel|tyre|tire|rim/i.test(n)) {
+      o.scale.set(sH / sW, 1, sH / sL);            // keep wheels circular
+    } else if (bodyColor !== null && m.color && m.color.getHex() === bodyColor &&
+               !(m.transparent && m.opacity < 0.95)) {
+      o.material = mats.paint;                     // exterior panels in the model's colour
     }
-    o.castShadow = true; o.receiveShadow = true;
+    o.castShadow = true;
+    o.receiveShadow = true;
   });
 
   const wrap = new THREE.Group();
   wrap.add(root);
   wrap.rotation.y = Math.PI / 2;                   // length along X, like the procedural car
-  return { root: wrap, wheelMeshes, glassMeshes, rest };
+  return { root: wrap, bodyColor };
 }
 
 export function buildCar(spec, mats){

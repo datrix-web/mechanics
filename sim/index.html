@@ -97,7 +97,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=19';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=20';
 import { MODELS } from '../assets/models.js?v=17';
 
 const canvas = document.getElementById('c3d');
@@ -171,7 +171,7 @@ function load(spec){
   document.getElementById('expv').textContent = '0%';
   applyExplode();
   buildPartList();
-  const _useMesh = new URLSearchParams(location.search).get('mesh') === '1';
+  const _useMesh = new URLSearchParams(location.search).get('mesh') !== '0';
   if (_useMesh && typeof spec !== 'string' && spec && spec.body){
     const mats2 = makeMaterials(spec.paint || 0xc9cdd3);
     loadBodyBase(spec.body).then(base => {
@@ -186,13 +186,24 @@ function load(spec){
       built.car.add(g);
       built.parts.body = { obj: g, dir: new THREE.Vector3(0, 1.9, 0), home: new THREE.Vector3(0,0,0) };
       g.traverse(o => { o.userData.part = 'body'; });
+      const shellBB = new THREE.Box3().setFromObject(g);
+      const shS = shellBB.getSize(new THREE.Vector3());
+      const shC = shellBB.getCenter(new THREE.Vector3());
       Object.keys(built.parts).forEach(k => {
         if (k === 'body') return;
         const p = built.parts[k];
-        p.obj.scale.multiplyScalar(0.80);
-        p.home.multiplyScalar(0.80);
-        p.dir.multiplyScalar(0.80);
+        const sz = new THREE.Box3().setFromObject(p.obj).getSize(new THREE.Vector3());
+        const f = Math.min(1,
+          0.90 * shS.x / Math.max(1e-3, sz.x),
+          0.90 * shS.y / Math.max(1e-3, sz.y),
+          0.90 * shS.z / Math.max(1e-3, sz.z));
+        p.obj.scale.multiplyScalar(f);
+        p.home.multiplyScalar(f);
+        p.dir.multiplyScalar(f);
         p.obj.position.copy(p.home);
+        const bb2 = new THREE.Box3().setFromObject(p.obj);
+        const over = bb2.max.y - (shC.y + shS.y * 0.44);
+        if (over > 0) p.obj.position.y -= over;
       });
       document.body.dataset.mesh = 'ok';
     }).catch(err => { console.warn('mesh base failed', err); document.body.dataset.mesh = 'fail'; });
