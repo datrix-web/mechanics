@@ -237,11 +237,24 @@ def main():
         (d / "index.html").write_text(render_lesson(les, i), encoding="utf-8")
     # sections
     for s in SECTIONS:
+        if s["id"] == "sim":
+            continue
         d = BASE / s["id"]
         d.mkdir(exist_ok=True)
         (d / "index.html").write_text(render_section(s), encoding="utf-8")
     (BASE / "index.html").write_text(render_home(), encoding="utf-8")
     # catalog
+    import json as _json
+    from catalog import ALL_MODELS as _AM
+    _rows = []
+    for _mk, _m in _AM:
+        _rows.append({"slug": _m["slug"], "make": _mk["ar"], "name": _m["ar"], "en": _m["en"],
+                      "year": _m["year"], "body": _m["body"], "L": _m["L"], "W": _m["W"], "H": _m["H"],
+                      "wb": _m["wb"], "track": _m["track"], "wr": _m["wheelR"],
+                      "hp": _m["hp"], "nm": _m["nm"], "cc": _m["cc"], "gear": _m["gear"],
+                      "weight": _m["weight"], "acc": _m["acc"], "drive": _m["drive"], "eng": _m["eng"]})
+    (BASE / "assets" / "models.js").write_text(
+        "export const MODELS = " + _json.dumps(_rows, ensure_ascii=False) + ";\n", encoding="utf-8")
     (BASE / "cars").mkdir(exist_ok=True)
     (BASE / "cars" / "index.html").write_text(
         head(f'كتالوج العربيات — {SITE}', 'ماركات وموديلات بأرقامها المنشورة، ومجسم 3D لكل موديل.', "../", "cars")

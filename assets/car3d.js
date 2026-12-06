@@ -3,11 +3,11 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { RGBELoader } from './vendor/RGBELoader.js';
 
 export const TYPES = {
-  sedan:  {ar:'سيدان', L:4.68, W:1.82, H:1.44, wb:2.72, wr:0.33, ww:0.24, clear:0.14, paint:0x1e5fa8,
+  sedan:  {ar:'سيدان', L:4.68, W:1.82, H:1.44, wb:2.72, wr:0.33, ww:0.24, clear:0.14, paint:0x1e5fa8, cab:[0.33,0.80],
            parts:['engine','gearbox','torque','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
-  hatch:  {ar:'هاتشباك', L:4.02, W:1.76, H:1.46, wb:2.50, wr:0.31, ww:0.22, clear:0.14, paint:0x1f8a72,
+  hatch:  {ar:'هاتشباك', L:4.02, W:1.76, H:1.46, wb:2.50, wr:0.31, ww:0.22, clear:0.14, paint:0x1f8a72, cab:[0.26,0.90],
            parts:['engine','gearbox','clutch','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','glass','lights','body']},
-  suv:    {ar:'SUV', L:4.82, W:1.95, H:1.78, wb:2.85, wr:0.38, ww:0.27, clear:0.22, paint:0x3b4453,
+  suv:    {ar:'SUV', L:4.82, W:1.95, H:1.78, wb:2.85, wr:0.38, ww:0.27, clear:0.22, paint:0x3b4453, cab:[0.28,0.86],
            parts:['engine','gearbox','torque','transfer','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
   pickup: {ar:'بيك أب', L:5.28, W:1.92, H:1.80, wb:3.15, wr:0.38, ww:0.28, clear:0.23, paint:0x8a5f33,
            parts:['engine','gearbox','clutch','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','glass','lights','chassis','body']},
@@ -196,8 +196,9 @@ function lerpKeys(keys, t){
 }
 
 /* ---------- car builder ---------- */
-export function buildCar(typeKey, mats){
-  const T = TYPES[typeKey];
+export function buildCar(spec, mats){
+  const T = (typeof spec === 'string') ? TYPES[spec]
+          : Object.assign({}, TYPES[spec.body] || TYPES.sedan, spec);
   const L=T.L, W=T.W, H=T.H, wb=T.wb, wr=T.wr, ww=T.ww, cl=T.clear;
   const y0 = cl;                       // body bottom
   const belt = H*0.60;                 // beltline
@@ -217,7 +218,7 @@ export function buildCar(typeKey, mats){
   };
 
   /* ----- lower body (lofted) ----- */
-  const isPickup = (typeKey === 'pickup');
+  const isPickup = (T.parts || []).includes('chassis');
   const topKeys = isPickup
     ? [[0, y0+0.18],[0.05, y0+0.30],[0.12, belt*0.92],[0.26, belt],[0.44, belt*0.99],[0.50, belt*0.72],[0.98, belt*0.72],[1, y0+0.26]]
     : [[0, y0+0.16],[0.04, y0+0.30],[0.11, belt*0.88],[0.24, belt*0.99],[0.40, belt],[0.86, belt],[0.96, belt*0.96],[1, y0+0.26]];
@@ -233,7 +234,7 @@ export function buildCar(typeKey, mats){
     });
     secs.push({x, pts});
   }
-  const bodyMesh = loft(secs, new THREE.MeshPhysicalMaterial({color:0xff2244, metalness:0.2, roughness:0.4}));
+  const bodyMesh = loft(secs, mats.paint);
   const bodyGrp = new THREE.Group(); bodyGrp.add(bodyMesh);
   // wheel arch trims
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{
@@ -249,7 +250,7 @@ export function buildCar(typeKey, mats){
   addPart('body', bodyGrp, [0, 1.9, 0]);
 
   /* ----- greenhouse: glass loft + roof + pillars ----- */
-  const c0 = isPickup ? 0.30 : 0.33, c1 = isPickup ? 0.66 : 0.80;
+  const c0 = isPickup ? 0.30 : (T.cab ? T.cab[0] : 0.33), c1 = isPickup ? 0.66 : (T.cab ? T.cab[1] : 0.80);
   const cabLen = (c1-c0)*L;
   const roofKeys = [[0, belt-0.02],[0.10, roof-0.03],[0.22, roof],[0.78, roof],[0.90, roof-0.04],[1, belt-0.02]];
   const cabW = W*0.345;
