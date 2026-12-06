@@ -20,6 +20,11 @@ Status legend: **OK** = matches a published source; **FIXED** = corrected this p
 | Peugeot 301 2019 1.6 VTi | 4442 / 1748 / 1466 | 2652 | 1587 cc, 115 hp @6050 (was 5750), 150 Nm @4000 | FIXED | 2019 301 1.6 VTi spec (115 hp @6050, 15.29 kgm @4000) |
 | Suzuki Swift 2020 1.2 | 3840 / 1735 / 1495 | 2450 | 1242 cc, 83 hp @6000, 108 Nm @4400 | OK | carsguide Swift 2020 dimensions; Suzuki Swift 1.2 Dualjet specs |
 
+## Later additions
+| Model | Length / Width / Height | Wheelbase | Engine / power / torque | Status | Source |
+|---|---|---|---|---|---|
+| Kia Rio 2019 (YB) 1.4 hatch | 4065 / 1725 / 1450 | 2580 | 1368 cc, 100 hp @6000, 133 Nm @4000, 1130 kg, 0-100 12.2 s | OK | auto-data.net Kia Rio IV hatchback 1.4 MPI 100 hp |
+
 ## What is still open
 - Optra 2019: dimensions, engine and tyre size now come from the GM Egypt brochure; 0-100 km/h is still a best estimate (the brochure does not publish it).
 - Weight and 0-100 for most rows come from the same catalogue families and are not independently
@@ -45,3 +50,4 @@ Status legend: **OK** = matches a published source; **FIXED** = corrected this p
 - https://www.contactcars.com/en/new-cars/chevrolet-optra/60912e772121f6b7d01149ca
 - https://geyushi.com/public/en/passengers/products/cars/chevrolet/optra/comfort
 - https://hatgebk.com/en/catalog/chevrolet/optra/gen/y2019
+- https://www.auto-data.net/en/kia-rio-iv-hatchback-yb-1.4-mpi-100hp-30191
