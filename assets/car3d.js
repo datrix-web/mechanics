@@ -63,7 +63,7 @@ export function createViewer(canvas) {
   scene.fog = new THREE.Fog(0x05080e, 22, 55);
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
-  camera.position.set(5.6, 2.9, 6.4);
+  camera.position.set(4.9, 3.15, 5.6);
 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
@@ -71,7 +71,7 @@ export function createViewer(canvas) {
   controls.minDistance = 3.0;
   controls.maxDistance = 17;
   controls.maxPolarAngle = Math.PI * 0.495;
-  controls.target.set(0, 0.7, 0);
+  controls.target.set(0, 0.78, 0);
 
   const key = new THREE.DirectionalLight(0xffffff, 3.1);
   key.position.set(6, 9, 5); key.castShadow = true;
@@ -86,7 +86,7 @@ export function createViewer(canvas) {
   scene.add(new THREE.AmbientLight(0x2a3a4f, 1.5));
 
   const floor = new THREE.Mesh(new THREE.CircleGeometry(17, 64),
-    new THREE.MeshStandardMaterial({color:0x080c13, roughness:0.45, metalness:0.2}));
+    new THREE.MeshStandardMaterial({color:0x0a1018, roughness:0.38, metalness:0.35}));
   floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
   const grid = new THREE.GridHelper(34, 68, 0x1b3550, 0x0f1b2b);
   grid.material.transparent = true; grid.material.opacity = 0.45; grid.position.y = 0.003;
@@ -107,7 +107,7 @@ export function makeMaterials(paintHex) {
   return {
     paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.55, roughness:0.30, clearcoat:1, clearcoatRoughness:0.06, envMapIntensity:1.4}),
     paintDark: new THREE.MeshPhysicalMaterial({color:0x0a0d12, metalness:0.4, roughness:0.5, clearcoat:0.5, envMapIntensity:0.8}),
-    glass: new THREE.MeshPhysicalMaterial({color:0x0a1018, metalness:0.1, roughness:0.05, transparent:true, opacity:0.74, envMapIntensity:2.4, side:THREE.DoubleSide}),
+    glass: new THREE.MeshPhysicalMaterial({color:0x1b2836, metalness:0.0, roughness:0.03, transparent:true, opacity:0.62, envMapIntensity:3.0, clearcoat:1, clearcoatRoughness:0.03, side:THREE.DoubleSide}),
     chrome: new THREE.MeshStandardMaterial({color:0xc8d6e6, metalness:1, roughness:0.12, envMapIntensity:1.6}),
     rubber: new THREE.MeshStandardMaterial({color:0x0e1013, metalness:0, roughness:0.95}),
     rim: new THREE.MeshStandardMaterial({color:0x9aa9bb, metalness:1, roughness:0.22, envMapIntensity:1.5}),
@@ -300,11 +300,22 @@ export function buildCar(typeKey, mats){
   });
   addPart('doors', doors, [0,0,1.7]);
 
-  /* ----- hood & trunk ----- */
-  const hood = box(L*0.26, 0.03, W*0.60, mats.paint, -halfL+L*0.17, belt*0.99, 0);
+  /* ----- hood & trunk (follow body top) ----- */
+  function topPanel(t0, t1, inset, mat){
+    const secs = [];
+    const n = 10;
+    for (let i=0;i<n;i++){
+      const t = t0 + (t1-t0)*i/(n-1);
+      const x = -halfL + t*L;
+      const yt = lerpKeys(topKeys, t), w = lerpKeys(widthKeys, t)*inset;
+      secs.push({x, pts: squircle(w, yt-0.035, yt+0.004, 4.5, 20)});
+    }
+    return loft(secs, mat);
+  }
+  const hood = topPanel(0.035, 0.285, 0.93, mats.paint);
   addPart('hood', hood, [0, 1.5, 0]);
   if (T.parts.includes('trunk')){
-    const trunk = box(L*0.15, 0.035, W*0.70, mats.paint, halfL-L*0.13, belt*0.99, 0);
+    const trunk = topPanel(0.845, 0.975, 0.93, mats.paint);
     addPart('trunk', trunk, [0, 1.4, 0]);
   }
 

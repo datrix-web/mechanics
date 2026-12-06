@@ -92,7 +92,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO } from '../assets/car3d.js?v=5';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO } from '../assets/car3d.js?v=6';
 
 const canvas = document.getElementById('c3d');
 const { renderer, scene, camera, controls } = createViewer(canvas);
@@ -134,7 +134,7 @@ function load(key){
   applyExplode();
   buildPartList();
   controls.target.set(0, 0.7, 0);
-  camera.position.set(5.6, 2.9, 6.4);
+  camera.position.set(4.9, 3.15, 5.6);
 }
 
 function applyExplode(){
