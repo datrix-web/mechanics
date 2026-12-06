@@ -35,7 +35,7 @@ def head(title, desc, root, active=None, extra=""):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
-<link rel="icon" href="{root}assets/logo.png">
+<link rel="icon" href="{root}assets/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
@@ -51,7 +51,7 @@ def nav(active, root):
         cls = ' class="on"' if key == active else ""
         out.append(f'<a href="{root}{href}"{cls}>{esc(label)}</a>')
     return f"""<header class="hdr"><div class="wrap hdr-in">
-<a class="brand" href="{root}index.html"><img src="{root}assets/logo.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<a class="brand" href="{root}index.html"><img src="{root}assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
 <button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
 <nav class="nav">{''.join(out)}</nav>
 </div></header>"""
@@ -59,7 +59,7 @@ def nav(active, root):
 def footer(root):
     links = "".join(f'<a href="{root}{s["id"]}/">{esc(s["short"])}</a>' for s in SECTIONS)
     return f"""<footer><div class="wrap foot">
-<a class="brand" href="{root}index.html"><img src="{root}assets/logo.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<a class="brand" href="{root}index.html"><img src="{root}assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
 <nav>{links}</nav>
 <div>© 2026 ENG:Datrix</div>
 </div>
