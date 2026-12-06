@@ -3,19 +3,19 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { RGBELoader } from './vendor/RGBELoader.js';
 
 export const TYPES = {
-  sedan:  {ar:'سيدان', L:4.68, W:1.82, H:1.44, wb:2.72, wr:0.33, ww:0.24, clear:0.14, paint:0x123a63,
+  sedan:  {ar:'سيدان', L:4.68, W:1.82, H:1.44, wb:2.72, wr:0.33, ww:0.24, clear:0.14, paint:0x1e5fa8,
            parts:['engine','gearbox','torque','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
-  hatch:  {ar:'هاتشباك', L:4.02, W:1.76, H:1.46, wb:2.50, wr:0.31, ww:0.22, clear:0.14, paint:0x1b6a5a,
+  hatch:  {ar:'هاتشباك', L:4.02, W:1.76, H:1.46, wb:2.50, wr:0.31, ww:0.22, clear:0.14, paint:0x1f8a72,
            parts:['engine','gearbox','clutch','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','glass','lights','body']},
-  suv:    {ar:'SUV', L:4.82, W:1.95, H:1.78, wb:2.85, wr:0.38, ww:0.27, clear:0.22, paint:0x2a2f3a,
+  suv:    {ar:'SUV', L:4.82, W:1.95, H:1.78, wb:2.85, wr:0.38, ww:0.27, clear:0.22, paint:0x3b4453,
            parts:['engine','gearbox','torque','transfer','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
-  pickup: {ar:'بيك أب', L:5.28, W:1.92, H:1.80, wb:3.15, wr:0.38, ww:0.28, clear:0.23, paint:0x6b4a2a,
+  pickup: {ar:'بيك أب', L:5.28, W:1.92, H:1.80, wb:3.15, wr:0.38, ww:0.28, clear:0.23, paint:0x8a5f33,
            parts:['engine','gearbox','clutch','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','glass','lights','chassis','body']},
-  diesel: {ar:'ديزل', L:4.72, W:1.84, H:1.50, wb:2.78, wr:0.34, ww:0.25, clear:0.15, paint:0x3a3f46,
+  diesel: {ar:'ديزل', L:4.72, W:1.84, H:1.50, wb:2.78, wr:0.34, ww:0.25, clear:0.15, paint:0x4d545e,
            parts:['engine','turbo','intercooler','dpf','gearbox','torque','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
-  auto:   {ar:'أوتوماتيك', L:4.70, W:1.83, H:1.45, wb:2.74, wr:0.33, ww:0.24, clear:0.14, paint:0x5a1f2a,
+  auto:   {ar:'أوتوماتيك', L:4.70, W:1.83, H:1.45, wb:2.74, wr:0.33, ww:0.24, clear:0.14, paint:0x8a2b38,
            parts:['engine','gearbox','torque','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
-  hybrid: {ar:'هجين', L:4.66, W:1.80, H:1.46, wb:2.70, wr:0.33, ww:0.23, clear:0.14, paint:0x1d4a3a,
+  hybrid: {ar:'هجين', L:4.66, W:1.80, H:1.46, wb:2.70, wr:0.33, ww:0.23, clear:0.14, paint:0x267a5e,
            parts:['engine','motor','inverter','hybat','gearbox','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']}
 };
 
@@ -229,7 +229,7 @@ export function buildCar(typeKey, mats){
     const yt = lerpKeys(topKeys, t), w = lerpKeys(widthKeys, t);
     const pts = squircle(w, y0, yt, 3.6).map(([z,y])=>{
       const k = Math.max(0, Math.min(1,(y-y0)/Math.max(0.01,(yt-y0))));
-      return [z*(1 - 0.34*Math.pow(k,1.7)), y];
+      return [z*(1 - 0.52*Math.pow(k,1.35)), y];
     });
     secs.push({x, pts});
   }
@@ -245,14 +245,14 @@ export function buildCar(typeKey, mats){
   // bumpers + sills
   bodyGrp.add(box(0.14, 0.20, W*0.86, mats.paintDark, -halfL+0.05, y0+0.13, 0));
   bodyGrp.add(box(0.14, 0.20, W*0.86, mats.paintDark,  halfL-0.05, y0+0.13, 0));
-  bodyGrp.add(box(L*0.46, 0.09, W*0.99, mats.paintDark, 0, y0+0.03, 0));
+  bodyGrp.add(box(L*0.44, 0.06, W*0.66, mats.paintDark, 0, y0+0.01, 0));
   addPart('body', bodyGrp, [0, 1.9, 0]);
 
   /* ----- greenhouse: glass loft + roof + pillars ----- */
   const c0 = isPickup ? 0.30 : 0.33, c1 = isPickup ? 0.66 : 0.80;
   const cabLen = (c1-c0)*L;
   const roofKeys = [[0, belt-0.02],[0.10, roof-0.03],[0.22, roof],[0.78, roof],[0.90, roof-0.04],[1, belt-0.02]];
-  const cabW = W*0.405;
+  const cabW = W*0.345;
   const gsecs = [];
   const GN = 26;
   for (let i=0;i<GN;i++){
@@ -288,14 +288,15 @@ export function buildCar(typeKey, mats){
   const doors = new THREE.Group();
   const dH = belt-y0-0.08;
   const xd0 = -halfL + (c0+0.06*(c1-c0))*L, xd1 = -halfL + (c1-0.05*(c1-c0))*L;
-  const dMid = (xd0+xd1)/2;
-  [-1,1].forEach(s=>{
-    doors.add(box((xd1-xd0)*0.46, dH, 0.03, mats.paint, xd0+(xd1-xd0)*0.24, y0+0.05+dH/2, s*(halfW-0.012)));
-    doors.add(box((xd1-xd0)*0.44, dH, 0.03, mats.paint, xd0+(xd1-xd0)*0.73, y0+0.05+dH/2, s*(halfW-0.012)));
-    doors.add(box(0.15,0.028,0.02, mats.chrome, xd0+(xd1-xd0)*0.40, belt-0.10, s*(halfW+0.004)));
-    doors.add(box(0.15,0.028,0.02, mats.chrome, xd0+(xd1-xd0)*0.90, belt-0.10, s*(halfW+0.004)));
+  [-1,1].forEach(s2=>{
+    // seam lines
+    doors.add(box(0.012, dH, 0.012, mats.paintDark, xd0, y0+0.05+dH/2, s2*(halfW*0.985)));
+    doors.add(box(0.012, dH, 0.012, mats.paintDark, (xd0+xd1)/2, y0+0.05+dH/2, s2*(halfW*0.985)));
+    doors.add(box(0.012, dH, 0.012, mats.paintDark, xd1, y0+0.05+dH/2, s2*(halfW*0.985)));
+    doors.add(box(0.14,0.026,0.018, mats.chrome, xd0+(xd1-xd0)*0.34, belt-0.11, s2*(halfW*0.99)));
+    doors.add(box(0.14,0.026,0.018, mats.chrome, xd0+(xd1-xd0)*0.84, belt-0.11, s2*(halfW*0.99)));
     // mirror
-    doors.add(box(0.10,0.06,0.06, mats.paintDark, xa+0.12, belt-0.02, s*(cabW+0.10)));
+    doors.add(box(0.09,0.055,0.05, mats.paintDark, xa+0.10, belt-0.02, s2*(cabW+0.085)));
   });
   addPart('doors', doors, [0,0,1.7]);
 
