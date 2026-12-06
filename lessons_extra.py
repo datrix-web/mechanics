@@ -710,7 +710,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"dtc-reading","section":"scanners","level":"متوسط","minutes":10,"hot":True,
+ "slug":"dtc-reading","audio_len":"0:56","section":"scanners","level":"متوسط","minutes":10,"hot":True,
  "title":"قراءة الأعطال: من الكود للسبب مش للقطعة",
  "sub":"إيه اللي الكود بيقوله فعلًا، وإيه اللي إنت اللي بتستنتجه.",
  "blocks":[
@@ -746,7 +746,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"dealer-tools","section":"scanners","level":"متقدم","minutes":11,
+ "slug":"dealer-tools","audio_len":"0:55","section":"scanners","level":"متقدم","minutes":11,
  "title":"أجهزة الوكيل: إيه اللي بتعمله ومتى تحتاجها",
  "sub":"ODIS، Xentry، ISTA، GDS — والفرق بينها وبين السكانر العام.",
  "blocks":[
