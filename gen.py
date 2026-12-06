@@ -8,6 +8,7 @@ SITE = "ENG:Datrix"
 SITE_URL = "https://datrix-web.github.io/mechanics"
 
 from content import SECTIONS, LESSONS, SITE_DESC, HOME
+import cars as carmod
 
 SEC_BY_ID = {s["id"]: s for s in SECTIONS}
 
@@ -47,7 +48,7 @@ def head(title, desc, root, active=None, extra=""):
 """
 
 def nav(active, root):
-    items = [("", "الرئيسية", "home")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
+    items = [("", "الرئيسية", "home"), ("cars/", "العربيات", "cars")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
     out = []
     for href, label, key in items:
         cls = ' class="on"' if key == active else ""
@@ -240,6 +241,18 @@ def main():
         d.mkdir(exist_ok=True)
         (d / "index.html").write_text(render_section(s), encoding="utf-8")
     (BASE / "index.html").write_text(render_home(), encoding="utf-8")
+    # catalog
+    (BASE / "cars").mkdir(exist_ok=True)
+    (BASE / "cars" / "index.html").write_text(
+        head(f'كتالوج العربيات — {SITE}', 'ماركات وموديلات بأرقامها المنشورة، ومجسم 3D لكل موديل.', "../", "cars")
+        + nav("cars", "../") + carmod.index_page(head, nav, footer) + footer("../"), encoding="utf-8")
+    for mk, m in carmod.ALL_MODELS:
+        d = BASE / "cars" / m["slug"]
+        d.mkdir(exist_ok=True)
+        title = f"{mk['ar']} {m['ar']} — {SITE}"
+        (d / "index.html").write_text(
+            head(title, f"مواصفات {mk['ar']} {m['ar']} {m['year']} وأرقامها، ومجسم 3D بأبعادها.", "../../", "cars")
+            + nav("cars", "../../") + carmod.model_page(mk, m, head, nav, footer) + footer("../../"), encoding="utf-8")
     # sitemap
     urls = [f"{SITE_URL}/"] + [f"{SITE_URL}/{l['slug']}/" for l in LESSONS] + [f"{SITE_URL}/{s['id']}/" for s in SECTIONS]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"

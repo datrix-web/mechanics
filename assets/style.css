@@ -240,3 +240,6 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-siz
 .card.off:hover{transform:none;box-shadow:none;border-color:var(--line)}
 .card.off .go{color:var(--mut2)}
 .card h3 .tag.soon{font-size:10.5px;vertical-align:middle;margin-inline-start:6px}
+.carsbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:22px 0 18px}
+.carsbar input{flex:1;min-width:180px;font-family:inherit;font-size:14.5px;padding:10px 14px;border-radius:11px;border:1px solid var(--line2);background:#0a111c;color:var(--ink)}
+.carsbar input:focus{outline:none;border-color:rgba(25,198,255,.6);box-shadow:0 0 0 3px rgba(25,198,255,.12)}
