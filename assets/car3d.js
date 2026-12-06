@@ -1,0 +1,375 @@
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { RGBELoader } from './vendor/RGBELoader.js';
+
+export const TYPES = {
+  sedan:  {ar:'سيدان', L:4.68, W:1.82, H:1.44, wb:2.72, wr:0.33, ww:0.24, clear:0.14, paint:0x123a63,
+           parts:['engine','gearbox','torque','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
+  hatch:  {ar:'هاتشباك', L:4.02, W:1.76, H:1.46, wb:2.50, wr:0.31, ww:0.22, clear:0.14, paint:0x1b6a5a,
+           parts:['engine','gearbox','clutch','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','glass','lights','body']},
+  suv:    {ar:'SUV', L:4.82, W:1.95, H:1.78, wb:2.85, wr:0.38, ww:0.27, clear:0.22, paint:0x2a2f3a,
+           parts:['engine','gearbox','torque','transfer','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
+  pickup: {ar:'بيك أب', L:5.28, W:1.92, H:1.80, wb:3.15, wr:0.38, ww:0.28, clear:0.23, paint:0x6b4a2a,
+           parts:['engine','gearbox','clutch','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','glass','lights','chassis','body']},
+  diesel: {ar:'ديزل', L:4.72, W:1.84, H:1.50, wb:2.78, wr:0.34, ww:0.25, clear:0.15, paint:0x3a3f46,
+           parts:['engine','turbo','intercooler','dpf','gearbox','torque','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
+  auto:   {ar:'أوتوماتيك', L:4.70, W:1.83, H:1.45, wb:2.74, wr:0.33, ww:0.24, clear:0.14, paint:0x5a1f2a,
+           parts:['engine','gearbox','torque','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
+  hybrid: {ar:'هجين', L:4.66, W:1.80, H:1.46, wb:2.70, wr:0.33, ww:0.23, clear:0.14, paint:0x1d4a3a,
+           parts:['engine','motor','inverter','hybat','gearbox','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']}
+};
+
+export const PART_INFO = {
+  body:{ar:'الهيكل',en:'Body shell',d:'القشرة الخارجية اللي شايلة كل حاجة: بتمسك المحرك والفتيس والعفشة. مصممة تتشوّه عمدًا في الحادثة عشان تمتص الصدمة بدل ما توصل للركاب.'},
+  glass:{ar:'الزجاج',en:'Glazing',d:'الزجاج الأمامي والخلفي والجانبي. الأمامي مُلصّق في الهيكل وبيشارك في صلابة الجسم، عشان كده ما بيتغيرش زي الجانبي.'},
+  doors:{ar:'الأبواب',en:'Doors',d:'كل باب فيه قفل، وحديد أمان داخلي، وموتور زجاج، وأحيانًا وحدة تحكم. الأسلاك بتعدي من الهيكل للباب في خرطوم مرن.'},
+  hood:{ar:'الكبوت',en:'Hood',d:'غطا المحرك. بيفتح بمفصلتين وقفل، وفيه عزل صوت وحرارة من تحت، وبيمتص طاقة صدمة عشان يحمي المشاة.'},
+  trunk:{ar:'الشنطة',en:'Trunk',d:'صندوق التحميل. تحته التانك والفرق في عربيات كتير، وفي الهاتشباك بتبقى باب كامل.'},
+  engine:{ar:'المحرك',en:'Engine',d:'قلب العربية: بيحوّل وقود لحرارة، والحرارة لضغط، والضغط لشغل على البستم.'},
+  gearbox:{ar:'صندوق التروس',en:'Gearbox',d:'بيحوّل بين سرعة وعزم. كل غيار نسبة، والنسبة هي اللي تحدد العربية تجري إزاي أو تشد إزاي.'},
+  clutch:{ar:'الدبرياج',en:'Clutch',d:'قرص احتكاك بيفصل المحرك عن الفتيس وقت التغيير. علامة تلفه: العربية تعلى في اللفات من غير ما تجري.'},
+  torque:{ar:'محوّل العزم',en:'Torque converter',d:'بديل الدبرياج في الأوتوماتيك: زيت بين توربينتين بيضاعف العزم عند الطلعة، وبيقفل عليه كلاتش في السرعات العالية.'},
+  transfer:{ar:'صندوق التحويل',en:'Transfer case',d:'بيوزع الحركة بين المحور الأمامي والخلفي في الـ4×4: دفع خلفي، دفع رباعي دائم، ودفع رباعي ثقيل.'},
+  motor:{ar:'الموتور الكهربائي',en:'Traction motor',d:'في الهجين بيساعد المحرك في الطلعة، وبيشحن البطارية بالفرملة بدل ما الطاقة تتحول حرارة في الفرامل.'},
+  inverter:{ar:'الإنفرتر',en:'Inverter',d:'بيحوّل التيار المستمر من البطارية لتيار متردد بيشغّل الموتور، وبيرجّعه مستمر وقت الشحن.'},
+  hybat:{ar:'بطارية الهجين',en:'HV battery',d:'بطارية جهد عالي (200–400 فولت) تحت الكنبة. الكابلات البرتقالية دي خطر: ممنوع تلمسها قبل الفصل بالبروتوكول.'},
+  turbo:{ar:'التيربو',en:'Turbocharger',d:'توربين بياخد طاقة غازات العادم ويشغّل ضاغط هوا، فيدخل هوا أكتر للأسطوانة = وقود أكتر = قدرة أكتر.'},
+  intercooler:{ar:'الإنتركولر',en:'Intercooler',d:'بيبرّد الهوا بعد الضغط. الهوا البارد أكثف = أكسجين أكتر في نفس الحجم، والقدرة بتيجي من هنا.'},
+  dpf:{ar:'فلتر الجزيئات',en:'DPF',d:'في الديزل: بيحجز السخام، وبيتحرق تلقائيًا لما الحرارة تعلى. المشاوير القصيرة بتسدّه.'},
+  radiator:{ar:'الرادياتير',en:'Radiator',d:'بيبدد حرارة السايل في الهوا. الثرموستات بيفتح الطريق عليه لما العربية تسخن، والغطا صمام ضغط بيرفع نقطة الغليان.'},
+  battery:{ar:'البطارية',en:'12V battery',d:'بتشغّل المارش وكل الإلكترونيات. 12.6 فولت ممتلئة، وتحت 11.9 نصها رايح. أثناء التشغيل لازم 13.8–14.4 من الدينامو.'},
+  ecu:{ar:'كمبيوتر المحرك',en:'ECU',d:'بيقرأ الحساسات، وبيقرر حقن وتوقيت على خرائط محفوظة، وبيصحّح نفسه في حلقة مغلقة.'},
+  exhaust:{ar:'العادم',en:'Exhaust',d:'من المانيفولد للشكمان: الكتاليزر ينضّف الغازات، والصندوق يخفّض الصوت. الضغط الراجع العالي بيقتل القدرة.'},
+  tank:{ar:'تانك الوقود',en:'Fuel tank',d:'مخزن الوقود، جواه مضخة وفلتر، وليه نظام تجميع أبخرة (EVAP) بيمنع البنزين يتبخر في الهوا.'},
+  steering:{ar:'علبة الدركسيون',en:'Steering rack',d:'بتترجم لفة الطارة لحركة أفقية للعجل. النسبة بينهم بتحدد العربية حساسة ولا ثقيلة.'},
+  brakes:{ar:'الفرامل',en:'Brakes',d:'أقراص وكاليبرات. الدوسة بتتحول ضغط هيدروليكي، والكاليبر بيعصّر التيل على القرص، فالطاقة تتحول حرارة.'},
+  susp:{ar:'المساعدين والسست',en:'Suspension',d:'بتمتص المطبات وتحافظ على العجل ملتصق بالأرض. المساعد بيتحكم في سرعة الحركة، والسستة بتشيل الوزن.'},
+  wheels:{ar:'العجل والكاوتش',en:'Wheels & tyres',d:'نقطة التلامس الوحيدة مع الأرض. كل قوة دفع وفرملة وانعطاف بتعدي من أربع بقع في حجم الكف.'},
+  lights:{ar:'الكشافات',en:'Headlights',d:'الإضاءة الأمامية: من الهالوجين للـLED للمصفوفة اللي بتقفل جزء من الشعاع عشان ما تعميش اللي قدامك.'},
+  chassis:{ar:'الشاسيه',en:'Ladder frame',d:'في البيك أب والـSUV الثقيل: إطار حديدي منفصل عن الجسم، بيتحمل الشد والحمل، والجسم مركّب عليه بعوازل.'}
+};
+
+export function createViewer(canvas) {
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x05080e);
+  scene.fog = new THREE.Fog(0x05080e, 16, 40);
+
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
+  camera.position.set(5.6, 2.9, 6.4);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.075;
+  controls.minDistance = 3.0;
+  controls.maxDistance = 17;
+  controls.maxPolarAngle = Math.PI * 0.495;
+  controls.target.set(0, 0.7, 0);
+
+  const key = new THREE.DirectionalLight(0xffffff, 2.4);
+  key.position.set(6, 9, 5); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.near = 1; key.shadow.camera.far = 32;
+  key.shadow.camera.left = -9; key.shadow.camera.right = 9;
+  key.shadow.camera.top = 9; key.shadow.camera.bottom = -9;
+  key.shadow.bias = -0.0006;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x4aa8ff, 1.5); rim.position.set(-7, 4.5, -6); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0x88c8ff, 0.6); fill.position.set(0, 2.5, 8); scene.add(fill);
+  scene.add(new THREE.AmbientLight(0x1b2634, 1.1));
+
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(17, 64),
+    new THREE.MeshStandardMaterial({color:0x080c13, roughness:0.45, metalness:0.2}));
+  floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+  const grid = new THREE.GridHelper(34, 68, 0x1b3550, 0x0f1b2b);
+  grid.material.transparent = true; grid.material.opacity = 0.45; grid.position.y = 0.003;
+  scene.add(grid);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  new RGBELoader().load('./vendor/studio.hdr', (hdr) => {
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = pmrem.fromEquirectangular(hdr).texture;
+    hdr.dispose();
+  }, undefined, () => {});
+
+  return {renderer, scene, camera, controls};
+}
+
+export function makeMaterials(paintHex) {
+  return {
+    paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.72, roughness:0.26, clearcoat:1, clearcoatRoughness:0.06, envMapIntensity:1.4}),
+    paintDark: new THREE.MeshPhysicalMaterial({color:0x0a0d12, metalness:0.4, roughness:0.5, clearcoat:0.5, envMapIntensity:0.8}),
+    glass: new THREE.MeshPhysicalMaterial({color:0x0a1018, metalness:0.1, roughness:0.05, transparent:true, opacity:0.74, envMapIntensity:2.4, side:THREE.DoubleSide}),
+    chrome: new THREE.MeshStandardMaterial({color:0xc8d6e6, metalness:1, roughness:0.12, envMapIntensity:1.6}),
+    rubber: new THREE.MeshStandardMaterial({color:0x0e1013, metalness:0, roughness:0.95}),
+    rim: new THREE.MeshStandardMaterial({color:0x9aa9bb, metalness:1, roughness:0.22, envMapIntensity:1.5}),
+    steel: new THREE.MeshStandardMaterial({color:0x8d97a3, metalness:0.95, roughness:0.4}),
+    iron: new THREE.MeshStandardMaterial({color:0x4c545e, metalness:0.8, roughness:0.6}),
+    alu: new THREE.MeshStandardMaterial({color:0xb9c3cf, metalness:0.9, roughness:0.35}),
+    plastic: new THREE.MeshStandardMaterial({color:0x12171f, metalness:0.05, roughness:0.75}),
+    copper: new THREE.MeshStandardMaterial({color:0xb87333, metalness:1, roughness:0.35}),
+    red: new THREE.MeshStandardMaterial({color:0xb42a35, metalness:0.3, roughness:0.5}),
+    blue: new THREE.MeshStandardMaterial({color:0x1d4fd6, metalness:0.4, roughness:0.45}),
+    lens: new THREE.MeshPhysicalMaterial({color:0xe6f4ff, metalness:0, roughness:0.02, transparent:true, opacity:0.55, envMapIntensity:2.6})
+  };
+}
+
+/* ---------- geometry helpers ---------- */
+const V3 = (x,y,z)=>new THREE.Vector3(x,y,z);
+function mesh(geo, mat, x=0,y=0,z=0){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; return m; }
+function box(w,h,d,mat,x,y,z){ return mesh(new THREE.BoxGeometry(w,h,d), mat, x,y,z); }
+function cyl(rt,rb,h,mat,x,y,z,seg=24){ return mesh(new THREE.CylinderGeometry(rt,rb,h,seg), mat, x,y,z); }
+function tube(points, r, mat, seg=48){ const c=new THREE.CatmullRomCurve3(points); return mesh(new THREE.TubeGeometry(c, seg, r, 10, false), mat); }
+
+function extrudeProfile(pts, depth, mat, bevel=0.05){
+  const s = new THREE.Shape();
+  s.moveTo(pts[0][0], pts[0][1]);
+  for (let i=1;i<pts.length;i++) s.lineTo(pts[i][0], pts[i][1]);
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, {depth, bevelEnabled:true, bevelSize:bevel, bevelThickness:bevel, bevelSegments:3, curveSegments:12});
+  g.translate(0,0,-depth/2);
+  const m = new THREE.Mesh(g, mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+function taper(obj, beltY, roofY, kRoof=0.26, kEnd=0.10, halfL=2.3){
+  const p = obj.geometry.attributes.position;
+  for (let i=0;i<p.count;i++){
+    const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+    const ry = Math.min(1, Math.max(0,(y-beltY)/(roofY-beltY+1e-6)));
+    const rx = Math.min(1, Math.max(0,(Math.abs(x)-(halfL*0.62))/(halfL*0.42)));
+    p.setZ(i, z*(1-kRoof*ry)*(1-kEnd*rx));
+  }
+  p.needsUpdate = true; obj.geometry.computeVertexNormals();
+}
+
+/* ---------- car builder ---------- */
+export function buildCar(typeKey, mats){
+  const T = TYPES[typeKey];
+  const L=T.L, W=T.W, H=T.H, wb=T.wb, wr=T.wr, ww=T.ww, cl=T.clear;
+  const y0 = cl;                       // body bottom
+  const belt = H*0.60;                 // beltline
+  const roof = H;
+  const halfL = L/2, halfW = W/2;
+  const car = new THREE.Group();
+  const parts = {};
+
+  const addPart = (key, obj, dir) => {
+    const g = new THREE.Group();
+    g.userData.key = key;
+    g.add(obj);
+    g.position.set(0,0,0);
+    car.add(g);
+    parts[key] = {obj:g, dir: V3(dir[0],dir[1],dir[2]), home: V3(0,0,0)};
+    return g;
+  };
+
+  /* ----- lower body ----- */
+  const prof = [
+    [-halfL+0.02, y0+0.02], [-halfL+0.05, y0+0.26], [-halfL+0.22, belt-0.04],
+    [-halfL+0.62, belt], [halfL-0.55, belt], [halfL-0.16, belt-0.02],
+    [halfL-0.03, y0+0.30], [halfL-0.06, y0+0.02]
+  ];
+  const bodyMesh = extrudeProfile(prof, W, mats.paint, 0.06);
+  taper(bodyMesh, belt, roof, 0.10, 0.13, halfL);
+  const bodyGrp = new THREE.Group(); bodyGrp.add(bodyMesh);
+
+  // bumpers + sills (same part)
+  bodyGrp.add(box(0.16, 0.22, W*0.94, mats.paintDark, -halfL+0.06, y0+0.16, 0));
+  bodyGrp.add(box(0.16, 0.22, W*0.94, mats.paintDark,  halfL-0.06, y0+0.16, 0));
+  bodyGrp.add(box(L*0.42, 0.10, W*1.01, mats.paintDark, 0, y0+0.04, 0));
+  addPart('body', bodyGrp, [0, 1.9, 0]);
+
+  /* ----- greenhouse (glass) ----- */
+  const ghX0 = -L*0.16, ghX1 = L*0.30, ghRoofY = roof-0.02;
+  const gh = [
+    [ghX0, belt-0.02], [ghX0+L*0.16, ghRoofY], [ghX1-L*0.13, ghRoofY],
+    [ghX1, belt-0.02]
+  ];
+  const glassMesh = extrudeProfile(gh, W*0.80, mats.glass, 0.03);
+  addPart('glass', glassMesh, [0, 1.35, 0]);
+
+  // roof panel
+  const roofGrp = new THREE.Group();
+  const roofProf = [[ghX0+L*0.15, ghRoofY-0.01],[ghX1-L*0.12, ghRoofY-0.01],[ghX1-L*0.12, ghRoofY+0.05],[ghX0+L*0.15, ghRoofY+0.05]];
+  const roofMesh = extrudeProfile(roofProf, W*0.815, mats.paint, 0.03);
+  roofGrp.add(roofMesh);
+  // pillars
+  const pil = (x1,y1,x2,y2,z)=>{
+    const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy);
+    const p = box(0.075, len, 0.06, mats.paintDark, (x1+x2)/2, (y1+y2)/2, z);
+    p.rotation.z = Math.atan2(dy,dx) - Math.PI/2;
+    roofGrp.add(p);
+  };
+  [-1,1].forEach(s=>{
+    pil(ghX0+0.02, belt, ghX0+L*0.17, ghRoofY-0.02, s*W*0.405);          // A
+    pil(ghX0+L*0.42, belt, ghX0+L*0.42, ghRoofY-0.02, s*W*0.405);        // B
+    pil(ghX1-0.02, belt, ghX1-L*0.14, ghRoofY-0.02, s*W*0.405);          // C
+  });
+  addPart('roof', roofGrp, [0, 1.7, 0]);
+
+  /* ----- doors ----- */
+  const doors = new THREE.Group();
+  const dLen = (ghX1-ghX0)*0.52, dH = belt-y0-0.10;
+  [-1,1].forEach(s=>{
+    doors.add(box(dLen*0.5, dH, 0.035, mats.paint, ghX0+dLen*0.26, y0+0.06+dH/2, s*(W*0.492)));
+    doors.add(box(dLen*0.48, dH, 0.035, mats.paint, ghX0+dLen*0.78, y0+0.06+dH/2, s*(W*0.492)));
+    // handles
+    doors.add(box(0.16,0.03,0.02, mats.chrome, ghX0+dLen*0.42, belt-0.12, s*(W*0.505)));
+    doors.add(box(0.16,0.03,0.02, mats.chrome, ghX0+dLen*0.92, belt-0.12, s*(W*0.505)));
+  });
+  addPart('doors', doors, [0,0,1.6]);
+
+  /* ----- hood & trunk ----- */
+  const hood = box(L*0.30, 0.04, W*0.80, mats.paint, -halfL+L*0.30, belt-0.015, 0);
+  hood.rotation.z = -0.035;
+  addPart('hood', hood, [0, 1.5, 0]);
+  if (T.parts.includes('trunk')){
+    const trunk = box(L*0.17, 0.04, W*0.78, mats.paint, halfL-L*0.16, belt-0.02, 0);
+    addPart('trunk', trunk, [0, 1.4, 0]);
+  }
+
+  /* ----- wheels ----- */
+  const wheelsGrp = new THREE.Group();
+  const brakeGrp = new THREE.Group();
+  const suspGrp = new THREE.Group();
+  const wx = wb/2, wz = halfW - ww*0.55;
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{
+    const g = new THREE.Group();
+    const tire = cyl(wr, wr, ww, mats.rubber, 0,0,0, 32);
+    tire.rotation.x = Math.PI/2;
+    g.add(tire);
+    const rimD = cyl(wr*0.64, wr*0.64, ww*1.02, mats.rim, 0,0,0, 28);
+    rimD.rotation.x = Math.PI/2; g.add(rimD);
+    for (let i=0;i<5;i++){
+      const sp = box(wr*0.95, 0.05, 0.05, mats.rim, 0,0,0);
+      sp.rotation.z = i*Math.PI/5; g.add(sp);
+    }
+    g.add(cyl(wr*0.16, wr*0.16, ww*1.06, mats.chrome, 0,0,0, 16).rotateX(Math.PI/2));
+    g.position.set(sx*wx, wr, sz*wz);
+    wheelsGrp.add(g);
+
+    // brake disc + caliper
+    const disc = cyl(wr*0.74, wr*0.74, 0.026, mats.iron, sx*wx, wr, sz*(wz-ww*0.55), 24);
+    disc.rotation.x = Math.PI/2; brakeGrp.add(disc);
+    const cal = box(0.10, 0.16, 0.06, mats.red, sx*wx+0.12, wr+0.02, sz*(wz-ww*0.55));
+    brakeGrp.add(cal);
+
+    // strut + spring
+    const st = cyl(0.035,0.035,0.42, mats.chrome, sx*wx, wr+0.30, sz*(halfW-0.22), 12);
+    suspGrp.add(st);
+    const helixPts = [];
+    for (let i=0;i<=44;i++){
+      const a = i/44*Math.PI*7;
+      helixPts.push(V3(sx*wx + Math.cos(a)*0.075, wr+0.13 + i*0.0055, sz*(halfW-0.22) + Math.sin(a)*0.075));
+    }
+    suspGrp.add(tube(helixPts, 0.012, mats.steel, 90));
+    suspGrp.add(box(0.10,0.06,0.10, mats.iron, sx*wx, wr+0.50, sz*(halfW-0.22)));
+  });
+  addPart('wheels', wheelsGrp, [0,0,2.4]);
+  addPart('brakes', brakeGrp, [0,0.3,1.9]);
+  addPart('susp', suspGrp, [0,1.2,1.2]);
+
+  /* ----- engine bay ----- */
+  const engX = -halfL + 0.52;
+  const eng = new THREE.Group();
+  eng.add(box(0.58, 0.40, 0.52, mats.iron, engX, y0+0.34, 0));
+  eng.add(box(0.58, 0.15, 0.50, mats.alu, engX, y0+0.61, 0));
+  eng.add(box(0.50, 0.07, 0.40, mats.plastic, engX, y0+0.72, 0));
+  eng.add(box(0.44, 0.12, 0.38, mats.plastic, engX, y0+0.16, 0));
+  for (let i=0;i<4;i++){
+    const t = cyl(0.028,0.028,0.20, mats.steel, engX-0.18+i*0.12, y0+0.50, 0.28, 10);
+    t.rotation.x = 0.5; eng.add(t);
+  }
+  eng.add(cyl(0.09,0.09,0.5, mats.plastic, engX+0.02, y0+0.50, -0.30, 14).rotateX(Math.PI/2));
+  addPart('engine', eng, [0, 1.1, 0]);
+
+  /* ----- driveline ----- */
+  const gb = new THREE.Group();
+  gb.add(box(0.40, 0.30, 0.36, mats.alu, engX+0.62, y0+0.28, 0));
+  gb.add(cyl(0.13,0.13,0.14, mats.steel, engX+0.40, y0+0.30, 0, 16).rotateZ(Math.PI/2));
+  if (T.parts.includes('torque')) gb.add(cyl(0.17,0.14,0.10, mats.chrome, engX+0.40, y0+0.30, 0, 20).rotateZ(Math.PI/2));
+  addPart('gearbox', gb, [0.9, 0.7, 0]);
+
+  if (T.parts.includes('clutch')) addPart('clutch', cyl(0.15,0.15,0.04, mats.iron, engX+0.40, y0+0.30, 0, 20).rotateZ(Math.PI/2), [0.6,0.5,0]);
+  if (T.parts.includes('torque')) addPart('torque', cyl(0.19,0.16,0.12, mats.chrome, engX+0.40, y0+0.30, 0, 24).rotateZ(Math.PI/2), [0.6,0.5,0]);
+
+  const halfShafts = new THREE.Group();
+  [-1,1].forEach(s=>{
+    const sh = cyl(0.035,0.035, Math.abs(wz)*0.9, mats.steel, engX+0.62, y0+0.28, s*wz*0.45, 10);
+    sh.rotation.x = Math.PI/2; halfShafts.add(sh);
+  });
+  addPart('shafts', halfShafts, [0,0,1.2]);
+
+  if (T.parts.includes('transfer')){
+    addPart('transfer', box(0.28,0.22,0.30, mats.alu, engX+0.85, y0+0.24, 0.10), [0.7,0.9,0]);
+    const prop = cyl(0.04,0.04, wb*0.9, mats.steel, 0.1, y0+0.20, 0, 10);
+    prop.rotation.z = Math.PI/2;
+    addPart('propshaft', prop, [0,0.8,0]);
+  }
+
+  if (T.parts.includes('chassis')){
+    const ch = new THREE.Group();
+    [-1,1].forEach(s=> ch.add(box(L*0.95, 0.12, 0.10, mats.iron, 0, y0-0.02, s*W*0.34)));
+    ch.add(box(0.10, 0.10, W*0.72, mats.iron, -halfL+0.5, y0-0.02, 0));
+    ch.add(box(0.10, 0.10, W*0.72, mats.iron, halfL-0.6, y0-0.02, 0));
+    addPart('chassis', ch, [0,-0.9,0]);
+  }
+
+  /* ----- cooling / electrics ----- */
+  const rad = new THREE.Group();
+  rad.add(box(0.06, 0.44, W*0.62, mats.iron, -halfL+0.16, y0+0.34, 0));
+  for (let i=0;i<9;i++) rad.add(box(0.02, 0.40, 0.012, mats.steel, -halfL+0.13, y0+0.34, -W*0.28 + i*(W*0.56/8)));
+  addPart('radiator', rad, [-1.5, 0.6, 0]);
+
+  addPart('battery', box(0.26,0.20,0.18, mats.plastic, -halfL+0.30, y0+0.52, W*0.30), [-0.8, 1.0, 0.6]);
+  addPart('ecu', box(0.20,0.05,0.15, mats.alu, -halfL+0.66, y0+0.62, -W*0.28), [-0.5, 1.3, -0.4]);
+
+  const ex = new THREE.Group();
+  const exPts = [V3(engX, y0+0.14, 0.2), V3(engX+0.5, y0+0.10, 0.05), V3(0.4, y0+0.10, 0), V3(halfL-0.5, y0+0.12, 0.05)];
+  ex.add(tube(exPts, 0.035, mats.steel, 60));
+  ex.add(cyl(0.10,0.10,0.26, mats.alu, 0.45, y0+0.10, 0, 16).rotateZ(Math.PI/2));
+  ex.add(box(0.34,0.16,0.24, mats.iron, halfL-0.35, y0+0.10, 0.05));
+  addPart('exhaust', ex, [0.4, -0.7, 0]);
+
+  addPart('tank', box(0.62,0.16,0.86, mats.plastic, 0.55, y0+0.10, 0), [0, -1.2, 0]);
+
+  const st = new THREE.Group();
+  st.add(cyl(0.05,0.05,W*0.62, mats.iron, -halfL+0.46, y0+0.30, 0, 12).rotateX(Math.PI/2));
+  [-1,1].forEach(s=>{
+    const tie = cyl(0.022,0.022,0.22, mats.steel, -halfL+0.46, y0+0.28, s*W*0.28, 8);
+    tie.rotation.x = Math.PI/2; st.add(tie);
+  });
+  addPart('steering', st, [-1.1, 0.4, 0]);
+
+  const lights = new THREE.Group();
+  [-1,1].forEach(s=>{
+    lights.add(box(0.05, 0.12, 0.30, mats.lens, -halfL+0.04, belt-0.14, s*W*0.32));
+    lights.add(box(0.04, 0.10, 0.24, mats.red, halfL-0.03, belt-0.12, s*W*0.32));
+  });
+  addPart('lights', lights, [-1.2, 0.4, 0]);
+
+  /* ----- type extras ----- */
+  if (T.parts.includes('turbo')){
+    const tu = new THREE.Group();
+    tu.add(cyl(0.10,0.10,0.10, mats.alu, engX+0.1, y0+0.30, -0.34, 20).rotateX(Math.PI/2));
+    tu.add(mesh(new THREE.TorusGeometry(0.10,0.05,10,20), mats.iron, engX+0.1, y0+0.30, -0.42).rotateX(0));
+    addPart('turbo', tu, [0, 1.2, -1.1]);
+  }
+  if (T.parts.includes('intercooler')) addPart('intercooler', box(0.08, 0.26, W*0.5, mats.alu, -halfL+0.10, y0+0.16, 0), [-1.4, 0.2, 0]);
+  if (T.parts.includes('dpf')) addPart('dpf', cyl(0.10,0.10,0.30, mats.iron, 0.15, y0+0.08, 0, 16).rotateZ(Math.PI/2), [0, -0.8, 0.8]);
+  if (T.parts.includes('motor')) addPart('motor', cyl(0.16,0.16,0.22, mats.copper, engX+0.58, y0+0.34, 0, 20).rotateZ(Math.PI/2), [0.6, 1.2, 0]);
+  if (T.parts.includes('inverter')) addPart('inverter', box(0.22,0.10,0.26, mats.blue, engX+0.34, y0+0.66, -0.16), [-0.4, 1.5, -0.4]);
+  if (T.parts.includes('hybat')) addPart('hybat', box(0.95,0.10,0.80, mats.blue, 0.35, y0+0.02, 0), [0, -1.6, 0]);
+
+  return {car, parts, T};
+}
