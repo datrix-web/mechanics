@@ -117,6 +117,25 @@ def _audio_count():
     return sum(1 for l in LESSONS if (BASE / "audio" / (l["slug"] + ".mp3")).exists())
 
 
+def video_html_for(les, root="../"):
+    from videos import VIDEOS, mmss
+    v = VIDEOS.get(les["slug"])
+    if not v:
+        return ""
+    first = v["chapters"][0][0] if v["chapters"] else 0
+    src = f"https://www.youtube-nocookie.com/embed/{v['id']}?rel=0&modestbranding=1&start={int(first)}"
+    jumps = "".join(
+        f'<button class="jump" data-t="{int(t)}"><b>{mmss(t)}</b><span>{esc(lab)}</span><i>{esc(note)}</i></button>'
+        for t, lab, note in v["chapters"])
+    return f"""<div class="vidbox" data-vid="{v['id']}">
+<div class="vidwrap"><iframe src="{src}" title="{esc(v['title'])}" loading="lazy"
+ allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+ referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div class="vidmeta"><b>فيديو حقيقي: {esc(v['title'])}</b><span>قناة {esc(v['channel'])} على يوتيوب · {esc(v.get('why',''))}</span></div>
+<div class="jumps">{jumps}</div>
+</div>"""
+
+
 def render_lesson(les, idx):
     root = "../"
     sec = SEC_BY_ID[les["section"]]
@@ -144,6 +163,7 @@ def render_lesson(les, idx):
     if next_l:
         pager += f'<a class="next" href="../{next_l["slug"]}/"><span>الدرس التالي</span><b>{esc(next_l["title"])}</b></a>'
     pager += "</div>"
+    video_html = video_html_for(les, root)
     body = f"""<main class="wrap lesson">
 <div class="crumb"><a href="{root}index.html">الرئيسية</a> / <a href="../{sec["id"]}/">{esc(sec["title"])}</a> / <span>{esc(les["title"])}</span></div>
 <div class="lesson-grid">
@@ -152,6 +172,7 @@ def render_lesson(les, idx):
 <p class="sub">{esc(les["sub"])}</p>
 <div class="tags">{tags}</div>
 {audio_html}
+{video_html}
 <div class="prose">{render_blocks(les["blocks"])}</div>
 {pager}
 </article>
