@@ -321,7 +321,7 @@ EXTRA.append({
 
 # ---------------- SECOND WAVE ----------------
 EXTRA.append({
- "slug":"body-electrics","section":"electrical","level":"أساسي","minutes":9,
+ "slug":"body-electrics","audio_len":"0:59","section":"electrical","level":"أساسي","minutes":9,
  "title":"كهرباء الجسم: الأنوار والمساحات والأقفال",
  "sub":"شبكة الكهرباء اللي مش لها علاقة بالمحرك — إزاي بتشتغل وإزاي بتتعطل من غير ما تلمس الموتور.",
  "blocks":[
@@ -352,7 +352,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"smart-charging","section":"electrical","level":"متقدم","minutes":10,
+ "slug":"smart-charging","audio_len":"1:03","section":"electrical","level":"متقدم","minutes":10,
  "title":"الشحن الذكي وإدارة الطاقة",
  "sub":"ليه عربيتك الحديثة بتشحن البطارية على 12.5 فولت ساعات، وليه بطارية AGM لازم تتسجل في الكمبيوتر.",
  "blocks":[
@@ -376,7 +376,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"coding-adaptation","section":"control","level":"متقدم","minutes":10,
+ "slug":"coding-adaptation","audio_len":"1:07","section":"control","level":"متقدم","minutes":10,
  "title":"الكودنج والتكيف: تعليم الكمبيوتر من جديد",
  "sub":"تسجيل البخاخات، تعليم الخانق، تكييف ناقل الحركة — إمتى تحتاجها وإمتى تخرب الدنيا.",
  "blocks":[
