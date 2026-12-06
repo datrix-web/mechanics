@@ -224,30 +224,57 @@ export function buildCar(spec, mats){
     ? [[0, y0+0.18],[0.05, y0+0.30],[0.12, belt*0.92],[0.26, belt],[0.44, belt*0.99],[0.50, belt*0.72],[0.98, belt*0.72],[1, y0+0.26]]
     : [[0, y0+0.16],[0.04, y0+0.30],[0.11, belt*0.88],[0.24, belt*0.99],[0.40, belt],[0.86, belt],[0.96, belt*0.96],[1, y0+0.26]];
   const widthKeys = [[0, W*0.40],[0.07, W*0.455],[0.18, W*0.50],[0.80, W*0.50],[0.94, W*0.475],[1, W*0.42]];
-  const secs = [];
-  const N = 44;
+  /* ----- body shell: extruded side profile with real wheel arches ----- */
+  const archR = wr + 0.055;
+  const shape = new THREE.Shape();
+  const N = 48;
+  shape.moveTo(-halfL, y0);
   for (let i=0;i<N;i++){
-    const t = i/(N-1), x = -halfL + t*L;
-    const yt = lerpKeys(topKeys, t), w = lerpKeys(widthKeys, t);
-    const pts = squircle(w, y0, yt, 3.6).map(([z,y])=>{
-      const k = Math.max(0, Math.min(1,(y-y0)/Math.max(0.01,(yt-y0))));
-      return [z*(1 - 0.52*Math.pow(k,1.35)), y];
-    });
-    secs.push({x, pts});
+    const t = i/(N-1);
+    shape.lineTo(-halfL + t*L, lerpKeys(topKeys, t));
   }
-  const bodyMesh = loft(secs, mats.paint);
-  const bodyGrp = new THREE.Group(); bodyGrp.add(bodyMesh);
-  // wheel arch trims
+  shape.lineTo(halfL, y0);
+  shape.lineTo(wb/2 + archR, y0);
+  shape.lineTo(wb/2 + archR, wr);
+  shape.absarc(wb/2, wr, archR, 0, Math.PI, false);
+  shape.lineTo(wb/2 - archR, y0);
+  shape.lineTo(-wb/2 + archR, y0);
+  shape.lineTo(-wb/2 + archR, wr);
+  shape.absarc(-wb/2, wr, archR, 0, Math.PI, false);
+  shape.lineTo(-wb/2 - archR, y0);
+  shape.lineTo(-halfL, y0);
+
+  const shellDepth = W*0.90;
+  const bodyGeo = new THREE.ExtrudeGeometry(shape, {
+    depth: shellDepth, bevelEnabled:true, bevelThickness:0.05, bevelSize:0.05,
+    bevelSegments:3, steps:1, curveSegments:16
+  });
+  bodyGeo.translate(0, 0, -shellDepth/2);
+  {
+    const p = bodyGeo.attributes.position;
+    for (let i=0;i<p.count;i++){
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const ky = Math.min(1, Math.max(0, (y - belt*0.82) / Math.max(0.01, roof - belt*0.82)));
+      const kx = Math.min(1, Math.abs(x)/halfL);
+      const f = (1 - 0.12*ky) * (1 - 0.06*Math.pow(kx, 2.4));
+      p.setZ(i, z*f);
+    }
+    bodyGeo.computeVertexNormals();
+  }
+  mats.paint.side = THREE.DoubleSide;
+  const bodyGrp = new THREE.Group();
+  bodyGrp.add(mesh(bodyGeo, mats.paint));
+  // fender lips over the arches
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{
-    const arch = mesh(new THREE.TorusGeometry(wr+0.05, 0.028, 8, 24, Math.PI), mats.paintDark,
-      sx*(wb/2), wr+0.02, sz*(halfW-0.02));
-    arch.rotation.y = Math.PI/2;
-    bodyGrp.add(arch);
+    const lip = mesh(new THREE.TorusGeometry(archR, 0.03, 8, 26, Math.PI), mats.paintDark,
+      sx*(wb/2), wr, sz*(W*0.45 - 0.012));
+    lip.rotation.y = Math.PI/2;
+    bodyGrp.add(lip);
   });
   // bumpers + sills
   bodyGrp.add(box(0.14, 0.20, W*0.86, mats.paintDark, -halfL+0.05, y0+0.13, 0));
   bodyGrp.add(box(0.14, 0.20, W*0.86, mats.paintDark,  halfL-0.05, y0+0.13, 0));
-  bodyGrp.add(box(L*0.44, 0.06, W*0.66, mats.paintDark, 0, y0+0.01, 0));
+  bodyGrp.add(box(L*0.40, 0.06, W*0.62, mats.paintDark, 0, y0+0.01, 0));
   addPart('body', bodyGrp, [0, 1.9, 0]);
 
   /* ----- greenhouse: glass loft + roof + pillars ----- */
