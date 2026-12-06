@@ -35,3 +35,10 @@ O-n7IvzPtME, hGZRairqHNI, 97qYsy9kkhY.
 | Unit-injector-late-prod.jpg | Unit injector late prod.jpg | Panoha | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3AUnit_injector_late_prod.jpg |
 | Bosch-common-rail-injector.JPG | Bosch common rail injector.JPG | Panoha | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3ABosch_common_rail_injector.JPG |
 | Bosch-common-rail-injector-cropped-.JPG | Bosch common rail injector (cropped).JPG | Panoha | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3ABosch_common_rail_injector_%28cropped%29.JPG |
+
+### Callouts (fuel-injection)
+`render/callouts.py` writes an .ass file with one label per shot: a filled box, a cyan pointer line
+and a dot on the part it names. Arabic is shaped by libass, so no image rendering is needed.
+Labels are pure Arabic; Latin inside an Arabic label (e.g. "ECU") reorders badly in libass, so the
+engine control unit is written "الكنترول" in callouts. Callouts are composited over the photo video
+with a second `subtitles=` filter, after the narration captions.
