@@ -215,27 +215,107 @@ export function loadBodyBase(body, urlBase = '../assets/models/'){
 }
 
 /* Fit a base mesh to a model's real dimensions and split it into teardown parts. */
+const SIL_N = 48;
+function sampleSil(sil, u){
+  if (!sil || !sil.length) return 1;
+  if (u <= sil[0][0]) return sil[0][1];
+  for (let i=1;i<sil.length;i++){
+    if (u <= sil[i][0]){
+      const [u0,v0] = sil[i-1], [u1,v1] = sil[i];
+      const k = (u - u0) / Math.max(1e-6, u1 - u0);
+      return v0 + (v1 - v0) * k;
+    }
+  }
+  return sil[sil.length-1][1];
+}
+
+/* Fit a licensed base mesh to a model: real dimensions plus that model's side silhouette. */
 export function fitBodyMesh(src, spec, mats){
   const root = src.clone(true);
+  root.updateMatrixWorld(true);
+
   const bb0 = new THREE.Box3().setFromObject(root);
-  const size = bb0.getSize(new THREE.Vector3());
-  const center = bb0.getCenter(new THREE.Vector3());
-  root.position.sub(center);                       // origin at model centre
+  const size0 = bb0.getSize(new THREE.Vector3());
+  const zLo = bb0.min.z, zHi = bb0.max.z, len0 = Math.max(1e-3, zHi - zLo);
+  const yFloor = bb0.min.y, h0 = Math.max(1e-3, bb0.max.y - yFloor);
 
-  const sL = spec.L / size.z, sW = spec.W / size.x, sH = spec.H / size.y;
-  root.scale.set(sW, sH, sL);
-
-  const meshes = [];
+  // which end is the front? wheel node names carry it
+  let frontIsLow = true, sawWheels = false;
   root.traverse(o => {
-    if (o.isMesh && o.material) meshes.push({ o, n: (o.name || '') + '|' + ((o.parent && o.parent.name) || ''), m: o.material });
+    const n = o.name || '';
+    if (/wheel_?f/i.test(n)) { frontIsLow = o.position.z < 0 ? true : frontIsLow; sawWheels = true; }
   });
+  if (!sawWheels) frontIsLow = true;
 
-  // dominant exterior colour, weighted by mesh volume (glass, chrome and tyres excluded)
+  // split wheel nodes from body meshes
+  const wheelNodes = [], bodyMeshes = [];
+  root.traverse(o => {
+    if (/^wheel/i.test(o.name || '') && o.children.length) wheelNodes.push(o);
+  });
+  const isInWheel = (o) => wheelNodes.some(w => { let p = o; while (p) { if (p === w) return true; p = p.parent; } return false; });
+  root.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position && !isInWheel(o)) bodyMeshes.push(o); });
+
+  // base top profile (0 = front .. 1 = rear)
+  const prof = new Float32Array(SIL_N).fill(-Infinity);
+  const v = new THREE.Vector3();
+  bodyMeshes.forEach(o => {
+    const pos = o.geometry.attributes.position;
+    for (let i=0;i<pos.count;i++){
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      let u = (v.z - zLo) / len0;
+      if (!frontIsLow) u = 1 - u;
+      const b = Math.min(SIL_N-1, Math.max(0, Math.round(u*(SIL_N-1))));
+      if (v.y > prof[b]) prof[b] = v.y;
+    }
+  });
+  for (let i=0;i<SIL_N;i++) if (!isFinite(prof[i])) prof[i] = bb0.max.y;
+
+  const sil = spec.sil || null;
+  const inv = new THREE.Matrix4();
+
+  if (sil){
+    bodyMeshes.forEach(o => {
+      const pos = o.geometry.attributes.position;
+      inv.copy(o.matrixWorld).invert();
+      for (let i=0;i<pos.count;i++){
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        let u = (v.z - zLo) / len0;
+        if (!frontIsLow) u = 1 - u;
+        const b = Math.min(SIL_N-1, Math.max(0, Math.round(u*(SIL_N-1))));
+        const baseTop = Math.max(1e-3, prof[b] - yFloor);
+        const rel = Math.max(0, (v.y - yFloor)) / baseTop;
+        v.y = yFloor + rel * sampleSil(sil, u) * spec.H;
+        v.z = zLo + (frontIsLow ? u : 1 - u) * spec.L;
+        v.x *= spec.W / size0.x;
+        v.applyMatrix4(inv);
+        pos.setXYZ(i, v.x, v.y, v.z);
+      }
+      pos.needsUpdate = true;
+      o.geometry.computeVertexNormals();
+    });
+    // wheels: uniform scale to the model's wheel radius, on its wheelbase, on the floor
+    const frontZ = zLo + 0.185 * spec.L;
+    wheelNodes.forEach(w => {
+      const bb = new THREE.Box3().setFromObject(w);
+      const r = Math.max(0.05, (bb.max.y - bb.min.y) / 2);
+      const k = spec.wr / r;
+      w.scale.multiplyScalar(k);
+      const isFront = /wheel_?f/i.test(w.name || '');
+      w.position.z = isFront ? frontZ : frontZ + spec.wb;
+      w.position.x *= (spec.W / size0.x) * 0.98;
+      w.position.y = yFloor + spec.wr;
+    });
+  } else {
+    root.scale.set(spec.W / size0.x, spec.H / size0.y, spec.L / size0.z);
+  }
+
+  // exterior panels in the model's colour
   const tally = new Map();
-  meshes.forEach(({ o, m }) => {
+  bodyMeshes.forEach(o => {
+    const m = o.material;
+    if (!m || !m.color) return;
     if (m.transparent && m.opacity < 0.95) return;
     if (m.metalness !== undefined && m.metalness > 0.85 && (m.roughness || 0) < 0.35) return;
-    if (!m.color) return;
     const l = (m.color.r + m.color.g + m.color.b) / 3;
     if (l < 0.12) return;
     const sz = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
@@ -244,25 +324,22 @@ export function fitBodyMesh(src, spec, mats){
     tally.set(k, (tally.get(k) || 0) + vol);
   });
   let bodyColor = null, best = 0;
-  tally.forEach((v, k) => { if (v > best) { best = v; bodyColor = k; } });
-
-  meshes.forEach(({ o, n, m }) => {
-    if (/wheel|tyre|tire|rim/i.test(n)) {
-      o.scale.set(sH / sW, 1, sH / sL);            // keep wheels circular
-    } else if (bodyColor !== null && m.color && m.color.getHex() === bodyColor &&
-               !(m.transparent && m.opacity < 0.95)) {
-      o.material = mats.paint;                     // exterior panels in the model's colour
-    }
-    o.castShadow = true;
-    o.receiveShadow = true;
+  tally.forEach((val, k) => { if (val > best) { best = val; bodyColor = k; } });
+  bodyMeshes.forEach(o => {
+    const m = o.material;
+    if (m && m.color && bodyColor !== null && m.color.getHex() === bodyColor &&
+        !(m.transparent && m.opacity < 0.95)) o.material = mats.paint;
+    o.castShadow = true; o.receiveShadow = true;
   });
 
   const wrap = new THREE.Group();
   wrap.add(root);
-  wrap.rotation.y = Math.PI / 2;                   // length along X, like the procedural car
+  wrap.rotation.y = Math.PI / 2;
   wrap.updateMatrixWorld(true);
   const bbW = new THREE.Box3().setFromObject(wrap);
-  wrap.position.y -= bbW.min.y;                    // sit the tyres on the floor
+  wrap.position.y -= bbW.min.y;
+  wrap.position.x -= (bbW.min.x + bbW.max.x) / 2;
+  wrap.position.z -= (bbW.min.z + bbW.max.z) / 2;
   return { root: wrap, bodyColor };
 }
 

@@ -253,7 +253,8 @@ def main():
                       "year": _m["year"], "body": _m["body"], "L": _m["L"], "W": _m["W"], "H": _m["H"],
                       "wb": _m["wb"], "track": _m["track"], "wr": _m["wheelR"],
                       "hp": _m["hp"], "nm": _m["nm"], "cc": _m["cc"], "gear": _m["gear"],
-                      "weight": _m["weight"], "acc": _m["acc"], "drive": _m["drive"], "eng": _m["eng"]})
+                      "weight": _m["weight"], "acc": _m["acc"], "drive": _m["drive"], "eng": _m["eng"],
+                      "sil": _m.get("sil")})
     (BASE / "assets" / "models.js").write_text(
         "export const MODELS = " + _json.dumps(_rows, ensure_ascii=False) + ";\n", encoding="utf-8")
     import shutil as _sh
