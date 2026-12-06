@@ -176,13 +176,23 @@ def render_section(sec):
 def render_home():
     root = ""
     cards = []
-    for s in SECTIONS:
-        n = len([l for l in LESSONS if l["section"] == s["id"]])
-        meta = f'{n} درس' if n else 'محاكاة تفاعلية'
-        cards.append(f"""<a class="card" href="{s["id"]}/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS[s["icon"]]}</svg></div>
-<h3>{esc(s["title"])}</h3><p>{esc(s["desc"])}</p>
-<div class="meta"><span>{meta}</span><span class="dot"></span><span>{esc(s.get("meta2",""))}</span></div>
-<div class="go">افتح القسم ←</div></a>""")
+    for s2 in SECTIONS:
+        n = len([l for l in LESSONS if l["section"] == s2["id"]])
+        live = n > 0 or s2["id"] == "sim"
+        if s2["id"] == "sim":
+            meta = "1 محاكاة جاهزة"
+        elif n > 0:
+            meta = str(n) + " درس"
+        else:
+            meta = "قريبًا"
+        tag = "" if live else '<span class="tag soon">قريبًا</span>'
+        href = s2["id"] + "/" if live else "mechanics/"
+        cls = "card" if live else "card off"
+        go = "افتح القسم ←" if live else "شوف الدروس الجاهزة ←"
+        cards.append('<a class="' + cls + '" href="' + href + '"><div class="ico"><svg viewBox="0 0 24 24">' + ICONS[s2["icon"]] + '</svg></div>'
+          '<h3>' + esc(s2["title"]) + ' ' + tag + '</h3><p>' + esc(s2["desc"]) + '</p>'
+          '<div class="meta"><span>' + meta + '</span><span class="dot"></span><span>' + esc(s2.get("meta2","")) + '</span></div>'
+          '<div class="go">' + go + '</div></a>')
     latest = "".join(
         f'<a class="row" href="{l["slug"]}/"><span class="n">{i:02d}</span><div><h4>{esc(l["title"])}</h4><p>{esc(l["sub"])}</p></div><span class="tag ready">{esc(SEC_BY_ID[l["section"]]["short"])}</span></a>'
         for i, l in enumerate(LESSONS[:8], 1))
@@ -193,9 +203,9 @@ def render_home():
 <p class="lede">{HOME["lede"]}</p>
 <div class="hero-actions"><a class="btn pri" href="sim/">شوف العربية 3D وهي بتتفك ←</a><a class="btn gho" href="mechanics/">ابدأ من الميكانيكا</a></div>
 <div class="stats">
-<div class="stat"><b>{len(LESSONS)}</b><span>درس مكتوب بالتفصيل</span></div>
+<div class="stat"><b>{len(LESSONS)}</b><span>دروس جاهزة بالصوت</span></div>
 <div class="stat"><b>3D</b><span>مجسم تفاعلي بيتفك قطعة قطعة</span></div>
-<div class="stat"><b>2</b><span>محاكاة حسابية للأداء والدورة</span></div>
+<div class="stat"><b>1</b><span>محاكاة جاهزة الآن</span></div>
 <div class="stat"><b>∞</b><span>مفتوح للكل، من غير تسجيل</span></div>
 </div>
 </div></section>
@@ -211,8 +221,8 @@ def render_home():
 <div class="sec-head"><div><div class="kicker">المحاكاة</div><h2>العربية قدامك، بتتفك قطعة قطعة</h2><p>اختار نوع العربية، دوّر حوالين المجسم، واضغط على أي قطعة تشوف اسمها ووظيفتها وشرحها.</p></div></div>
 <div class="cards">
 <a class="card" href="sim/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["cube"]}</svg></div><h3>مجسم 3D بيتفك</h3><p>سيدان، هاتشباك، SUV، بيك أب، ديزل، أوتوماتيك، هجين. كل قطعة بتتعزل لوحدها وتتعرف عليها.</p><div class="go">افتح المجسم ←</div></a>
-<a class="card" href="sim/cycle/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["engine"]}</svg></div><h3>دورة المحرك</h3><p>بستم حقيقي بيتحرك بمعادلة الكرنك، وضغط الغاز بيتحسب، ومخطط P-V بيتغير مع كل شوط.</p><div class="go">افتح المحاكاة ←</div></a>
-<a class="card" href="sim/performance/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["gauge"]}</svg></div><h3>الأداء والفرملة</h3><p>تسارع 0-100 ومسافة فرملة بالفيزياء الحقيقية: قدرة، مقاومة هواء، تماسك كاوتش.</p><div class="go">افتح المحاكاة ←</div></a>
+<div class="card off"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["engine"]}</svg></div><h3>دورة المحرك <span class="tag soon">قريبًا</span></h3><p>بستم بيتحرك بمعادلة الكرنك، والضغط بيتحسب، ومخطط P-V بيتغير مع كل شوط.</p><div class="go">هتفتح قريب</div></div>
+<div class="card off"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["gauge"]}</svg></div><h3>الأداء والفرملة <span class="tag soon">قريبًا</span></h3><p>تسارع 0-100 ومسافة فرملة بالفيزياء: قدرة، مقاومة هواء، تماسك كاوتش.</p><div class="go">هتفتح قريب</div></div>
 </div>
 </div></section>
 </main>"""
