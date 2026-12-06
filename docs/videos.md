@@ -67,6 +67,7 @@ thermostat and radiator shots for now, and no drawing or render is used in its p
 | gearbox.jpg | Porsche-gearbox-cutaway.jpg | (see file page) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Porsche-gearbox-cutaway.jpg |
 | cv-joint.jpg | Gelenk-welle.jpg | Nutzdatenbegleiter | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Gelenk-welle.jpg |
 | synchronizer.jpg | Sincronizzatore.jpg | A7N8X | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Sincronizzatore.jpg |
+| clutch.jpg | Pull type clutch.jpg | Panoha | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Pull_type_clutch.jpg |
 
 Rejected: Clutchdisc.jpg (450 px) and Automatic transmission cut.jpg (505 px) are too small to hold
-up at 1080p. Still wanted: a clutch disc or pressure plate at full resolution.
+up at 1080p. The clutch came from Commons (Panoha, 2560 px).
