@@ -16,3 +16,22 @@ surveys brake types, not our hydraulic lesson), i9ch7Yxaadg, heALCMAM1Po (Snap-o
 chapters exist - good candidate for a faults/ABS lesson), UhlPqqDUmUM, _D_vg8gnMms, zRsAw5h6Thw,
 rRtGxJSCGCI, x0oi9SHJPvg (chapters exist, good for a geometry-focused lesson), 3_SoZV0YuaU,
 O-n7IvzPtME, hGZRairqHNI, 97qYsy9kkhY.
+
+## Photo-sourced videos (real photographs, CC-licensed)
+
+### fuel-injection assets (Wikimedia Commons)
+
+| file | Commons title | author | licence | source |
+|---|---|---|---|---|
+| 06A906036F-Noozle-of-Fuel-Injector.jpg | 06A906036F Noozle of Fuel Injector.jpg | Europartsgiant | CC0 | https://commons.wikimedia.org/wiki/File%3A06A906036F_Noozle_of_Fuel_Injector.jpg |
+| FUEL-INJECTOR---NARA---17420796.jpg | FUEL INJECTOR - NARA - 17420796.jpg | Unknown authorUnknown author or not provided | Public domain | https://commons.wikimedia.org/wiki/File%3AFUEL_INJECTOR_-_NARA_-_17420796.jpg |
+| FUEL-INJECTOR---NARA---17421433.jpg | FUEL INJECTOR - NARA - 17421433.jpg | Martin Brown | Public domain | https://commons.wikimedia.org/wiki/File%3AFUEL_INJECTOR_-_NARA_-_17421433.jpg |
+| FUEL-INJECTOR---NARA---17421434.jpg | FUEL INJECTOR - NARA - 17421434.jpg | Martin Brown | Public domain | https://commons.wikimedia.org/wiki/File%3AFUEL_INJECTOR_-_NARA_-_17421434.jpg |
+| FUEL-INJECTOR---NARA---17468446.jpg | FUEL INJECTOR - NARA - 17468446.jpg | Martin Brown | Public domain | https://commons.wikimedia.org/wiki/File%3AFUEL_INJECTOR_-_NARA_-_17468446.jpg |
+| FUEL-INJECTOR---NARA---17468447.jpg | FUEL INJECTOR - NARA - 17468447.jpg | Martin Brown | Public domain | https://commons.wikimedia.org/wiki/File%3AFUEL_INJECTOR_-_NARA_-_17468447.jpg |
+| Fuel-injectors.JPG | Fuel injectors.JPG | Snewkirk7953 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3AFuel_injectors.JPG |
+| Unit-injector-early.jpg | Unit injector early.jpg | user:Panoha | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3AUnit_injector_early.jpg |
+| Unit-injector-early-cropped-.jpg | Unit injector early (cropped).jpg | user:Panoha | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3AUnit_injector_early_%28cropped%29.jpg |
+| Unit-injector-late-prod.jpg | Unit injector late prod.jpg | Panoha | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3AUnit_injector_late_prod.jpg |
+| Bosch-common-rail-injector.JPG | Bosch common rail injector.JPG | Panoha | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3ABosch_common_rail_injector.JPG |
+| Bosch-common-rail-injector-cropped-.JPG | Bosch common rail injector (cropped).JPG | Panoha | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3ABosch_common_rail_injector_%28cropped%29.JPG |
