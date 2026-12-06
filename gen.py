@@ -40,7 +40,7 @@ def head(title, desc, root, active=None, extra=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{root}assets/style.css?v=3">
+<link rel="stylesheet" href="{root}assets/style.css?v=4">
 {extra}
 </head>
 <body>
@@ -69,7 +69,7 @@ def footer(root):
 </div>
 <div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
 </footer>
-<script src="{root}assets/app.js?v=3" defer></script>
+<script src="{root}assets/app.js?v=4" defer></script>
 <script src="{root}assets/motion.js" defer></script>
 </body></html>"""
 
