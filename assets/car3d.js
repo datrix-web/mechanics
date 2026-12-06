@@ -63,7 +63,7 @@ export function createViewer(canvas) {
   scene.background = new THREE.Color(0x05080e);
   scene.fog = new THREE.Fog(0x05080e, 22, 55);
 
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
   camera.position.set(4.9, 3.15, 5.6);
 
   const controls = new OrbitControls(camera, canvas);
@@ -81,14 +81,16 @@ export function createViewer(canvas) {
   key.shadow.camera.near = 1; key.shadow.camera.far = 32;
   key.shadow.camera.left = -9; key.shadow.camera.right = 9;
   key.shadow.camera.top = 9; key.shadow.camera.bottom = -9;
-  key.shadow.bias = -0.0006;
+  key.shadow.bias = -0.0004;
+  key.shadow.radius = 3.5;
+  key.shadow.blurSamples = 16;
   scene.add(key);
   const rim = new THREE.DirectionalLight(0x66b8ff, 3.0); rim.position.set(-7, 4.5, -6); scene.add(rim);
   const fill = new THREE.DirectionalLight(0x88c8ff, 1.0); fill.position.set(0, 2.5, 8); scene.add(fill);
   scene.add(new THREE.AmbientLight(0x2a3a4f, 1.5));
 
   const floor = new THREE.Mesh(new THREE.CircleGeometry(17, 64),
-    new THREE.MeshStandardMaterial({color:0x0a1018, roughness:0.38, metalness:0.35}));
+    new THREE.MeshStandardMaterial({color:0x0a1018, roughness:0.16, metalness:0.55, envMapIntensity:0.9}));
   floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
   const grid = new THREE.GridHelper(34, 68, 0x1b3550, 0x0f1b2b);
   grid.material.transparent = true; grid.material.opacity = 0.45; grid.position.y = 0.003;
@@ -102,7 +104,24 @@ export function createViewer(canvas) {
     hdr.dispose();
   }, undefined, () => {});
 
-  return {renderer, scene, camera, controls};
+  // soft contact shadow under the car
+  const cvs = document.createElement('canvas');
+  cvs.width = cvs.height = 256;
+  const ctx = cvs.getContext('2d');
+  const grd = ctx.createRadialGradient(128, 128, 10, 128, 128, 126);
+  grd.addColorStop(0, 'rgba(0,0,0,0.85)');
+  grd.addColorStop(0.55, 'rgba(0,0,0,0.45)');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, 256, 256);
+  const shadowTex = new THREE.CanvasTexture(cvs);
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({map:shadowTex, transparent:true, depthWrite:false, opacity:0.9}));
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.y = 0.006;
+  contact.scale.set(6.4, 2.6, 1);
+  scene.add(contact);
+
+  return {renderer, scene, camera, controls, contact};
 }
 
 export function makeMaterials(paintHex) {
@@ -274,6 +293,7 @@ export function fitBodyMesh(src, spec, mats){
   const inv = new THREE.Matrix4();
 
   if (sil){
+    const belt = 0.55 * spec.H;                      // blend starts at the beltline
     bodyMeshes.forEach(o => {
       const pos = o.geometry.attributes.position;
       inv.copy(o.matrixWorld).invert();
@@ -283,8 +303,12 @@ export function fitBodyMesh(src, spec, mats){
         if (!frontIsLow) u = 1 - u;
         const b = Math.min(SIL_N-1, Math.max(0, Math.round(u*(SIL_N-1))));
         const baseTop = Math.max(1e-3, prof[b] - yFloor);
-        const rel = Math.max(0, (v.y - yFloor)) / baseTop;
-        v.y = yFloor + rel * sampleSil(sil, u) * spec.H;
+        const targetTop = sampleSil(sil, u) * spec.H;
+        const ratio = targetTop / baseTop;             // >1 taller cabin, <1 lower
+        const yRel = Math.max(0, v.y - yFloor);
+        const w = Math.min(1, Math.max(0, (yRel - belt) / Math.max(1e-3, baseTop - belt)));
+        const ww = w * w * (3 - 2 * w);                // smoothstep
+        v.y = yFloor + yRel * (1 + (ratio - 1) * ww);
         v.z = zLo + (frontIsLow ? u : 1 - u) * spec.L;
         v.x *= spec.W / size0.x;
         v.applyMatrix4(inv);
