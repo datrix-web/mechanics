@@ -172,7 +172,7 @@ function loft(sections, mat, capStart=true, capEnd=true){
   for (let i=0;i<N-1;i++){
     for (let j=0;j<M;j++){
       const j2=(j+1)%M, a=i*M+j, b=i*M+j2, c=(i+1)*M+j2, d=(i+1)*M+j;
-      idx.push(a,b,c, a,c,d);
+      idx.push(a,c,b, a,d,c);
     }
   }
   // caps
@@ -184,7 +184,7 @@ function loft(sections, mat, capStart=true, capEnd=true){
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
   g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, mat); m.castShadow=true; m.receiveShadow=true; return m;
+  const m = new THREE.Mesh(g, mat); m.castShadow=true; m.receiveShadow=true; m.material.side = THREE.DoubleSide; return m;
 }
 function lerpKeys(keys, t){
   if (t<=keys[0][0]) return keys[0][1];
