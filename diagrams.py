@@ -1,0 +1,158 @@
+# -*- coding: utf-8 -*-
+"""Hand-built SVG schematics (dark theme)."""
+
+def defs(mid="a"):
+    return (f'<defs><marker id="ar{mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+            f'<path d="M0 0 L10 5 L0 10 z" fill="#19c6ff"/></marker>'
+            f'<marker id="aw{mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+            f'<path d="M0 0 L10 5 L0 10 z" fill="#ffb648"/></marker></defs>')
+
+def txt(x, y, t, cls="svg-lbl", anchor="middle", size=None):
+    s = f' font-size="{size}"' if size else ""
+    return f'<text x="{x}" y="{y}" class="{cls}" text-anchor="{anchor}"{s}>{t}</text>'
+
+# ---------- 1. four stroke ----------
+def four_stroke():
+    W, H = 860, 400
+    phases = [("السحب", "البستم نازل · صمام السحب مفتوح", 1),
+              ("الضغط", "البستم طالع · الصمامين مقفولين", 2),
+              ("الاشتعال", "شمعة بتولّع · البستم نازل بقوة", 3),
+              ("العادم", "البستم طالع · صمام العادم مفتوح", 4)]
+    out = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="أشواط المحرك الأربعة">', defs("4s")]
+    for i, (name, sub, n) in enumerate(phases):
+        x = 20 + i * 210
+        cy_top, cy_bot = 70, 300
+        # cylinder
+        out.append(f'<rect x="{x}" y="{cy_top}" width="170" height="{cy_bot-cy_top}" rx="10" class="box"/>')
+        # head
+        out.append(f'<rect x="{x-6}" y="{cy_top-26}" width="182" height="26" rx="8" class="box-a"/>')
+        # valves
+        if n in (1, 4):
+            vx = x + 40 if n == 1 else x + 130
+            out.append(f'<path d="M{vx} {cy_top-2} v22" class="ln-a"/>')
+            out.append(f'<path d="M{vx-14} {cy_top+20} h28" stroke="#19c6ff" stroke-width="4" stroke-linecap="round"/>')
+        else:
+            for vx in (x + 40, x + 130):
+                out.append(f'<path d="M{vx} {cy_top-2} v16" class="ln"/>')
+                out.append(f'<path d="M{vx-12} {cy_top+14} h24" stroke="#5b7a9e" stroke-width="4"/>')
+        # spark
+        if n == 3:
+            out.append(f'<circle cx="{x+85}" cy="{cy_top+34}" r="9" fill="rgba(255,182,72,.25)" stroke="#ffb648"/>')
+            for a in range(0, 360, 45):
+                import math
+                dx, dy = math.cos(math.radians(a))*20, math.sin(math.radians(a))*20
+                out.append(f'<line x1="{x+85+dx*0.4:.0f}" y1="{cy_top+34+dy*0.4:.0f}" x2="{x+85+dx:.0f}" y2="{cy_top+34+dy:.0f}" stroke="#ffb648" stroke-width="2"/>')
+        # piston positions
+        py = {1: 240, 2: 110, 3: 200, 4: 130}[n]
+        out.append(f'<rect x="{x+12}" y="{py}" width="146" height="46" rx="6" fill="#12202f" stroke="#2f6bff"/>')
+        out.append(f'<path d="M{x+85} {py+46} v40" class="ln"/>')
+        # gas fill
+        if n in (2, 3):
+            out.append(f'<rect x="{x+12}" y="{cy_top+40}" width="146" height="{py-cy_top-40}" rx="6" fill="rgba(255,182,72,.13)"/>')
+        if n == 1:
+            out.append(f'<rect x="{x+12}" y="{cy_top+40}" width="146" height="{py-cy_top-40}" rx="6" fill="rgba(25,198,255,.08)"/>')
+        out.append(txt(x + 85, 42, name, "svg-lbl", "middle", 16))
+        out.append(txt(x + 85, 366, sub, "svg-sm"))
+        out.append(txt(x + 85, 388, f"شوط {n} · 180°", "svg-sm"))
+    out.append('</svg>')
+    return "".join(out)
+
+# ---------- 2. engine cutaway ----------
+def engine_cut():
+    out = ['<svg viewBox="0 0 860 470" role="img" aria-label="مقطع في المحرك">', defs("ec")]
+    # block
+    out.append('<rect x="120" y="120" width="360" height="250" rx="14" class="box"/>')
+    out.append('<rect x="120" y="86" width="360" height="38" rx="10" class="box-a"/>')
+    out.append(txt(300, 112, "وش السلندر · Head", "svg-lbl", "middle", 13))
+    # cylinders
+    for i in range(2):
+        x = 150 + i * 170
+        out.append(f'<rect x="{x}" y="150" width="120" height="150" rx="8" fill="#070d16" stroke="rgba(120,180,255,.35)"/>')
+        out.append(f'<rect x="{x+6}" y="205" width="108" height="42" rx="4" fill="#14283d" stroke="#2f6bff"/>')
+        out.append(f'<path d="M{x+60} 247 v46" class="ln"/>')
+        out.append(f'<circle cx="{x+60}" cy="330" r="26" fill="none" stroke="#19c6ff" stroke-width="3"/>')
+        out.append(txt(x + 60, 158, "أسطوانة", "svg-sm"))
+    # crank line
+    out.append('<path d="M150 330 H470" class="ln-d"/>')
+    out.append(txt(430, 352, "الكرنك · Crankshaft", "svg-sm", "middle"))
+    # cam
+    out.append('<circle cx="300" cy="60" r="20" fill="none" stroke="#19c6ff" stroke-width="3"/>')
+    out.append('<circle cx="300" cy="60" r="6" fill="#19c6ff"/>')
+    out.append(txt(300, 34, "الكاميرا · Camshaft (نصف سرعة الكرنك)", "svg-sm"))
+    # valves
+    for x in (200, 400):
+        out.append(f'<path d="M{x} 100 v34" stroke="#19c6ff" stroke-width="3"/>')
+        out.append(f'<path d="M{x-13} 134 h26" stroke="#19c6ff" stroke-width="5" stroke-linecap="round"/>')
+    # belt
+    out.append('<path d="M240 60 H360" class="ln-d"/>')
+    # labels right
+    out.append('<path d="M480 330 l60 -20" class="ln"/>')
+    out.append(txt(548, 318, "الكرنك", "svg-lbl", "start", 13))
+    out.append('<path d="M300 380 l40 30" class="ln"/>')
+    out.append(txt(345, 425, "حوض الزيت والمضخة", "svg-lbl", "start", 13))
+    # legend
+    out.append('<rect x="560" y="60" width="270" height="180" rx="12" class="box"/>')
+    items = ["وش السلندر · Head", "البلوك · Block", "البستم والشنابر · Piston & Rings", "البيل · Connecting Rod", "الكرنك · Crankshaft", "الكاميرا والصمامات"]
+    for i, t in enumerate(items):
+        out.append(f'<circle cx="588" cy="{90+i*24}" r="4" fill="#19c6ff"/>')
+        out.append(txt(600, f'{94+i*24}', t, "svg-sm", "start"))
+    out.append('</svg>')
+    return "".join(out)
+
+# ---------- 3. powertrain ----------
+def powertrain():
+    out = ['<svg viewBox="0 0 880 300" role="img" aria-label="مسار الحركة من المحرك للعجل">', defs("pt")]
+    boxes = [("المحرك", "Engine", 20), ("الفاتر / الدبرياج", "Clutch", 180), ("صندوق التروس", "Gearbox", 340),
+             ("التاج والبنيون", "Final drive", 500), ("الفرق", "Differential", 640)]
+    for name, en, x in boxes:
+        out.append(f'<rect x="{x}" y="90" width="140" height="76" rx="12" class="box-a"/>')
+        out.append(txt(x + 70, 122, name, "svg-lbl", "middle", 13.5))
+        out.append(txt(x + 70, 146, en, "svg-sm", "middle"))
+    for x in (160, 320, 480, 620):
+        out.append(f'<path d="M{x+20} 128 H{x+56}" class="ln-a" marker-end="url(#arpt)"/>')
+    # wheels
+    out.append('<path d="M710 128 H760" class="ln-a" marker-end="url(#arpt)"/>')
+    out.append('<circle cx="790" cy="128" r="34" fill="none" stroke="#19c6ff" stroke-width="3"/>')
+    out.append('<circle cx="790" cy="128" r="10" fill="#19c6ff"/>')
+    out.append(txt(790, 186, "العجل", "svg-sm"))
+    # ratios
+    out.append(txt(410, 232, "كل ما النسبة تقل، العزم يزيد والسرعة تقل — والعكس", "svg-lbl", "middle", 13))
+    out.append(txt(410, 258, "Wheel RPM = Engine RPM ÷ (نسبة الغيار × نسبة التاج والبنيون)", "svg-sm", "middle"))
+    out.append('</svg>')
+    return "".join(out)
+
+# ---------- 4. cooling ----------
+def cooling():
+    out = ['<svg viewBox="0 0 880 380" role="img" aria-label="دورة التبريد">', defs("cl")]
+    out.append('<rect x="40" y="130" width="170" height="120" rx="12" class="box-a"/>')
+    out.append(txt(125, 176, "المحرك", "svg-lbl", "middle", 14))
+    out.append(txt(125, 200, "Engine block", "svg-sm"))
+    out.append('<rect x="330" y="120" width="150" height="90" rx="12" class="box"/>')
+    out.append(txt(405, 158, "الثرموستات", "svg-lbl", "middle", 13))
+    out.append(txt(405, 180, "Thermostat", "svg-sm"))
+    out.append('<rect x="590" y="70" width="180" height="200" rx="12" class="box"/>')
+    out.append(txt(680, 110, "الرادياتير", "svg-lbl", "middle", 14))
+    for i in range(7):
+        out.append(f'<path d="M620 {130+i*20} H740" class="ln-d"/>')
+    out.append(txt(680, 292, "التبريد بالهوا", "svg-sm"))
+    # flow
+    out.append('<path d="M210 160 H330" class="ln-a" marker-end="url(#arcl)"/>')
+    out.append('<path d="M480 150 H590" class="ln-a" marker-end="url(#arcl)"/>')
+    out.append('<path d="M660 270 V320 H125 V250" class="ln-a" marker-end="url(#arcl)"/>')
+    out.append(txt(392, 340, "مضخة المياه بترجع السايل بارد للمحرك", "svg-sm"))
+    # pump
+    out.append('<circle cx="125" cy="320" r="24" fill="none" stroke="#19c6ff" stroke-width="3"/>')
+    out.append(txt(125, 362, "المضخة", "svg-sm"))
+    # cap
+    out.append('<rect x="800" y="60" width="60" height="34" rx="8" class="box-w"/>')
+    out.append(txt(830, 82, "غطا", "svg-sm"))
+    out.append(txt(830, 46, "1.0 bar", "svg-sm"))
+    out.append('</svg>')
+    return "".join(out)
+
+DIAGRAMS = {
+    "four_stroke": four_stroke(),
+    "engine_cut": engine_cut(),
+    "powertrain": powertrain(),
+    "cooling": cooling(),
+}

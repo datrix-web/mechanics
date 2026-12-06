@@ -1,0 +1,237 @@
+# -*- coding: utf-8 -*-
+"""ENG:Datrix static site generator."""
+import os, re, json, html, shutil
+from pathlib import Path
+
+BASE = Path(__file__).parent
+SITE = "ENG:Datrix"
+SITE_URL = "https://datrix-web.github.io/mechanics"
+
+from content import SECTIONS, LESSONS, SITE_DESC, HOME
+
+SEC_BY_ID = {s["id"]: s for s in SECTIONS}
+
+ICONS = {
+ "engine": '<path d="M4 12h3l2-4h6l2 4h3v5h-3l-2 4H9l-2-4H4z"/><path d="M9 12V9M15 12V9"/>',
+ "bolt": '<path d="M13 3 6 14h5l-1 7 7-11h-5z"/>',
+ "cpu": '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+ "gauge": '<path d="M12 20a8 8 0 1 1 8-8"/><path d="M12 12l4-4"/><circle cx="12" cy="12" r="1.6"/>',
+ "wrench": '<path d="M15 3a5 5 0 0 0-4.6 7L3 17.4V21h3.6l7.4-7.4A5 5 0 1 0 15 3z"/>',
+ "scan": '<path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M4 12h16"/>',
+ "cube": '<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+}
+
+def esc(t): return html.escape(t, quote=False)
+
+def head(title, desc, root, active=None, extra=""):
+    return f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:type" content="website">
+<link rel="icon" href="{root}assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{root}assets/style.css">
+{extra}
+</head>
+<body>"""
+
+def nav(active, root):
+    items = [("", "الرئيسية", "home")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
+    out = []
+    for href, label, key in items:
+        cls = ' class="on"' if key == active else ""
+        out.append(f'<a href="{root}{href}"{cls}>{esc(label)}</a>')
+    return f"""<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="{root}index.html"><img src="{root}assets/logo.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav">{''.join(out)}</nav>
+</div></header>"""
+
+def footer(root):
+    links = "".join(f'<a href="{root}{s["id"]}/">{esc(s["short"])}</a>' for s in SECTIONS)
+    return f"""<footer><div class="wrap foot">
+<a class="brand" href="{root}index.html"><img src="{root}assets/logo.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav>{links}</nav>
+<div>© 2026 ENG:Datrix</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="{root}assets/app.js" defer></script>
+</body></html>"""
+
+def render_blocks(blocks):
+    out = []
+    for b in blocks:
+        k = b[0]
+        if k == "h2":
+            out.append(f'<h2 id="{b[2]}">{esc(b[1])}</h2>')
+        elif k == "h3":
+            out.append(f'<h3>{esc(b[1])}</h3>')
+        elif k == "p":
+            out.append(f"<p>{b[1]}</p>")
+        elif k == "ul":
+            out.append("<ul>" + "".join(f"<li>{x}</li>" for x in b[1]) + "</ul>")
+        elif k == "ol":
+            out.append("<ol>" + "".join(f"<li>{x}</li>" for x in b[1]) + "</ol>")
+        elif k in ("note", "warn", "key"):
+            title = {"note": "ملاحظة", "warn": "خد بالك", "key": "الخلاصة"}[k]
+            body = b[2] if len(b) > 2 else b[1]
+            head_ = b[1] if len(b) > 2 else title
+            out.append(f'<div class="callout {k if k!="note" else ""}"><b class="t">{esc(head_)}</b>{body}</div>')
+        elif k == "table":
+            rows = b[1]
+            h = "".join(f"<th>{c}</th>" for c in rows[0])
+            body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows[1:])
+            out.append(f"<table><thead><tr>{h}</tr></thead><tbody>{body}</tbody></table>")
+        elif k == "svg":
+            from diagrams import DIAGRAMS
+            svg = DIAGRAMS[b[1]]
+            cap = f"<figcaption>{esc(b[2])}</figcaption>" if len(b) > 2 and b[2] else ""
+            out.append(f"<figure>{svg}{cap}</figure>")
+        elif k == "formula":
+            out.append(f'<div class="formula">{b[1]}</div>')
+        elif k == "html":
+            out.append(b[1])
+        else:
+            raise ValueError("unknown block " + k)
+    return "\n".join(out)
+
+def toc_of(blocks):
+    return [(b[1], b[2]) for b in blocks if b[0] == "h2"]
+
+def render_lesson(les, idx):
+    root = "../"
+    sec = SEC_BY_ID[les["section"]]
+    audio_file = f'audio/{les["slug"]}.mp3'
+    has_audio = (BASE / audio_file).exists()
+    if has_audio:
+        audio_html = f"""<div class="audio"><div class="ap-ico"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+<div class="ap-body"><div class="ap-t">اسمع الدرس · {esc(les.get("audio_len","~1 دقيقة"))}</div>
+<div class="ap-s">{esc(les.get("audio_desc","تعليق صوتي بالعامية المصرية"))}</div>
+<audio controls preload="none" src="{root}{audio_file}"></audio></div></div>"""
+    else:
+        audio_html = """<div class="audio pending"><div class="ap-ico"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></div>
+<div class="ap-body"><div class="ap-t">التعليق الصوتي بيتسجل</div>
+<div class="ap-s">النسخة الصوتية للدرس هتتضاف هنا قريب — النص الكامل تحت.</div></div></div>"""
+    tags = f'<span>{esc(les.get("level","متوسط"))}</span><span>{les.get("minutes",7)} دقيقة قراءة</span>'
+    if les.get("hot"): tags += '<span class="hot">أهم درس في القسم</span>'
+    toc = "".join(f'<a href="#{i}">{esc(t)}</a>' for t, i in toc_of(les["blocks"]))
+    prev_l = LESSONS[idx-1] if idx > 0 else None
+    next_l = LESSONS[idx+1] if idx < len(LESSONS)-1 else None
+    pager = '<div class="pager">'
+    if prev_l:
+        pager += f'<a href="../{prev_l["slug"]}/"><span>الدرس السابق</span><b>{esc(prev_l["title"])}</b></a>'
+    else:
+        pager += "<span></span>"
+    if next_l:
+        pager += f'<a class="next" href="../{next_l["slug"]}/"><span>الدرس التالي</span><b>{esc(next_l["title"])}</b></a>'
+    pager += "</div>"
+    body = f"""<main class="wrap lesson">
+<div class="crumb"><a href="{root}index.html">الرئيسية</a> / <a href="../{sec["id"]}/">{esc(sec["title"])}</a> / <span>{esc(les["title"])}</span></div>
+<div class="lesson-grid">
+<article>
+<h1>{esc(les["title"])}</h1>
+<p class="sub">{esc(les["sub"])}</p>
+<div class="tags">{tags}</div>
+{audio_html}
+<div class="prose">{render_blocks(les["blocks"])}</div>
+{pager}
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b>{toc}</div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main>"""
+    return head(f'{les["title"]} — {SITE}', les["sub"], root, sec["id"]) + nav(sec["id"], root) + body + footer(root)
+
+def render_section(sec):
+    root = "../"
+    ls = [l for l in LESSONS if l["section"] == sec["id"]]
+    rows = []
+    for i, l in enumerate(ls, 1):
+        rows.append(f'<a class="row" href="../{l["slug"]}/"><span class="n">{i:02d}</span><div><h4>{esc(l["title"])}</h4><p>{esc(l["sub"])}</p></div><span class="tag ready">{l.get("level","متوسط")}</span></a>')
+    for t, s in sec.get("planned", []):
+        rows.append(f'<div class="row disabled"><span class="n">—</span><div><h4>{esc(t)}</h4><p>{esc(s)}</p></div><span class="tag soon">قريبًا</span></div>')
+    body = f"""<main class="wrap lesson">
+<div class="crumb"><a href="{root}index.html">الرئيسية</a> / <span>{esc(sec["title"])}</span></div>
+<h1>{esc(sec["title"])}</h1>
+<p class="sub">{esc(sec["desc"])}</p>
+<div class="tags"><span>{len(ls)} درس جاهز</span><span>{len(sec.get("planned",[]))} درس في الطريق</span></div>
+<div class="prose"><div class="rows" style="margin-top:26px">{''.join(rows)}</div></div>
+</main>"""
+    return head(f'{sec["title"]} — {SITE}', sec["desc"], root, sec["id"]) + nav(sec["id"], root) + body + footer(root)
+
+def render_home():
+    root = ""
+    cards = []
+    for s in SECTIONS:
+        n = len([l for l in LESSONS if l["section"] == s["id"]])
+        meta = f'{n} درس' if n else 'محاكاة تفاعلية'
+        cards.append(f"""<a class="card" href="{s["id"]}/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS[s["icon"]]}</svg></div>
+<h3>{esc(s["title"])}</h3><p>{esc(s["desc"])}</p>
+<div class="meta"><span>{meta}</span><span class="dot"></span><span>{esc(s.get("meta2",""))}</span></div>
+<div class="go">افتح القسم ←</div></a>""")
+    latest = "".join(
+        f'<a class="row" href="{l["slug"]}/"><span class="n">{i:02d}</span><div><h4>{esc(l["title"])}</h4><p>{esc(l["sub"])}</p></div><span class="tag ready">{esc(SEC_BY_ID[l["section"]]["short"])}</span></a>'
+        for i, l in enumerate(LESSONS[:8], 1))
+    body = f"""<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow"><i></i>منصة عربية · ميكانيكا وكهرباء وكنترول وتيوننج</span>
+<h1 class="big">{HOME["h1"]}</h1>
+<p class="lede">{HOME["lede"]}</p>
+<div class="hero-actions"><a class="btn pri" href="sim/">شوف العربية 3D وهي بتتفك ←</a><a class="btn gho" href="mechanics/">ابدأ من الميكانيكا</a></div>
+<div class="stats">
+<div class="stat"><b>{len(LESSONS)}</b><span>درس مكتوب بالتفصيل</span></div>
+<div class="stat"><b>3D</b><span>مجسم تفاعلي بيتفك قطعة قطعة</span></div>
+<div class="stat"><b>2</b><span>محاكاة حسابية للأداء والدورة</span></div>
+<div class="stat"><b>∞</b><span>مفتوح للكل، من غير تسجيل</span></div>
+</div>
+</div></section>
+<section><div class="wrap">
+<div class="sec-head"><div><div class="kicker">الأقسام</div><h2>ابدأ من اللي محتاجه</h2><p>كل قسم مبني على أساس هندسي، وبيمشي معاك من أول المبدأ لحد الفحص العملي.</p></div></div>
+<div class="cards">{''.join(cards)}</div>
+</div></section>
+<section><div class="wrap">
+<div class="sec-head"><div><div class="kicker">أحدث الدروس</div><h2>ادخل على طول</h2></div><a class="btn gho" href="mechanics/">كل الدروس ←</a></div>
+<div class="rows">{latest}</div>
+</div></section>
+<section><div class="wrap">
+<div class="sec-head"><div><div class="kicker">المحاكاة</div><h2>العربية قدامك، بتتفك قطعة قطعة</h2><p>اختار نوع العربية، دوّر حوالين المجسم، واضغط على أي قطعة تشوف اسمها ووظيفتها وشرحها.</p></div></div>
+<div class="cards">
+<a class="card" href="sim/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["cube"]}</svg></div><h3>مجسم 3D بيتفك</h3><p>سيدان، هاتشباك، SUV، بيك أب، ديزل، أوتوماتيك، هجين. كل قطعة بتتعزل لوحدها وتتعرف عليها.</p><div class="go">افتح المجسم ←</div></a>
+<a class="card" href="sim/cycle/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["engine"]}</svg></div><h3>دورة المحرك</h3><p>بستم حقيقي بيتحرك بمعادلة الكرنك، وضغط الغاز بيتحسب، ومخطط P-V بيتغير مع كل شوط.</p><div class="go">افتح المحاكاة ←</div></a>
+<a class="card" href="sim/performance/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["gauge"]}</svg></div><h3>الأداء والفرملة</h3><p>تسارع 0-100 ومسافة فرملة بالفيزياء الحقيقية: قدرة، مقاومة هواء، تماسك كاوتش.</p><div class="go">افتح المحاكاة ←</div></a>
+</div>
+</div></section>
+</main>"""
+    return head(f'{SITE} — كل حاجة في العربية، مشروحة', SITE_DESC, root, "home") + nav("home", root) + body + footer(root)
+
+def main():
+    # lessons
+    for i, les in enumerate(LESSONS):
+        d = BASE / les["slug"]
+        d.mkdir(exist_ok=True)
+        (d / "index.html").write_text(render_lesson(les, i), encoding="utf-8")
+    # sections
+    for s in SECTIONS:
+        d = BASE / s["id"]
+        d.mkdir(exist_ok=True)
+        (d / "index.html").write_text(render_section(s), encoding="utf-8")
+    (BASE / "index.html").write_text(render_home(), encoding="utf-8")
+    # sitemap
+    urls = [f"{SITE_URL}/"] + [f"{SITE_URL}/{l['slug']}/" for l in LESSONS] + [f"{SITE_URL}/{s['id']}/" for s in SECTIONS]
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
+    (BASE / "sitemap.xml").write_text(sm, encoding="utf-8")
+    print(f"OK pages={len(LESSONS)+len(SECTIONS)+1}")
+
+if __name__ == "__main__":
+    main()
