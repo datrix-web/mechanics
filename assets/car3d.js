@@ -317,10 +317,13 @@ export function fitBodyMesh(src, spec, mats){
 
   // exterior panels in the model's colour
   const tally = new Map();
+  let namedPaint = null;
   bodyMeshes.forEach(o => {
     const m = o.material;
     if (!m || !m.color) return;
     if (m.transparent && m.opacity < 0.95) return;
+    // the donor packs name their paint materials (Paint_Blue, CarPaint, Body ...): trust the name
+    if (namedPaint === null && /paint|body|carrosserie|exterior/i.test(m.name || '')) namedPaint = m.color.getHex();
     if (m.metalness !== undefined && m.metalness > 0.85 && (m.roughness || 0) < 0.35) return;
     const l = (m.color.r + m.color.g + m.color.b) / 3;
     if (l < 0.12) return;
@@ -329,8 +332,8 @@ export function fitBodyMesh(src, spec, mats){
     const k = m.color.getHex();
     tally.set(k, (tally.get(k) || 0) + vol);
   });
-  let bodyColor = null, best = 0;
-  tally.forEach((val, k) => { if (val > best) { best = val; bodyColor = k; } });
+  let bodyColor = namedPaint, best = 0;
+  if (bodyColor === null) tally.forEach((val, k) => { if (val > best) { best = val; bodyColor = k; } });
   if (bodyColor === null){
     // nothing qualified as paint: fall back to the biggest opaque material so every car still
     // takes the model's colour instead of keeping the donor's
