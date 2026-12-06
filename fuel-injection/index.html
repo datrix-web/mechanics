@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الوقود والحقن: من التنك للبخاخ — ENG:Datrix</title>
+<meta name="description" content="ضغط، نبضة، وأرقام البنزين اللي بتفرق بين عربية سليمة وعربية بتقطع.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="الوقود والحقن: من التنك للبخاخ — ENG:Datrix">
+<meta property="og:description" content="ضغط، نبضة، وأرقام البنزين اللي بتفرق بين عربية سليمة وعربية بتقطع.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../cars/">العربيات</a><a href="../mechanics/" class="on">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap lesson">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../mechanics/">الميكانيكا</a> / <span>الوقود والحقن: من التنك للبخاخ</span></div>
+<div class="lesson-grid">
+<article>
+<h1>الوقود والحقن: من التنك للبخاخ</h1>
+<p class="sub">ضغط، نبضة، وأرقام البنزين اللي بتفرق بين عربية سليمة وعربية بتقطع.</p>
+<div class="tags"><span>متقدم</span><span>12 دقيقة قراءة</span></div>
+<div class="audio pending"><div class="ap-ico"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></div>
+<div class="ap-body"><div class="ap-t">التعليق الصوتي بيتسجل</div>
+<div class="ap-s">النسخة الصوتية للدرس هتتضاف هنا قريب — النص الكامل تحت.</div></div></div>
+<div class="prose"><h2 id="idea">الدايرة كاملة</h2>
+<p>البنزين بيمشي في دايرة محكمة: طرمبة في التنك (غالبًا 3–4 بار في الحقن غير المباشر)، فلتر، ريل، وبخاخات بتفتح نبضة بالمللي ثانية. الـECU بيحسب كمية البنزين من هوا داخل (MAF/MAP) ولفة المحرك وحرارة، وبيعدّل بالنبضة. كل حاجة في الدايرة بتتحوّل لرقم تقدر تقيسه.</p>
+<h2 id="pressures">فرق الضغوط</h2>
+<table><thead><tr><th>النظام</th><th>ضغط التشغيل</th><th>ملاحظة</th></tr></thead><tbody><tr><td>حقن غير مباشر (MPI)</td><td>3–4 بار</td><td>البخاخ في المنيفولد، خلط قبل الصمام</td></tr><tr><td>حقن مباشر (GDI)</td><td>50–200 بار</td><td>البخاخ جوه الغرفة، حساسية أعلى للبنزين والكربون</td></tr><tr><td>طرمبة كهربائية في التنك</td><td>بتوصل 4–6 بار عند الطرمبة</td><td>المنظّم بينزّل الضغط للي النظام محتاجه</td></tr><tr><td>نظام بلا رجوع (returnless)</td><td>الضغط بيتحكم فيه عند الطرمبة</td><td>قراءة الضغط من البيانات الحية مش من عداد</td></tr></tbody></table>
+<h2 id="pulse">نبضة البخاخ: الرقم اللي بيحكي</h2>
+<p>نبضة البخاخ في عربية 1.6 في السلانسيه عادة 2–4 مللي ثانية. لو بقت 6–8، الـECU بيحاول يعوّض نقص بنزين (ضغط واطي، فلتر مسدود، بخاخ مسدود) أو هوا زيادة. لو بقت أقل من 2، فيه بنزين زيادة أو قراءة حساس غلط. النبضة نفسها مش عطل — هي رد فعل.</p>
+<h2 id="trims">تصحيح الوقود (Fuel Trim)</h2>
+<table><thead><tr><th>القراءة</th><th>معناها</th></tr></thead><tbody><tr><td>±5%</td><td>طبيعي</td></tr><tr><td>+10% إلى +20%</td><td>نقص بنزين أو هوا زيادة: تسريب فراغ، بخاخ مسدود، ضغط واطي</td></tr><tr><td>+25% وثابت (maxed)</td><td>الـECU وصل لآخر قدرته — لازم تدخل</td></tr><tr><td>-10% وأقل</td><td>بنزين زيادة: بخاخ بيسيل، حساس ضغط غلط، بخار بنزين داخل بالغلط</td></tr></tbody></table>
+<h2 id="faults">أعطال شائعة</h2>
+<ul><li>العربية بتقطع في Acceleration: ضغط بنزين واطي أو فلتر مسدود — قيس الضغط تحت الحمل مش في السلانسيه.</li><li>بتدور متأخر أول مرة في اليوم: ضغط بيتسرب من الطرمبة (check valve) أو بخاخات مسيلة.</li><li>رعشة في السلانسيه بس: بخاخ واحد مش متساوي مع الباقي — اختبر التوازن بفصل البخاخات أو بقراءة misfire لكل سلندر.</li><li>استهلاك بنزين زايد بدون عطل واضح: حساس حرارة بارد دايمًا، أو ثرموستات فاتح فالمحرك مش بيسخن.</li><li>لمبة محرك مع «Bank 1 lean»: هوا زيادة بعد الـMAF — خرطوم مشقوق أو جوان منيفولد.</li></ul>
+<div class="callout warn"><b class="t">البنزين مش بيتحرق كله في نفس اللحظة</b>لو البخاخ بيسيل زيادة، البنزين الزيادة بيغسل الزيت من جدار السلندر ويسبب احتكاك وتآكل. لو البخاخ مسدود، السلندر بيشتغل فقير وحرارته بتعلى. في الحالتين التأخير بيكلّف.</div>
+<div class="callout key"><b class="t">الخلاصة</b>اقرا الضغط، اقرا النبضة، اقرا التصحيح. التلاتة مع بعض بيقولولك المشكلة في التغذية ولا في القياس ولا في الخلط. والبخاخ مش أول حاجة تتغير — الضغط أولًا.</div></div>
+<div class="pager"><a href="../suspension-steering/"><span>الدرس السابق</span><b>العفشة والتوجيه: إيه اللي بيمسك العربية على الأرض</b></a><a class="next" href="../overheating/"><span>الدرس التالي</span><b>السخونة الزائدة: خطوات مرتبة بدل التخمين</b></a></div>
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b><a href="#idea">الدايرة كاملة</a><a href="#pressures">فرق الضغوط</a><a href="#pulse">نبضة البخاخ: الرقم اللي بيحكي</a><a href="#trims">تصحيح الوقود (Fuel Trim)</a><a href="#faults">أعطال شائعة</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات ثلاثية الأبعاد: "Realistic Cars" by vinish.dev — CC BY 4.0 (كل موديل بيستخدم أقرب جسم من المجموعة، والأبعاد والنسب بتتظبط على مقاسات الموديل نفسه).</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js" defer></script>
+<script src="../assets/motion.js" defer></script>
+</body></html>
