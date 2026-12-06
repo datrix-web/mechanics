@@ -169,6 +169,12 @@ def mmss(s):
 # Videos we build ourselves from real licensed photographs (no 3D, no drawings).
 # Each entry: file under media/, poster frame, and the credit line shown under the player.
 OURS = {
+ "overheating": {
+  "file": "media/overheating.mp4",
+  "poster": "media/overheating.jpg",
+  "title": "السخونة: من المؤشر لغاية الردياتير — صور حقيقية",
+  "credit": "صور حقيقية لمكونات حقيقية من Wikimedia Commons وFlickr بترخيص حر — التفاصيل في ذيل الصفحة.",
+ },
  "fuel-injection": {
   "file": "media/fuel-injection.mp4?v=3",
   "poster": "media/fuel-injection.jpg",

@@ -51,9 +51,11 @@ with a second `subtitles=` filter, after the narration captions.
 | thermostat.jpg | Replacement Thermostat.jpg | Hoikka1 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Replacement_Thermostat.jpg |
 | radiator-cap.jpg | Tappo pressurizzato per radiatore.jpg | A7N8X | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tappo_pressurizzato_per_radiatore.jpg |
 | coolant-level.jpg | Antifreeze in the radiator.jpg | EvelynGiggles | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Antifreeze_in_the_radiator.jpg |
+| radiator.jpg | Saab radiator + fan (Flickr) | gull@cyberspace.org | CC BY 2.0 | https://www.flickr.com/photos/22426639@N06/3685045195 |
 
 Rejected after looking at the full-size file (recorded so they are not reused):
 "Water pump.jpg" (Sze Ning) is a hand pump in a field, not an engine pump; "Radiator.jpg" (Daryl Mitchell)
 is a cast-iron house radiator; "Automobile radiator.jpg" and "Honeycomb radiator tubes.jpg" are
-529 px and 381 px and the second is a line drawing. Still needed: a real car radiator in an engine bay
-and a real engine water pump.
+529 px and 381 px and the second is a line drawing. The radiator with its electric fan came from Flickr (CC BY 2.0) through Openverse.
+Still needed: a real engine water pump; the narration line about the pump is carried by the
+thermostat and radiator shots for now, and no drawing or render is used in its place.
