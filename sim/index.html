@@ -99,7 +99,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=26';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=27';
 import { MODELS } from '../assets/models.js?v=24';
 
 const canvas = document.getElementById('c3d');
@@ -118,7 +118,7 @@ const PAINTS = [0xc9cdd3, 0xe9ebee, 0x9aa0a8, 0x3c4147, 0x1b2f52, 0xe4e6ea,
 function paintFor(slug){ let h=0; for (let i=0;i<slug.length;i++) h=(h*31+slug.charCodeAt(i))|0; return PAINTS[Math.abs(h)%PAINTS.length]; }
 function specFor(m){
   return { body:m.body, L:m.L/1000, W:m.W/1000, H:m.H/1000, wb:m.wb/1000,
-           wr:m.wr, ww:m.wr*0.72, clear:(m.body==='suv'?0.22:0.14), paint:paintFor(m.slug), sil:m.sil, useSil:new URLSearchParams(location.search).get('sil') !== '0' };
+           wr:m.wr, ww:m.wr*0.72, clear:(m.body==='suv'?0.22:0.14), paint:paintFor(m.slug), sil:m.sil, useSil:new URLSearchParams(location.search).get('sil') === '1' };
 }
 function clearChips(){ document.querySelectorAll('#types .chip').forEach(c => c.classList.remove('on')); }
 function showSpec(m){
@@ -221,8 +221,8 @@ function load(spec){
   controls.target.set(0, 0.7, 0);
   const _L = T.L || 4.6, _W = T.W || 1.8;
   if (contact) contact.scale.set(_L * 1.55, _W * 2.0, 1);
-  const d = Math.max(6.0, _L * 1.55);
-  camera.position.set(d * 0.62, _L * 0.62, d * 0.72);
+  const d = Math.max(7.4, _L * 1.95);
+  camera.position.set(d * 0.66, _L * 0.60, d * 0.78);
 }
 
 function applyExplode(){
