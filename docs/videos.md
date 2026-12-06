@@ -71,3 +71,17 @@ thermostat and radiator shots for now, and no drawing or render is used in its p
 
 Rejected: Clutchdisc.jpg (450 px) and Automatic transmission cut.jpg (505 px) are too small to hold
 up at 1080p. The clutch came from Commons (Panoha, 2560 px).
+
+## Self-built lesson videos (real photographs, our narration)
+
+| lesson | file | length | shots | callouts |
+|---|---|---|---|---|
+| fuel-injection | media/fuel-injection.mp4 | 51.8 s | 5 | 9 |
+| overheating | media/overheating.mp4 | 50.1 s | 5 | 7 |
+| transmission-faults | media/transmission-faults.mp4 | 68.0 s | 6 | 12 |
+
+Built by `render/cooling_build.py` / `render/trans_build.py` (same shape as `render/photovid.py`):
+one slow push or pan per still, captions from the narration script, then a second subtitle pass for the
+callouts. Encode settings that do not get the box killed: `-preset ultrafast -crf 26..30 -threads 2
+-filter_threads 1`; heavier presets are SIGKILLed. Every shot is a real photograph of a real part;
+no drawing and no 3D render is ever substituted.
