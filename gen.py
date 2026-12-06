@@ -255,8 +255,16 @@ def main():
                       "hp": _m["hp"], "nm": _m["nm"], "cc": _m["cc"], "gear": _m["gear"],
                       "weight": _m["weight"], "acc": _m["acc"], "drive": _m["drive"], "eng": _m["eng"],
                       "sil": _m.get("sil")})
-    (BASE / "assets" / "models.js").write_text(
-        "export const MODELS = " + _json.dumps(_rows, ensure_ascii=False) + ";\n", encoding="utf-8")
+    _js = "export const MODELS = " + _json.dumps(_rows, ensure_ascii=False) + ";\n"
+    (BASE / "assets" / "models.js").write_text(_js, encoding="utf-8")
+    # cache-bust the catalog import by content, so a changed catalog never serves stale
+    import hashlib as _hl, re as _re
+    _v = _hl.md5(_js.encode("utf-8")).hexdigest()[:8]
+    _sx = BASE / "sim" / "index.html"
+    _html = _sx.read_text(encoding="utf-8")
+    _html2 = _re.sub(r"models\.js\?v=[A-Za-z0-9]+", "models.js?v=" + _v, _html)
+    if _html2 != _html:
+        _sx.write_text(_html2, encoding="utf-8")
     import shutil as _sh
     if (BASE / "cars").exists():
         _sh.rmtree(BASE / "cars")
