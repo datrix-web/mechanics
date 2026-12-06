@@ -5,7 +5,7 @@ EXTRA = []
 
 # ---------------- ELECTRICAL ----------------
 EXTRA.append({
- "slug":"battery-charging","section":"electrical","level":"أساسي","minutes":9,"hot":True,
+ "slug":"battery-charging","audio_len":"0:51","section":"electrical","level":"أساسي","minutes":9,"hot":True,
  "title":"البطارية والشحن: الفولت اللي بيقولك كل حاجة",
  "sub":"قراءة الفولت صح، اختبار الحمل، والدينامو — من غير ما تفك حاجة.",
  "blocks":[
@@ -38,7 +38,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"ignition","section":"electrical","level":"متوسط","minutes":9,
+ "slug":"ignition","audio_len":"0:38","section":"electrical","level":"متوسط","minutes":9,
  "title":"الإشعال: الكويل والبوجيه والتوقيت",
  "sub":"25 ألف فولت، شرارة 1.5 مللي ثانية، وتوقيت بيفرق 30 درجة — إزاي الشرارة بتولّع في اللحظة الصح.",
  "blocks":[
@@ -70,7 +70,7 @@ EXTRA.append({
  ]})
 
 EXTRA.append({
- "slug":"sensors","section":"electrical","level":"متوسط","minutes":10,"hot":True,
+ "slug":"sensors","audio_len":"0:43","section":"electrical","level":"متوسط","minutes":10,"hot":True,
  "title":"الحساسات: عيون الكمبيوتر",
  "sub":"MAF وMAP وO2 وحساس الكرنك والكامة والحرارة — إشارة كل واحد وقيمته الطبيعية وإزاي تكشف كذبه.",
  "blocks":[
@@ -99,7 +99,7 @@ EXTRA.append({
 
 # ---------------- CONTROL ----------------
 EXTRA.append({
- "slug":"ecu","section":"control","level":"متوسط","minutes":10,"hot":True,
+ "slug":"ecu","audio_len":"0:30","section":"control","level":"متوسط","minutes":10,"hot":True,
  "title":"الـECU وحلقة التحكم: إزاي الكمبيوتر بياخد قراره",
  "sub":"خرائط، حلقة مفتوحة ومغلقة، fuel trims — والرقم اللي بيقولك فيه هوا زائد ولا بنزين زيادة.",
  "blocks":[
@@ -198,7 +198,7 @@ EXTRA.append({
 
 # ---------------- FAULTS ----------------
 EXTRA.append({
- "slug":"no-start","section":"faults","level":"أساسي","minutes":9,"hot":True,
+ "slug":"no-start","audio_len":"0:44","section":"faults","level":"أساسي","minutes":9,"hot":True,
  "title":"العربية مش بتدور: خطوات بالترتيب",
  "sub":"فرّق بين «بتلف ومش بتدور» و«مش بتلف خالص» — كل واحدة ليها مسار مختلف تمامًا.",
  "blocks":[
