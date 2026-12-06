@@ -270,7 +270,7 @@ export function fitBodyMesh(src, spec, mats){
   });
   for (let i=0;i<SIL_N;i++) if (!isFinite(prof[i])) prof[i] = bb0.max.y;
 
-  const sil = spec.sil || null;
+  const sil = (spec.sil && spec.useSil) ? spec.sil : null;
   const inv = new THREE.Matrix4();
 
   if (sil){
