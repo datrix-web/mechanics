@@ -85,3 +85,14 @@ one slow push or pan per still, captions from the narration script, then a secon
 callouts. Encode settings that do not get the box killed: `-preset ultrafast -crf 26..30 -threads 2
 -filter_threads 1`; heavier presets are SIGKILLed. Every shot is a real photograph of a real part;
 no drawing and no 3D render is ever substituted.
+
+### dtc-reading assets (Wikimedia Commons)
+
+| file | Commons title | author | licence | source |
+|---|---|---|---|---|
+| 2016-07-odb-ii-connector-01.jpg | 2016-07 ODB-II connector 01.JPG | 0x010C | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:2016-07_ODB-II_connector_01.JPG |
+| maxscan-oe509-img06.jpg | MaxScan OE509 img06.jpg | Arp | Public domain | https://commons.wikimedia.org/wiki/File:MaxScan_OE509_img06.jpg |
+| maxscan-oe509-img08.jpg | MaxScan OE509 img08.jpg | Arp | Public domain | https://commons.wikimedia.org/wiki/File:MaxScan_OE509_img08.jpg |
+| maxscan-oe509-img10.jpg | MaxScan OE509 img10.jpg | Arp | Public domain | https://commons.wikimedia.org/wiki/File:MaxScan_OE509_img10.jpg |
+| maxscan-oe509-img91.jpg | MaxScan OE509 img91.jpg | Arp | Public domain | https://commons.wikimedia.org/wiki/File:MaxScan_OE509_img91.jpg |
+| obd2-datenanzeigee.jpg | OBD2 Datenanzeigee.JPG | KarleHorn | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:OBD2_Datenanzeigee.JPG |

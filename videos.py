@@ -169,6 +169,12 @@ def mmss(s):
 # Videos we build ourselves from real licensed photographs (no 3D, no drawings).
 # Each entry: file under media/, poster frame, and the credit line shown under the player.
 OURS = {
+ "dtc-reading": {
+  "file": "media/dtc-reading.mp4",
+  "poster": "media/dtc-reading.jpg",
+  "title": "قراءة الأكواد على جهاز حقيقي — من المنفذ للشاشة",
+  "credit": "صور حقيقية لجهاز فحص حقيقي ومنفذ OBD من Wikimedia Commons بترخيص حر — التفاصيل في ذيل الصفحة.",
+ },
  "transmission-faults": {
   "file": "media/transmission-faults.mp4",
   "poster": "media/transmission-faults.jpg",
