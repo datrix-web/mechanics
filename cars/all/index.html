@@ -38,7 +38,7 @@
 <div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
 <header class="hdr"><div class="wrap hdr-in">
 <a class="brand" href="../../index.html"><img src="../../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
-<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="display:block"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <nav class="nav"><a href="../../">الرئيسية</a><a href="../../cars/" class="on">العربيات</a><a href="../../mechanics/">ميكانيكا</a><a href="../../electrical/">كهرباء</a><a href="../../control/">كنترول</a><a href="../../tuning/">تيوننج</a><a href="../../faults/">أعطال</a><a href="../../scanners/">أجهزة الكشف</a><a href="../../sim/">محاكاة</a></nav>
 </div></header>
 <main class="wrap lesson">
@@ -106,7 +106,7 @@ function render(reset){
     d.className = 'vrow';
     d.innerHTML = '<span class="mk" dir="ltr">' + r.make + '</span><span class="md" dir="ltr">' + r.model + '</span>' +
       '<span class="famb">' + FAM_AR[fam] + '</span>' +
-      '<a href="../../sim/?body=' + fam + '">جرّبها في المحاكاة ←</a>';
+      '<a href="../../sim/?body=' + fam + '">جرّبها في المحاكاة <i class="ar" aria-hidden="true"></i></a>';
     frag.appendChild(d);
   });
   rowsEl.appendChild(frag);
