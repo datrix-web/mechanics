@@ -266,4 +266,54 @@ def start_circuit():
 
 
 DIAGRAMS["battery_cut"] = battery_cut()
+# ---------- 7. charging circuit ----------
+def charge_circuit():
+    W, H = 900, 430
+    o = [f'<svg viewBox="0 20 {W} 400" role="img" aria-label="دائرة شحن تعليمية: دينامو ومنظم ومصباح تحذير وبطارية" style="direction:ltr">', defs("ch")]
+    # alternator body
+    o.append('<circle cx="640" cy="170" r="74" class="box"/>')
+    o.append('<circle cx="640" cy="170" r="46" class="box-a"/>')
+    o.append(txt(640, 166, "دينامو", cls="svg-lbl"))
+    o.append(txt(640, 186, "Alternator", cls="svg-sm"))
+    o.append(txt(742, 206, "بيلف من سير المحرك", cls="svg-sm", anchor="start"))
+    # regulator inside
+    o.append('<rect x="560" y="232" width="160" height="46" rx="8" class="box-g"/>')
+    o.append(txt(640, 252, "المنظّم", cls="svg-lbl"))
+    o.append(txt(640, 268, "يثبّت 14.2 فولت", cls="svg-sm"))
+    # battery
+    o.append('<rect x="60" y="150" width="150" height="92" rx="10" class="box"/>')
+    o.append(txt(135, 186, "بطارية", cls="svg-lbl"))
+    o.append(txt(135, 208, "12 فولت", cls="svg-sm"))
+    o.append('<circle cx="78" cy="150" r="5" fill="#ffb648"/>')
+    o.append('<circle cx="192" cy="150" r="5" fill="rgba(120,180,255,.8)"/>')
+    # ignition + warning lamp
+    o.append('<rect x="300" y="60" width="120" height="48" rx="8" class="box-a"/>')
+    o.append(txt(360, 90, "مفتاح الكونتاكت", cls="svg-lbl"))
+    o.append('<circle cx="500" cy="84" r="16" fill="rgba(255,182,72,.18)" stroke="#ffb648" stroke-width="1.6"/>')
+    o.append('<path d="M489 73 L511 95 M511 73 L489 95" stroke="#ffb648" stroke-width="1.4"/>')
+    o.append(txt(500, 56, "مصباح التحذير", cls="svg-lbl"))
+    # heavy charge cable
+    o.append('<path d="M192 150 V120 H566 V170" class="ln-w" stroke-width="5"/>')
+    o.append(txt(300, 170, "كابل الشحن (سميك)", cls="svg-sm", anchor="middle"))
+    # control / excitation wire
+    o.append('<path d="M420 84 H484" class="ln-a"/>')
+    o.append('<path d="M516 84 H640 V124" class="ln-a"/>')
+    o.append(txt(700, 70, "سلك تحفيز رفيع", cls="svg-sm", anchor="start"))
+    # earth path
+    o.append('<path d="M640 244 V330 H135 V242" class="ln-d"/>')
+    o.append('<path d="M110 330 H160" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M120 340 H150" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append(txt(230, 356, "أرضي المحرك ثم قطب البطارية السالب", cls="svg-sm", anchor="start"))
+    # test points
+    o.append('<circle cx="135" cy="120" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append(txt(135, 106, "13.8–14.4 فولت والمحرك شغّال", cls="svg-sm"))
+    o.append('<circle cx="566" cy="170" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append(txt(534, 200, "B+", cls="svg-sm", anchor="middle"))
+    o.append('<circle cx="300" cy="330" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append(txt(300, 386, "سقوط الفولت على الأرضي: أقل من 0.2 فولت", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
 DIAGRAMS["start_circuit"] = start_circuit()
+DIAGRAMS["charge_circuit"] = charge_circuit()
