@@ -103,6 +103,161 @@ const DIRS = {
 
 const TRAVEL = 0.62;
 
+/* ---------- fitting the shell to a traced profile ----------
+   The published dimensions are the authority for every absolute number: length, width, height,
+   wheelbase and track come from the catalogue, never from the photo. The traced curve only says
+   where the roof, the screen base and the boot sit inside those numbers, because the reference
+   photo is a slight three quarter and cannot give absolute size.
+
+   The shell is deformed per station along its length, not with one global scale: at each station
+   its height is mapped onto the traced roof line and its half width onto the plan width, and its
+   x is remapped piecewise so the wheel arches land on the new wheel centres. Its own detail meshes
+   (lamps, grille, mirrors, handles, window frames) sit in the same hierarchy and deform with it,
+   so they stay attached to the surface instead of floating beside it. */
+function ensureFloatPos(geo){
+  const p = geo.attributes.position;
+  if (!p) return false;
+  if (p.array instanceof Float32Array) return true;
+  const n = p.count, arr = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++){ arr[i*3] = p.getX(i); arr[i*3+1] = p.getY(i); arr[i*3+2] = p.getZ(i); }
+  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  return true;
+}
+
+function wheelOf(o){
+  let p = o;
+  while (p){ if (/^wheel_[fr][lr]$/i.test(p.name || '')) return p; p = p.parent; }
+  return null;
+}
+
+export function fitShellToProfile(car, wrap, spec, sil){
+  if (!Array.isArray(sil) || sil.length < 5) return false;
+  const L = spec.L, W = spec.W, H = spec.H, wb = spec.wb;
+  const y0 = (spec.clear != null ? spec.clear : 0.14);
+  const silAt = (t) => {
+    const u = Math.min(1, Math.max(0, t));
+    for (let i = 1; i < sil.length; i++){
+      if (u <= sil[i][0]){
+        const t0 = sil[i-1][0], h0 = sil[i-1][1], t1 = sil[i][0], h1 = sil[i][1];
+        const k = (u - t0) / Math.max(1e-6, t1 - t0);
+        return h0 + (h1 - h0) * k;
+      }
+    }
+    return sil[sil.length-1][1];
+  };
+  const topT = (t) => y0 + silAt(t) * (H - y0);
+  const halfT = (t) => (W / 2) * (1 - 0.17 * Math.pow(Math.min(1, Math.abs((t - 0.5) * 2)), 2.2));
+
+  wrap.updateMatrixWorld(true);
+  const meshes = [];
+  wrap.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position) meshes.push(o); });
+  const body = meshes.filter(o => !wheelOf(o));
+  if (!body.length) return false;
+
+  // the shell's own outline, sampled per station in car space
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const NB = 96;
+  const topS = new Array(NB).fill(-Infinity), halfS = new Array(NB).fill(0), cntS = new Array(NB).fill(0);
+  const v3 = new THREE.Vector3();
+  body.forEach(o => {
+    const p = o.geometry.attributes.position, M = o.matrixWorld;
+    for (let i = 0; i < p.count; i++){
+      v3.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(M);
+      if (v3.x < minX) minX = v3.x;
+      if (v3.x > maxX) maxX = v3.x;
+      if (v3.y < minY) minY = v3.y;
+      if (v3.y > maxY) maxY = v3.y;
+    }
+  });
+  const span = Math.max(1e-4, maxX - minX);
+  body.forEach(o => {
+    const p = o.geometry.attributes.position, M = o.matrixWorld;
+    for (let i = 0; i < p.count; i++){
+      v3.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(M);
+      const b = Math.min(NB-1, Math.max(0, Math.floor((v3.x - minX) / span * NB)));
+      if (v3.y > topS[b]) topS[b] = v3.y;
+      const az = Math.abs(v3.z);
+      if (az > halfS[b]) halfS[b] = az;
+      cntS[b]++;
+    }
+  });
+  for (let b = 1; b < NB; b++) if (cntS[b] === 0) topS[b] = topS[b-1];
+  for (let b = 0; b < NB; b++){ if (topS[b] === -Infinity) topS[b] = minY; if (!halfS[b]) halfS[b] = 1; }
+  const atBin = (arr, x) => {
+    const f = (x - minX) / span * NB - 0.5;
+    const b = Math.min(NB-1, Math.max(0, Math.round(f)));
+    return arr[b];
+  };
+
+  // axle stations, so the arches can be pinned onto the new wheel centres
+  const ax = {};
+  wrap.traverse(o => { if (/^wheel_[fr][lr]$/i.test(o.name || '')) ax[o.name.toLowerCase().slice(0,8)] = o; });
+  const kf = ['wheel_fl','wheel_fr'].filter(k => ax[k]);
+  const kr = ['wheel_rl','wheel_rr'].filter(k => ax[k]);
+  const wp = new THREE.Vector3();
+  const meanX = (keys) => keys.length ? keys.reduce((a,k) => { ax[k].getWorldPosition(wp); return a + wp.x; }, 0) / keys.length : null;
+  let xF = meanX(kf), xR = meanX(kr);
+  if (xF == null || xR == null) return false;
+  if (xF < xR){ const t2 = xF; xF = xR; xR = t2; }        // front is +x in car space
+
+  // piecewise linear along the length: rear bumper, rear axle, front axle, nose
+  const xmap = (x) => {
+    if (x >= xF) return wb/2 + (x - xF) / Math.max(1e-4, maxX - xF) * (L/2 - wb/2);
+    if (x <= xR) return -wb/2 - (xR - x) / Math.max(1e-4, xR - minX) * (L/2 - wb/2);
+    return -wb/2 + (x - xR) / Math.max(1e-4, xF - xR) * wb;
+  };
+
+  const Mi = new THREE.Matrix4();
+  body.forEach(o => {
+    ensureFloatPos(o.geometry);
+    const p = o.geometry.attributes.position, M = o.matrixWorld;
+    Mi.copy(M).invert();
+    for (let i = 0; i < p.count; i++){
+      v3.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(M);
+      const t = Math.min(1, Math.max(0, (v3.x - minX) / span));
+      const yS = Math.max(1e-3, atBin(topS, v3.x) - minY);
+      const ky = (topT(t) - y0) / yS;
+      const kz = halfT(t) / Math.max(1e-4, atBin(halfS, v3.x));
+      v3.set(xmap(v3.x), y0 + (v3.y - minY) * ky, v3.z * kz).applyMatrix4(Mi);
+      p.setXYZ(i, v3.x, v3.y, v3.z);
+    }
+    p.needsUpdate = true;
+    o.geometry.computeVertexNormals();
+    o.geometry.computeBoundingBox();
+    o.geometry.computeBoundingSphere();
+  });
+
+  // wheels: onto the new axle stations, scaled with the arch they sit in, resting on the ground
+  wrap.updateMatrixWorld(true);
+  Object.keys(ax).forEach(k => {
+    const node = ax[k];
+    node.getWorldPosition(wp);
+    const t = Math.min(1, Math.max(0, (wp.x - minX) / span));
+    const ky = (topT(t) - y0) / Math.max(1e-3, atBin(topS, wp.x) - minY);
+    node.scale.multiplyScalar(ky);
+    node.updateMatrix(); node.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(node);
+    const c = bb.getCenter(new THREE.Vector3());
+    const targetX = (k.charAt(6) === 'f') ? wb/2 : -wb/2;
+    const inv = new THREE.Matrix4().copy(node.parent.matrixWorld).invert();
+    const tgt = new THREE.Vector3(targetX, c.y - bb.min.y, c.z).applyMatrix4(inv);
+    const cur = node.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv);
+    node.position.add(tgt.sub(cur));
+    node.updateMatrix(); node.updateMatrixWorld(true);
+  });
+
+  // centre the fitted car on x and z, and drop it so the tyres sit on the ground line
+  wrap.updateMatrixWorld(true);
+  const bbAll = new THREE.Box3().setFromObject(wrap);
+  wrap.position.x -= (bbAll.min.x + bbAll.max.x) / 2;
+  wrap.position.z -= (bbAll.min.z + bbAll.max.z) / 2;
+  wrap.position.y -= bbAll.min.y;
+  wrap.updateMatrixWorld(true);
+  try { window.__fit = { minX, maxX, minY, maxY, xF, xR, L, wb }; } catch(e){}
+  return true;
+}
+
+
 /* Build one car from a family shell + a catalogue spec.
    spec: {L, W, H, wb, wr, ww, track, paint} in metres. Returns {car, parts}.
    The donor is scaled as a group (no vertex surgery, so quantized attributes stay intact), turned
@@ -208,6 +363,9 @@ export function buildFamily(src, spec, opts = {}){
   // ride height instead of being dropped onto the floor or lifted off its wheels
   wrap.updateMatrixWorld(true);
   wrap.updateMatrixWorld(true);
+
+  // a traced model deforms the shell onto its measured profile; everything else keeps the shell
+  if (opts.fit) { try { fitShellToProfile(car, wrap, spec, opts.fit.sil || spec.sil); } catch(e){ console.warn('fit failed', e); } }
 
   const parts = {};
   try { window.__fam = { root, wrap, car }; } catch(e){}

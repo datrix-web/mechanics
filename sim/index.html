@@ -148,7 +148,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=67';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=28';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=29';
 import { MODELS } from '../assets/models.js?v=8c57d7d9';
 
 const canvas = document.getElementById('c3d');
@@ -455,11 +455,17 @@ function load(spec){
     ? { body: spec, L: T.L, W: T.W, H: T.H, wb: T.wb, wr: T.wr, ww: T.ww, paint: T.paint }
     : spec;
   const _fam = (_spec && _spec.body) ? (FAMILY_FOR_BODY[_spec.body] || FAMILY_FOR_BODY.sedan) : null;
-  if (!USE_SIL && FAM_ON && meshMode && _fam && new URLSearchParams(location.search).get('mesh') !== '0'){
+  // a traced model fits the licensed shell to its measured profile instead of lofting a body
+  // from scratch: the shell brings the surfacing, the trace brings the shape. ?fit=0 falls back to
+  // the procedural lofted body for comparison.
+  const _qs = new URLSearchParams(location.search);
+  const FIT_ON = USE_SIL && Array.isArray(T.sil) && T.sil.length > 4 && _qs.get('fit') !== '0';
+  if ((!USE_SIL || FIT_ON) && FAM_ON && meshMode && _fam && _qs.get('mesh') !== '0'){
     const mats3 = makeMaterials(_spec.paint || 0xc9cdd3);
+    const _specFit = FIT_ON ? Object.assign({}, _spec, { clear: _spec.clear || T.clear || 0.14 }) : _spec;
     loadFamily(_fam).then(base => {
       if (current !== built) return;
-      const fb = buildFamily(base, _spec, { mats: mats3 });
+      const fb = buildFamily(base, _specFit, { mats: mats3, fit: FIT_ON ? { sil: T.sil } : null });
       scene.remove(built.car);
       current = fb;
       scene.add(fb.car);
