@@ -51,11 +51,11 @@ SCRIPT = """<script>
    var rows=L.querySelectorAll('.lrow'), tot=0, done=0;
    rows.forEach(function(r){tot++; if(state[r.getAttribute('data-slug')])done++;});
    var bar=L.querySelector('.pbar i'); if(bar) bar.style.width=(tot?Math.round(done*100/tot):0)+'%';
-   var n=L.querySelector('.pcount'); if(n) n.textContent=done+' / '+tot;
+   var n=L.querySelector('.pcount'); if(n) n.textContent=done+' من '+tot;
   });
   var all=document.querySelectorAll('.lrow'), d=0;
   all.forEach(function(r){if(state[r.getAttribute('data-slug')])d++;});
-  var g=document.getElementById('gtot'); if(g) g.textContent=d+' / '+all.length;
+  var g=document.getElementById('gtot'); if(g) g.textContent=d+' من '+all.length;
  }
  document.addEventListener('change',function(e){
   var cb=e.target.closest('.lrow input'); if(!cb) return;
@@ -122,7 +122,7 @@ def page(head, nav, footer, root, lessons):
 <div class="stats">
 <div class="stat"><b>{total}</b><span>درس في المسار · على ٥ مستويات</span></div>
 <div class="stat"><b>5</b><span>اختبارات عملية على عربية</span></div>
-<div class="stat"><b id="gtot">0 / {total}</b><span>تقدمك · بيتحفظ على جهازك</span></div>
+<div class="stat"><b id="gtot">0 من {total}</b><span>تقدمك · بيتحفظ على جهازك</span></div>
 <div class="stat"><b>0</b><span>تسجيل · مفيش حساب ولا إيميل</span></div>
 </div>
 </div></section>
