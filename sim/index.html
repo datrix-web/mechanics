@@ -80,6 +80,7 @@
   .plist button{font-size:12px;padding:7px 10px}
   .tapshint{display:flex}
 }
+.bodywhat{display:block;font-style:normal;font-size:11.5px;line-height:1.65;color:#8b95a3;margin-top:5px;max-width:52ch}
 </style>
 <script type="importmap">
 {"imports":{"three":"../assets/vendor/three.module.min.js"}}
@@ -107,7 +108,7 @@
   <div class="simtop" id="types"></div>
   <div class="canvasbox"><canvas id="c3d"></canvas>
   <div class="tapshint" id="tapshint">دوس على أي قطعة في العربية</div></div>
-  <div id="shapebadge"><b>الشكل:</b> تقريبي — جسم عائلة مرخّص CC0 متحجّم على أبعاد الموديل، مش جسم المصنع</div>
+  <div id="shapebadge"><b>الشكل:</b> جسم مرخّص عام من نفس الفئة، متحجّم على أبعاد العربية المنشورة — مش موديل للعربية دي</div>
 <div id="bodyload"><span class="sp"></span>بيتم تحميل جسم العربية الحقيقي…<b>لو الإنترنت بطيء، استنى لحظة</b></div>
   <div class="plabels" id="plabels"></div>
   <div class="pc" id="pc">
@@ -148,7 +149,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=67';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=40';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=41';
 import { MODELS } from '../assets/models.js?v=b6e49413';
 
 const canvas = document.getElementById('c3d');
@@ -368,9 +369,12 @@ function specFor(m){
 function clearChips(){ document.querySelectorAll('#types .chip').forEach(c => c.classList.remove('on')); }
 function showSpec(m){
   if (!m){ mspec.innerHTML=''; return; }
+  const _cls = { sedan:'سيدان', hatch:'هاتشباك', suv:'SUV', pickup:'بيك أب', coupe:'كوبيه', van:'فان' }[m.body] || 'عربية';
   mspec.innerHTML = '<b>' + m.make + ' ' + m.name + '</b><span>' + m.year + ' · ' +
     (m.L/1000).toFixed(2) + '×' + (m.W/1000).toFixed(2) + '×' + (m.H/1000).toFixed(2) + ' م · ' +
-    m.hp + ' حصان · ' + m.weight + ' كجم</span><a href="../cars/' + m.slug + '/">المواصفات كاملة ←</a>';
+    m.hp + ' حصان · ' + m.weight + ' كجم</span><a href="../cars/' + m.slug + '/">المواصفات كاملة ←</a>' +
+    '<em class="bodywhat">الجسم المعروض جسم مرخّص عام من فئة ' + _cls + '، متحجّم على أبعاد ' + m.make + ' ' + m.name +
+    ' المنشورة (طول وعرض وارتفاع وقاعدة عجلات ومسار) — مش موديل للعربية دي ولا نسخة من خطوطها.</em>';
 }
 // the classic coupe donor still has broken body panels, so it stays out of the selector until
 // that model is fixed; nothing is offered that cannot be shown properly
@@ -408,13 +412,6 @@ function load(spec){
   lastSpec = spec;
   disposeCar();
   const T = (typeof spec === 'string') ? TYPES[spec] : spec;
-  // A model with a measured side profile gets its body built from that profile and nothing else:
-  // no donor shell and no family mesh on top of it. Two shells in the same place is what produced
-  // the bonnet blocks and the stray bar the owner kept flagging.
-  // The traced body is OFF by default and only turns on with ?trace=1, so the published page
-  // keeps the donor shell until the trace passes the side-by-side check with the owner.
-  const USE_SIL = new URLSearchParams(location.search).get('trace') === '1'
-                  && !!(typeof spec !== 'string' && spec && Array.isArray(spec.sil) && spec.sil.length > 4);
   const built = buildCar(spec, makeMaterials(T.paint || 0x1e5fa8));
   current = built;
   scene.add(built.car);
@@ -424,7 +421,7 @@ function load(spec){
   // a loading note; if the real shell never arrives, the stand-in comes back with a visible warning.
   const _wantMesh = meshMode && new URLSearchParams(location.search).get('mesh') !== '0';
   const _standInKeys = ['body','glass','roof','hood','trunk','doors'];
-  if (_wantMesh && !USE_SIL){
+  if (_wantMesh){
     _standInKeys.forEach(k => { if (built.parts[k]) built.parts[k].obj.visible = false; });
     const _ld = document.getElementById('bodyload');
     if (_ld) _ld.classList.add('show');
@@ -455,17 +452,15 @@ function load(spec){
     ? { body: spec, L: T.L, W: T.W, H: T.H, wb: T.wb, wr: T.wr, ww: T.ww, paint: T.paint }
     : spec;
   const _fam = (_spec && _spec.body) ? (FAMILY_FOR_BODY[_spec.body] || FAMILY_FOR_BODY.sedan) : null;
-  // a traced model fits the licensed shell to its measured profile instead of lofting a body
-  // from scratch: the shell brings the surfacing, the trace brings the shape. ?fit=0 falls back to
-  // the procedural lofted body for comparison.
+  // the licensed shell is used exactly as it ships: scaled to this car's published length, width
+  // and height with the wheels on its published wheelbase and track, and never deformed. Shaping it
+  // to a traced outline tore the panels; that work lives on the sil-wip branch, not here.
   const _qs = new URLSearchParams(location.search);
-  const FIT_ON = USE_SIL && Array.isArray(T.sil) && T.sil.length > 4 && _qs.get('fit') !== '0';
-  if ((!USE_SIL || FIT_ON) && FAM_ON && meshMode && _fam && _qs.get('mesh') !== '0'){
+  if (FAM_ON && meshMode && _fam && _qs.get('mesh') !== '0'){
     const mats3 = makeMaterials(_spec.paint || 0xc9cdd3);
-    const _specFit = FIT_ON ? Object.assign({}, _spec, { clear: _spec.clear || T.clear || 0.14 }) : _spec;
     loadFamily(_fam).then(base => {
       if (current !== built) return;
-      const fb = buildFamily(base, _specFit, { mats: mats3, fit: FIT_ON ? { sil: T.sil, cabT: T.cabT } : null });
+      const fb = buildFamily(base, _spec, { mats: mats3 });
       scene.remove(built.car);
       current = fb;
       scene.add(fb.car);
@@ -480,7 +475,7 @@ function load(spec){
     }).catch(err => { console.warn('family base failed', err); document.body.dataset.mesh = 'fail'; });
   }
   const _useMesh = meshMode && new URLSearchParams(location.search).get('mesh') !== '0';
-  if (!USE_SIL && _useMesh && typeof spec !== 'string' && spec && spec.body){
+  if (_useMesh && typeof spec !== 'string' && spec && spec.body){
     const mats2 = makeMaterials(spec.paint || 0xc9cdd3);
     loadBodyBase(spec.mesh || spec.body).then(base => {
       if (current !== built) return;
