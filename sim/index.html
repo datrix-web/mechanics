@@ -314,13 +314,23 @@ function isolate(k){
 }
 
 document.getElementById('pcx').onclick = () => { hidePanel(); selected = null; controls.target.set(0,0.7,0); };
+let camSaved = null;
 document.getElementById('explode').oninput = (e) => {
   exploded = e.target.value / 100 * 0.55;
+  // pull the camera back while the car is in pieces so nothing leaves the frame
+  if (exploded > 0.001 && !camSaved){
+    camSaved = camera.position.clone();
+    const t = controls.target;
+    camera.position.copy(t).add(camera.position.clone().sub(t).multiplyScalar(1.34));
+  } else if (exploded <= 0.001 && camSaved){
+    camera.position.copy(camSaved); camSaved = null;
+  }
   document.getElementById('expv').textContent = e.target.value + '%';
   applyExplode();
 };
 document.getElementById('reset').onclick = () => { hidePanel(); selected = null; exploded = 0;
   document.getElementById('explode').value = 0; document.getElementById('expv').textContent = '0%';
+  if (camSaved){ camera.position.copy(camSaved); camSaved = null; }
   applyExplode(); controls.target.set(0,0.7,0); camera.position.set(5.6,2.9,6.4); };
 document.getElementById('spin').onclick = (e) => { autoSpin = !autoSpin; e.target.classList.toggle('on', autoSpin); };
 
