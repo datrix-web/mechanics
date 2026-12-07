@@ -463,7 +463,10 @@ function isolate(k){
   controls.target.copy(best);
   camera.position.copy(best).add(dir.multiplyScalar(dist));
   highlightPart(p);
-  selectedPartLabel = { key: k, at: best.clone() };
+  // anchor the chip on the part surface nearest the camera, so a wide part's label sits on the door you can see
+  const pb = new THREE.Box3().setFromObject(p.obj);
+  const anchor = pb.isEmpty() ? best.clone() : pb.clampPoint(camera.position, new THREE.Vector3());
+  selectedPartLabel = { key: k, at: anchor };
   document.getElementById('pcn').textContent = info.ar;
   document.getElementById('pce').textContent = info.en;
   document.getElementById('pcd').textContent = info.d;
