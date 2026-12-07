@@ -510,5 +510,5 @@ def page(head, nav, footer, root):
 </main>"""
     title = "تحدي الأعطال — ENG:Datrix"
     desc = "عطل مخفي في العربية، أفوميتر وأوسيلوسكوب وجهاز أعطال، تفك وتركب قطع، ثلاث مستويات صعوبة، درجة، وأسئلة بتصعب تدريجيًا."
-    mod = '<script type="module" src="../assets/challenge-auth.js?v=1"></script>'
+    mod = '<script type="module" src="../assets/challenge-auth.js?v=2"></script>'
     return (head(title, desc, root, "challenge") + nav("challenge", root) + CSS + body + footer(root) + js + mod)

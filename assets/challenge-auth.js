@@ -1,5 +1,5 @@
 // Sign-in strip + global board for the fault challenge. Signed-out visitors keep everything local.
-import { auth, db, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from "./fb.js?v=1";
+import { auth, db, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from "./fb.js?v=2";
 
 let user = null;
 const $ = (id) => document.getElementById(id);
