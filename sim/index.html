@@ -147,7 +147,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=49';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=50';
 import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=28';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
@@ -411,8 +411,10 @@ function load(spec){
   // A model with a measured side profile gets its body built from that profile and nothing else:
   // no donor shell and no family mesh on top of it. Two shells in the same place is what produced
   // the bonnet blocks and the stray bar the owner kept flagging.
-  const USE_SIL = !!(typeof spec !== 'string' && spec && Array.isArray(spec.sil) && spec.sil.length > 4)
-                  && new URLSearchParams(location.search).get('sil') !== '0';
+  // The traced body is OFF by default and only turns on with ?body=trace, so the published page
+  // keeps the donor shell until the trace passes the side-by-side check with the owner.
+  const USE_SIL = new URLSearchParams(location.search).get('body') === 'trace'
+                  && !!(typeof spec !== 'string' && spec && Array.isArray(spec.sil) && spec.sil.length > 4);
   const built = buildCar(spec, makeMaterials(T.paint || 0x1e5fa8));
   current = built;
   scene.add(built.car);
