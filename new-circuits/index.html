@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أساسيات الدواير: فولت وتيار ومقاومة عمليًا — ENG:Datrix</title>
+<meta name="description" content="قانون أوم من غير رياضة معقدة: ليه السلك الرفيع بيسخن، وليه الأرضي الوحش بيعمل أعطال غريبة، وإزاي تقرا دايرة بسيطة.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="أساسيات الدواير: فولت وتيار ومقاومة عمليًا — ENG:Datrix">
+<meta property="og:description" content="قانون أوم من غير رياضة معقدة: ليه السلك الرفيع بيسخن، وليه الأرضي الوحش بيعمل أعطال غريبة، وإزاي تقرا دايرة بسيطة.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../path/">ابدأ من الصفر</a><a href="../cars/">العربيات</a><a href="../mechanics/" class="on">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap lesson">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../mechanics/">الميكانيكا</a> / <span>أساسيات الدواير: فولت وتيار ومقاومة عمليًا</span></div>
+<div class="lesson-grid">
+<article>
+<h1>أساسيات الدواير: فولت وتيار ومقاومة عمليًا</h1>
+<p class="sub">قانون أوم من غير رياضة معقدة: ليه السلك الرفيع بيسخن، وليه الأرضي الوحش بيعمل أعطال غريبة، وإزاي تقرا دايرة بسيطة.</p>
+<div class="tags"><span>أساسي</span><span>14 دقيقة قراءة</span></div>
+
+
+<div class="prose"><h2 id="idea">الفكرة في سطر</h2>
+<p>الدايرة الكهربائية زي دايرة مية: البطارية مضخة، السلك ماسورة، والمقاومة ضيق الماسورة. التيار بيدور في دايرة مقفولة ولازم يرجع للبطارية عن طريق الأرضي. أي عطل في الأرضي هو عطل في نص الدايرة، ومع ذلك أغلب الناس بيدور على العطل في النص التاني.</p>
+<h2 id="three">التلات كلمات</h2>
+<table><thead><tr><th>الكمية</th><th>الرمز</th><th>الوحدة</th><th>معناها العملي</th></tr></thead><tbody><tr><td>الفولت</td><td>V</td><td>فولت</td><td>الضغط اللي بيدفع التيار</td></tr><tr><td>التيار</td><td>I</td><td>أمبير</td><td>كمية الكهربا اللي بتعدي</td></tr><tr><td>المقاومة</td><td>R</td><td>أوم</td><td>اللي بيعيق مرور التيار</td></tr></tbody></table>
+<p>قانون أوم: <strong>V = I × R</strong>. لو حساس مقاومته 500 أوم وبيعدي فيه 0.02 أمبير، الفولت عليه = 10 فولت. ده اللي بيخلي الكمبيوتر يقرا الفولت ويستنتج الحرارة أو الضغط.</p>
+<h2 id="wire">ليه السلك الرفيع بيسخن</h2>
+<p>السلك ليه مقاومة، والقدرة المتحولة لحرارة = <strong>I² × R</strong>. لو التيار اتضاعف، الحرارة بتزيد 4 مرات. سلك مخصص لـ10 أمبير وبيعدي فيه 20 أمبير بيسخن، الجوان بيتهري، والسلك يلمس المعدن ويعمل قصر.</p>
+<h2 id="ground">الأرضي: أشهر سبب للأعطال الغريبة</h2>
+<ul><li><strong>الأرضي مش صفر مثالي:</strong> هو سلك أو جسم معدني ليه مقاومة. لو مقاومته زادت بسبب صدأ أو مسمار مرتخي، الفولت بيطلع فيه.</li><li><strong>سقوط الفولت:</strong> قيس بين سالب الحمل وجسم العربية. المفروض أقل من 0.1 فولت. لو 0.5، الأرضي وحش.</li><li><strong>العَرَض:</strong> النور بيهفت، الحساسات بتقرا غلط، ومروحة الردياتير بتدور أبطأ.</li><li><strong>قاعدة:</strong> أي عطل كهربي غريب يبدأ بفحص الأرضيات قبل تغيير أي قطعة.</li></ul>
+<h2 id="series">التوالي والتوازي</h2>
+<ul><li><strong>توالي:</strong> نفس التيار بيمشي في الكل. لو لمبة واحدة قطعت، الكل بيطفي. الفيوزات بتتحط في التوالي مع الحمل.</li><li><strong>توازي:</strong> نفس الفولت على الكل، والتيار بيتقسم. الأنوار في العربية في التوازي، عشان لو واحد قطع الباقي شغال.</li></ul>
+<h2 id="read">دايرة بسيطة تقراها</h2>
+<ol><li>من الموجب: فيوز ← ريلاي ← سلك ← حمل (لمبة أو موتور) ← أرضي ← سالب البطارية.</li><li>لو الحمل مش شغال: ابدأ من الفيوز، ثم الريلاي، ثم قيس فولت على الحمل.</li><li>لو الفولت واصل للحمل بس مش شغال: الحمل نفسه أو الأرضي.</li><li>قيس سقوط الفولت على كل وصلة: أقل من 0.1 فولت على الوصلة السليمة.</li></ol>
+<div class="callout warn"><b class="t">خد بالك</b>الأفوميتر على وضع الأمبير بيتحط في التوالي مع الدايرة. لو حطيته على التوازي مع البطارية هتحرق الفيوز الداخلي. والقياس على وضع المقاومة بيتعمل والدايرة مفصولة عن الكهربا.</div>
+<div class="callout key"><b class="t">الخلاصة</b>V = I × R، والحرارة بتزيد مع مربع التيار. الأرضي نص الدايرة: قيسه قبل ما تغيّر قطع. والفيوز في التوالي والأنوار في التوازي.</div></div>
+<div class="pager"><a href="../new-service-intervals/"><span>الدرس السابق</span><b>جدول الصيانة: بالأرقام مش بالكلام</b></a><a class="next" href="../new-multimeter/"><span>الدرس التالي</span><b>الأفوميتر خطوة بخطوة</b></a></div>
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b><a href="#idea">الفكرة في سطر</a><a href="#three">التلات كلمات</a><a href="#wire">ليه السلك الرفيع بيسخن</a><a href="#ground">الأرضي: أشهر سبب للأعطال الغريبة</a><a href="#series">التوالي والتوازي</a><a href="#read">دايرة بسيطة تقراها</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات: ستة أجسام مرخّصة CC0 1.0 من tevy.dev، واحد لكل عائلة (سيدان، هاتشباك، SUV، بيك أب، كوبيه، فان). كل موديل بياخد جسم عيلته ومتحجّم على طوله وعرضه وارتفاعه وقاعدة عجلاته الحقيقية، فهو مش سكان مصنع ولا نسخة مطابقة للموديل.</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js?v=5" defer></script>
+<script src="../assets/motion.js" defer></script>
+</body></html>

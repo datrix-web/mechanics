@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الأفوميتر خطوة بخطوة — ENG:Datrix</title>
+<meta name="description" content="الفولت والمقاومة والاستمرارية والأمبير: إزاي تحط الأطراف، وإزاي تقرا القراءة، وإزاي ما تحرقش الفيوز الداخلي.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="الأفوميتر خطوة بخطوة — ENG:Datrix">
+<meta property="og:description" content="الفولت والمقاومة والاستمرارية والأمبير: إزاي تحط الأطراف، وإزاي تقرا القراءة، وإزاي ما تحرقش الفيوز الداخلي.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../path/">ابدأ من الصفر</a><a href="../cars/">العربيات</a><a href="../mechanics/" class="on">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap lesson">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../mechanics/">الميكانيكا</a> / <span>الأفوميتر خطوة بخطوة</span></div>
+<div class="lesson-grid">
+<article>
+<h1>الأفوميتر خطوة بخطوة</h1>
+<p class="sub">الفولت والمقاومة والاستمرارية والأمبير: إزاي تحط الأطراف، وإزاي تقرا القراءة، وإزاي ما تحرقش الفيوز الداخلي.</p>
+<div class="tags"><span>أساسي</span><span>13 دقيقة قراءة</span></div>
+
+
+<div class="prose"><h2 id="idea">الفكرة في سطر</h2>
+<p>الأفوميتر تلات أجهزة في علبة واحدة، واللي بيوقع الناس إنهم بيدوروا على القياس الصح بمفتاح على وضع غلط. القاعدة: <strong>إنت عايز تعرف إيه؟</strong> فولت موجود ولا لأ (فولت)، فيه استمرارية ولا لأ (استمرارية)، مقاومة بكام (أوم)، ولا تيار بكام (أمبير).</p>
+<h2 id="setup">الأطراف والوضع</h2>
+<ul><li><strong>الطرف الأسود</strong> دايمًا في COM.</li><li><strong>الطرف الأحمر</strong> في V/Ω للفولت والمقاومة والاستمرارية، وفي A للتيار.</li><li><strong>V⎓</strong> للفولت المستمر (DC) وهو اللي بتستخدمه في العربية معظم الوقت.</li><li><strong>Ω</strong> للمقاومة، و<strong>الصوت</strong> للاستمرارية (بيزن لو المقاومة قريبة من صفر).</li></ul>
+<h2 id="measure">القياسات اللي بتعملها كل يوم</h2>
+<table><thead><tr><th>القياس</th><th>إزاي</th><th>القراءة السليمة</th></tr></thead><tbody><tr><td>فولت البطارية ساكنة</td><td>أحمر على الموجب وأسود على السالب، والكونتاكت مقفول</td><td>12.4-12.7 فولت</td></tr><tr><td>فولت أثناء التدوير</td><td>نفس التوصيل وحد تاني بيدوّر</td><td>مش أقل من 9.6 فولت</td></tr><tr><td>فولت الشحن</td><td>والمحرك شغال</td><td>13.8-14.5 فولت</td></tr><tr><td>سقوط الفولت</td><td>أحمر على الموجب وأسود على الموجب التاني في نفس الدايرة</td><td>أقل من 0.2 فولت</td></tr><tr><td>استمرارية سلك</td><td>الدايرة مفصولة والصوت شغال</td><td>بيزن = السلك سليم</td></tr><tr><td>مقاومة حساس</td><td>الفيشة مفصولة والأوم</td><td>الرقم من الكتالوج</td></tr></tbody></table>
+<h2 id="mistakes">الأخطاء اللي بتحرق الأفوميتر</h2>
+<ol><li>قياس فولت وإنت على وضع الأوم: مش خطر، لكن القراءة غلط تمامًا.</li><li>قياس مقاومة والدايرة متوصلة بالبطارية: قراءة غلط وممكن يحرق الفيوز.</li><li>قياس أمبير بالتوازي مع البطارية: الفيوز الداخلي بيحترق في لحظة.</li><li>قياس أمبير أعلى من حد الأفوميتر (غالبًا 10 أمبير): نفس النتيجة.</li><li>أطراف رديئة: مقاومة الطرف بتزيد القراءة، خصوصًا في قياس المقاومة الصغيرة.</li></ol>
+<h2 id="interpret">قراءة القراءة</h2>
+<p>0 فولت على حمل معناه إن الفولت مش واصل، مش إن الحمل باظ. 12 فولت على الحمل ومش شغال معناه الحمل أو الأرضي. مقاومة 0 أوم على سلك = سليم، وOL (مفتوح) = السلك مقطوع. ولما تقرا 5 فولت على حساس ليه مرجع 5 فولت، ده معناه إن المرجع واصل، وإنت لسه محتاج تقيس الإشارة نفسها.</p>
+<div class="callout warn"><b class="t">خد بالك</b>متحطش الأفوميتر على وضع الأمبير وتنساه. المرة الجاية اللي هتقيس فيها فولت والطرف الأحمر في مكان الأمبير هتعمل قصر. ارجع الطرف الأحمر على V/Ω بعد كل قياس تيار.</div>
+<div class="callout key"><b class="t">الخلاصة</b>حدد القياس الأول، وبعدها اختار الوضع. الفولت في التوازي، الأمبير في التوالي، والمقاومة والدايرة مفصولة. وسقوط الفولت أسرع فحص للأرضي.</div></div>
+<div class="pager"><a href="../new-circuits/"><span>الدرس السابق</span><b>أساسيات الدواير: فولت وتيار ومقاومة عمليًا</b></a></div>
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b><a href="#idea">الفكرة في سطر</a><a href="#setup">الأطراف والوضع</a><a href="#measure">القياسات اللي بتعملها كل يوم</a><a href="#mistakes">الأخطاء اللي بتحرق الأفوميتر</a><a href="#interpret">قراءة القراءة</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات: ستة أجسام مرخّصة CC0 1.0 من tevy.dev، واحد لكل عائلة (سيدان، هاتشباك، SUV، بيك أب، كوبيه، فان). كل موديل بياخد جسم عيلته ومتحجّم على طوله وعرضه وارتفاعه وقاعدة عجلاته الحقيقية، فهو مش سكان مصنع ولا نسخة مطابقة للموديل.</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js?v=5" defer></script>
+<script src="../assets/motion.js" defer></script>
+</body></html>
