@@ -568,18 +568,22 @@ function setShellFade(on){
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         mats.forEach(m => {
           if (m.userData.__ghost) return;
-          shellGhost.push([m, m.transparent, m.opacity, m.depthWrite, m.side]);
+          shellGhost.push([m, m.transparent, m.opacity, m.depthWrite, m.side, m.color ? m.color.getHex() : null]);
           m.userData.__ghost = true;
           m.transparent = true;
-          m.opacity = (key === 'interior') ? 0.05 : (key === 'glass' ? 0.10 : 0.115);
+          // glass covers the whole cabin: at any real opacity its four panels stack into a pale
+          // wash over the bay, so it goes almost clear and dark
+          m.opacity = (key === 'interior') ? 0.05 : (key === 'glass' ? 0.035 : 0.115);
+          if (key === 'glass' && m.color) m.color.multiplyScalar(0.35);
           m.depthWrite = false;
           m.side = THREE.DoubleSide;
         });
       });
     });
   } else {
-    shellGhost.forEach(([m, t, o, d, sd]) => {
+    shellGhost.forEach(([m, t, o, d, sd, c]) => {
       m.transparent = t; m.opacity = o; m.depthWrite = d; m.side = sd; m.userData.__ghost = false;
+      if (c != null && m.color) m.color.setHex(c);
     });
     shellGhost.length = 0;
   }
