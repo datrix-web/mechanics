@@ -117,9 +117,9 @@ def _audio_count():
     return sum(1 for l in LESSONS if (BASE / "audio" / (l["slug"] + ".mp3")).exists())
 
 
-def video_html_for(les, root="../"):
+def video_html_for(les, root="../", only_yt=False):
     from videos import VIDEOS, OURS, mmss
-    o = OURS.get(les["slug"])
+    o = None if only_yt else OURS.get(les["slug"])
     if o:
         return f"""<div class="vidbox ourvid">
 <div class="vidwrap"><video controls preload="metadata" playsinline poster="{root}{o['poster']}">
@@ -166,6 +166,11 @@ def render_lesson(les, idx):
         pager += f'<a class="next" href="../{next_l["slug"]}/"><span>الدرس التالي</span><b>{esc(next_l["title"])}</b></a>'
     pager += "</div>"
     video_html = video_html_for(les, root)
+    from videos import VIDEOS as _V, OURS as _O
+    if les["slug"] in _O and les["slug"] in _V:
+        video_html += ('<div class="extra-vid"><div class="kicker">مادة إضافية</div>'
+                       '<h3>فيديو من قناة أجنبية على نفس الموضوع</h3>'
+                       + video_html_for(les, root, only_yt=True) + '</div>')
     body = f"""<main class="wrap lesson">
 <div class="crumb"><a href="{root}index.html">الرئيسية</a> / <a href="../{sec["id"]}/">{esc(sec["title"])}</a> / <span>{esc(les["title"])}</span></div>
 <div class="lesson-grid">
