@@ -109,7 +109,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=45';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=1f';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=20';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
@@ -552,21 +552,48 @@ function highlightPart(p){
 function isolate(k){
   try { return isolateInner(k); } catch(e){ window.__isolateErr = String(e && e.stack || e); }
 }
-// the licensed shells are sealed: there is no bonnet hole to look through, and a half-transparent
-// shell stacks its own panels into a white haze over the bay. The engine view takes the shell off
-// and leaves the rolling chassis: wheels, brakes, suspension, underside and the bay itself.
-const shellHidden = [];
+// the shell stays on as a translucent body: a bare chassis reads as a go-kart frame, not a car.
+// The bay shows through the body, and the body still tells you which car you are looking at.
+const shellGhost = [];
 function setShellFade(on){
   if (on){
-    if (shellHidden.length) return;
-    ['body', 'glass', 'roof', 'doors', 'trunk', 'interior'].forEach(key => {
+    if (shellGhost.length) return;
+    ['body', 'roof', 'doors', 'trunk', 'interior', 'glass'].forEach(key => {
       const p = current.parts[key]; if (!p) return;
-      shellHidden.push([p.obj, p.obj.visible]);
-      p.obj.visible = false;
+      p.obj.traverse(o => {
+        if (!o.isMesh || !o.material) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(m => {
+          if (m.userData.__ghost) return;
+          shellGhost.push([m, m.transparent, m.opacity, m.depthWrite, m.side]);
+          m.userData.__ghost = true;
+          m.transparent = true;
+          m.opacity = (key === 'glass') ? 0.18 : (key === 'interior' ? 0.10 : 0.17);
+          m.depthWrite = false;
+          m.side = THREE.FrontSide;
+        });
+      });
     });
   } else {
-    shellHidden.forEach(([o, v]) => { o.visible = v; });
-    shellHidden.length = 0;
+    shellGhost.forEach(([m, t, o, d, sd]) => {
+      m.transparent = t; m.opacity = o; m.depthWrite = d; m.side = sd; m.userData.__ghost = false;
+    });
+    shellGhost.length = 0;
+  }
+}
+// the studio floor is glossy enough to mirror the environment: with the shell ghosted that
+// reflection reads as a bright patch behind the car, so it is dulled for the engine view
+let floorMat = null;
+function setFloorDull(on){
+  if (!floorMat){
+    scene.traverse(o => { if (o.isMesh && o.geometry && o.geometry.type === 'CircleGeometry' && !floorMat) floorMat = o.material; });
+  }
+  if (!floorMat) return;
+  if (on){ if (floorMat.userData.__dull) return; floorMat.userData.__dull = true;
+    floorMat.userData.__rg = floorMat.roughness; floorMat.userData.__env = floorMat.envMapIntensity;
+    floorMat.roughness = 0.62; floorMat.envMapIntensity = 0.12;
+  } else if (floorMat.userData.__dull){ floorMat.userData.__dull = false;
+    floorMat.roughness = floorMat.userData.__rg; floorMat.envMapIntensity = floorMat.userData.__env;
   }
 }
 function isolateInner(k){
@@ -585,9 +612,8 @@ function isolateInner(k){
   if (k === 'engine' && current.parts.hood) current.parts.hood.obj.visible = false;
   // a sealed shell hides the bay from every outside angle, so the engine view fades the body instead
   setShellFade(k === 'engine');
-  // no extra lamp in the bay: it pooled a bright patch on the floor behind the car, and with the
-  // shell off the scene lights already read the block and the cam cover
   bayLight.visible = false;
+  setFloorDull(k === 'engine');
   if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   liftRig.visible = false;
   const p = current.parts[k];
@@ -665,6 +691,15 @@ function finishIsolate(k, p, best){
     }
     camera.position.copy(ctr).addScaledVector(lat, D);
     camera.position.y = camY;
+  }
+  if (k === 'engine'){
+    // centre the whole car in frame with margin, from the same three-quarter direction
+    const U = carBB.clone();
+    const ctr = U.getCenter(new THREE.Vector3());
+    const back = dir.clone().normalize();
+    const D = fitDistance(U, ctr, back, 1.16);
+    camera.position.copy(ctr).addScaledVector(back, D);
+    controls.target.copy(ctr);
   }
   controls.update();   // hand the new position to the orbit controls, or the next frame snaps it back
   highlightPart(p);

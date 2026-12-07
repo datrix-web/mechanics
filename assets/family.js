@@ -256,16 +256,16 @@ export function buildFamily(src, spec, opts = {}){
   const RWD = /خلفي|رباعي/.test(String(spec.drive || ''));
   const P = (a, y, b) => alongX ? [a, y, b] : [b, y, a];
   const mat = (c, mt, rg) => new THREE.MeshStandardMaterial({ color: c, metalness: mt, roughness: rg });
-  const M_STEEL = mat(0x4a545f, 0.35, 0.6);
+  const M_STEEL = mat(0x333c45, 0.35, 0.62);
   const M_DARK = mat(0x252c33, 0.3, 0.7);
-  const M_ALLOY = mat(0x6d7781, 0.45, 0.5);
+  const M_ALLOY = mat(0x4b555e, 0.45, 0.55);
   const M_RUBBER = mat(0x14171b, 0.1, 0.9);
   const M_TANK = mat(0x2f3841, 0.4, 0.75);
   const M_COPPER = mat(0x8a5a3a, 0.8, 0.4);
   // the bay needs its own range: one grey for everything made the block and the intake read as a
   // single pale mass under the bay lamp
-  const M_IRON = mat(0x1b2026, 0.15, 0.88);
-  const M_CAMCOVER = mat(0x606a73, 0.5, 0.45);
+  const M_IRON = mat(0x11151a, 0.15, 0.9);
+  const M_CAMCOVER = mat(0x39434c, 0.45, 0.55);
   const M_BATT = mat(0x1a1e23, 0.1, 0.8);
   const M_BATTTOP = mat(0x9ba4ab, 0.4, 0.55);
   const M_FLUID = new THREE.MeshStandardMaterial({ color: 0xc08a2e, metalness: 0.1, roughness: 0.35, transparent: true, opacity: 0.85 });
