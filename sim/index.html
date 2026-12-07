@@ -522,6 +522,9 @@ function hidePanel(){
   hideUnderDetail();
   liftRig.visible = false;
   bayLight.visible = false;
+  // the studio floor is a low-roughness mirror: it throws a bright patch of the key light behind
+  // the car, which is hidden while the body is solid and obvious once the body is a ghost
+  setFloorRough(k === 'engine');
   controls.maxPolarAngle = Math.PI * 0.495;
 }
 
@@ -558,7 +561,7 @@ const shellGhost = [];
 function setShellFade(on){
   if (on){
     if (shellGhost.length) return;
-    ['body', 'roof', 'doors', 'trunk', 'interior', 'glass'].forEach(key => {
+    ['body', 'roof', 'doors', 'trunk', 'glass'].forEach(key => {
       const p = current.parts[key]; if (!p) return;
       p.obj.traverse(o => {
         if (!o.isMesh || !o.material) return;
@@ -581,22 +584,16 @@ function setShellFade(on){
     shellGhost.length = 0;
   }
 }
-// the studio floor is glossy enough to mirror the environment: with the shell ghosted that
-// reflection reads as a bright patch behind the car, so it is dulled for the engine view
-let floorMat = null;
-function setFloorDull(on){
+// the studio floor is glossy enough to mirror the key light: with the body ghosted that reflection
+// reads as a bright patch behind the car, so the floor is made matte for the engine view
+let floorMat = null, floorRough = null;
+function setFloorRough(on){
   if (!floorMat){
-    scene.traverse(o => { if (o.isMesh && o.geometry && o.geometry.type === 'CircleGeometry' && !floorMat) floorMat = o.material; });
+    scene.traverse(o => { if (!floorMat && o.isMesh && o.geometry && o.geometry.type === 'CircleGeometry' && o.material && o.material.isMeshStandardMaterial) floorMat = o.material; });
+    if (floorMat) floorRough = floorMat.roughness;
   }
   if (!floorMat) return;
-  if (on){ if (floorMat.userData.__dull) return; floorMat.userData.__dull = true;
-    floorMat.userData.__rg = floorMat.roughness; floorMat.userData.__env = floorMat.envMapIntensity;
-    floorMat.userData.__mt = floorMat.metalness;
-    floorMat.roughness = 0.92; floorMat.metalness = 0.15; floorMat.envMapIntensity = 0.05;
-  } else if (floorMat.userData.__dull){ floorMat.userData.__dull = false;
-    floorMat.roughness = floorMat.userData.__rg; floorMat.envMapIntensity = floorMat.userData.__env;
-    floorMat.metalness = floorMat.userData.__mt;
-  }
+  floorMat.roughness = on ? 0.62 : floorRough;
 }
 function isolateInner(k){
   const info = PART_INFO[k]; if (!info || !current) return;
