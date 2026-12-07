@@ -529,11 +529,17 @@ function clearHighlight(){
 // the part gets a bright rim of its own colour so it reads at a glance, and the car stays whole
 function highlightPart(p){
   clearHighlight();
+  // a whole assembly under the floor is not one part: tinting forty-one meshes bright cyan turns
+  // the underside into plastic, so the tint softens as the part gets bigger
+  let n = 0; p.obj.traverse(o => { if (o.isMesh) n++; });
+  const big = n > 8;
+  const ei = big ? 0.10 : 0.55;
+  const mix = big ? 0.06 : 0.30;
   p.obj.traverse(o => {
     if (!o.isMesh || !o.material || !o.material.clone) return;
     const m = o.material.clone();
-    if (m.emissive) { m.emissive = new THREE.Color(0x24c8ea); m.emissiveIntensity = 0.55; }
-    if (m.color && m.color.clone) m.color = m.color.clone().lerp(new THREE.Color(0xbfefff), 0.30);
+    if (m.emissive) { m.emissive = new THREE.Color(0x24c8ea); m.emissiveIntensity = ei; }
+    if (m.color && m.color.clone) m.color = m.color.clone().lerp(new THREE.Color(0xbfefff), mix);
     highlight.push({ mesh: o, orig: o.material, tmp: m });
     o.material = m;
   });
