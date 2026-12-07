@@ -57,13 +57,22 @@
   .probe.black .tip{background:#e8f0f8}
   .probe span{margin-inline-start:auto;color:var(--ink3);font-size:12px;text-align:end;max-width:56%}
   .sfrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-  .hint{font-size:12.5px;color:var(--ink3);line-height:1.9;margin:8px 0 0}
+  .hint{font-size:12.5px;color:var(--ink3);line-height:1.9;margin:8px 0 0;position:static;inset:auto;bottom:auto;background:none;border:0;padding:0;pointer-events:auto}
   .veh{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;color:var(--ink3);margin-bottom:10px;padding-bottom:9px;border-bottom:1px dashed var(--line)}
   .veh b{color:var(--ink);font-weight:700;direction:ltr;text-align:end}
   .mods{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
   .mod{font-family:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);background:#0d1a28;border:1px solid var(--line2);border-radius:999px;padding:5px 10px;cursor:pointer;min-height:32px}
   .mod.on{background:#0d2a24;border-color:var(--teal);color:var(--teal)}
   .mod .n{display:inline-block;min-width:14px;text-align:center;margin-inline-start:4px;font-size:10.5px;color:#0b1420;background:var(--amber);border-radius:99px;padding:0 4px}
+  .comp{cursor:pointer;transition:stroke .15s}
+  .comp:hover{stroke:#37d6b0}
+  .comp.picked{stroke:var(--teal);stroke-width:3}
+  .compinfo{margin-top:10px;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:13px 14px}
+  .compinfo h3{margin:0 0 6px;font-size:14.5px;color:var(--amber)}
+  .compinfo p{margin:0;font-size:13px;color:var(--ink2);line-height:1.85}
+  .compinfo .pins{margin-top:7px;font-size:12px;color:var(--ink3)}
+  .compinfo .pins b{color:var(--ink);font-weight:700}
+  .compinfo .acts{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
   .scope{margin-top:12px}
   #scope{display:block;width:100%;height:auto;background:#04120f;border:1px solid #1d4a3f;border-radius:10px;touch-action:manipulation}
   .sctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--ink3)}
@@ -154,18 +163,18 @@
     <path class="wire" d="M368 490 H70 V300"/>
     <path class="wire" d="M70 110 V50"/>
     <!-- battery -->
-    <rect class="box" x="30" y="110" width="80" height="190" rx="8"/>
+    <rect class="box comp" data-comp="battery" x="30" y="110" width="80" height="190" rx="8"/>
     <text class="lbl" x="70" y="205" text-anchor="middle" transform="rotate(-90 70 205)">بطارية 12.6V</text>
     <!-- fuse -->
-    <rect class="box" x="118" y="36" width="60" height="28" rx="4"/>
+    <rect class="box comp" data-comp="fuse" x="118" y="36" width="60" height="28" rx="4"/>
     <text class="lbl2" x="148" y="22" text-anchor="middle">فيوز 15A</text>
     <!-- relay -->
-    <rect class="box" x="212" y="50" width="140" height="100" rx="8"/>
+    <rect class="box comp" data-comp="relay" x="212" y="50" width="140" height="100" rx="8"/>
     <text class="lbl" x="282" y="90" text-anchor="middle">ريلاي الطرمبة</text>
         <path class="wire" d="M240 150 V172" stroke-width="2.5"/>
     <path class="wire" d="M324 150 V172" stroke-width="2.5"/>
     <!-- pump -->
-    <circle class="box" cx="368" cy="240" r="26"/>
+    <circle class="box comp" data-comp="pump" cx="368" cy="240" r="26"/>
     <text class="lbl" x="368" y="236" text-anchor="middle" font-size="11">طرمبة</text>
     <text class="lbl2" x="368" y="252" text-anchor="middle">1.8Ω</text>
     <!-- chassis + ground strap -->
@@ -173,7 +182,7 @@
     <line x1="352" y1="466" x2="384" y2="466" stroke="#3f5b76" stroke-width="3"/>
     <line x1="358" y1="474" x2="378" y2="474" stroke="#3f5b76" stroke-width="3"/>
     <line x1="363" y1="482" x2="373" y2="482" stroke="#3f5b76" stroke-width="3"/>
-    <rect class="box" x="336" y="376" width="64" height="24" rx="4" id="strapBox"/>
+    <rect class="box comp" data-comp="strap" x="336" y="376" width="64" height="24" rx="4" id="strapBox"/>
     <text class="lbl2" x="322" y="392" text-anchor="end" id="strapLbl">شريط أرضي</text>
 
     <!-- pins -->
@@ -189,6 +198,8 @@
     <g class="pin" data-pin="CH" data-name="أرضي الشاسيه"><circle class="hit" cx="368" cy="436" r="18"/><circle class="dot" cx="368" cy="436" r="9"/><text x="350" y="432" text-anchor="end">GND</text></g>
   </svg>
 </section>
+
+<div class="compinfo" id="compinfo" hidden></div>
 
 <div class="sfdock">
   <div class="dmm">
@@ -530,6 +541,39 @@
 
   $('startBtn').addEventListener('click', tryStart);
   $('submitBtn').addEventListener('click', finish);
+
+  // ---------- component view: tap a part of the circuit, see what it does and its wires ----------
+  const COMPS = {
+    battery: {name:'البطارية', what:'مصدر الجهد. بتدي 12.6 فولت والطرمبة بتسحب منها التيار كله. القطب السالب بتاعها واصل بالشاسيه.', pins:['B+'], part:null},
+    fuse:    {name:'الفيوز 15A', what:'حماية للدايرة: لو التيار زاد عن 15 أمبير بيقطع ويمنع حريق. لو محروق، مفيش جهد خالص بعديه.', pins:['FU'], part:'fuse'},
+    relay:   {name:'ريلاي الطرمبة', what:'مفتاح كهربي: كويل 85-86 بيتغذى من الكنترول فيقفل التلامس 30-87 ويوصل الكهربا للطرمبة. الكويل لوحده مش بيحرك الطرمبة.', pins:['30','87','85','86'], part:'relay'},
+    pump:    {name:'طرمبة البنزين', what:'موتور جوه التنك. محتاج جهد كامل (حوالي 12 فولت) عشان يلف بالسرعة الصح ويطلع 3.5 بار. أقل من كده = ضغط واطي والعربية مش بتدور.', pins:['P+','P-'], part:'pump'},
+    strap:   {name:'شريط الأرضي', what:'وصلة أرضي بين طرف الطرمبة السالب والشاسيه. لازم مقاومته قريبة من الصفر. لو بقت عالية، الجهد بيقع عليه والطرمبة بتاخد جزء صغير من الكهربا.', pins:['أرضي الطرمبة','GND'], part:'strap'}
+  };
+  let pickedComp = null;
+
+  function showComp(key){
+    pickedComp = key;
+    document.querySelectorAll('.comp').forEach(e=>e.classList.toggle('picked', e.dataset.comp === key));
+    const c = COMPS[key];
+    if (!c) return;
+    const box = $('compinfo');
+    box.hidden = false;
+    const changed = c.part && state.replaced.includes(c.part);
+    const strapBad = key === 'strap' && !state.strapOk;
+    box.innerHTML = '<h3>' + c.name + '</h3><p>' + c.what + '</p>' +
+      '<div class="pins">أطرافه على الرسم: <b>' + c.pins.join(' · ') + '</b></div>' +
+      (strapBad ? '<div class="pins" style="color:#ffcf7a">قيس المقاومة بين طرفه والشاسيه، وشوف فرق الجهد عليه.</div>' : '') +
+      '<div class="acts">' +
+        (c.part ? '<button class="btn" data-comp-replace="' + c.part + '"' + (changed||state.finished?' disabled':'') + '>' + (changed ? 'اتغيرت' : 'تغيير القطعة') + '</button>' : '') +
+        '<button class="btn" id="compClose" type="button">إغلاق</button>' +
+      '</div>';
+    const rb = box.querySelector('[data-comp-replace]');
+    if (rb) rb.addEventListener('click', ()=>{ replacePart(rb.dataset.compReplace); showComp(key); });
+    const cb = box.querySelector('#compClose');
+    if (cb) cb.addEventListener('click', ()=>{ box.hidden = true; pickedComp = null; document.querySelectorAll('.comp').forEach(e=>e.classList.remove('picked')); });
+  }
+  document.querySelectorAll('.comp').forEach(e=>e.addEventListener('click', ()=> showComp(e.dataset.comp)));
 
   // ---------- oscilloscope ----------
   const sc = { vd:5, td:5, ac:false, run:true, t0:performance.now() };
