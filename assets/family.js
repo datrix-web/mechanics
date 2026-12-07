@@ -223,5 +223,65 @@ export function buildFamily(src, spec, opts = {}){
     const grp = new THREE.Group(); root.add(grp);
     parts.body = { obj: grp, dir: toRoot([0, 0.62, 0]), home: new THREE.Vector3(0, 0, 0) };
   }
+
+  // ---- schematic hardware for shells that ship closed.
+  // The SUV/pickup donors are sealed hulls: no floor pan, no subframe, no engine block inside.
+  // These simple shapes are a diagram of those parts, sized from the car's own box, so a lesson
+  // link to underbody or engine has something to show. They are not scanned geometry, and the
+  // lesson pages say so.
+  const bbCar = new THREE.Box3().setFromObject(car);
+  const sizeCar = bbCar.getSize(new THREE.Vector3());
+  const alongX = sizeCar.x >= sizeCar.z;
+  const CL = alongX ? sizeCar.x : sizeCar.z;
+  const CW = alongX ? sizeCar.z : sizeCar.x;
+  const groundY = bbCar.min.y;
+  let shellBottom = groundY + sizeCar.y * 0.2;
+  {
+    const tb = new THREE.Box3();
+    car.traverse(o => {
+      if (!o.isMesh || !o.geometry) return;
+      tb.setFromObject(o);
+      if (tb.isEmpty()) return;
+      if (tb.min.y > groundY + 0.06 && tb.min.y < shellBottom) shellBottom = tb.min.y;
+    });
+  }
+  const P = (a, y, b) => alongX ? [a, y, b] : [b, y, a];
+  const matOf = (c, mt, rg) => new THREE.MeshStandardMaterial({ color: c, metalness: mt, roughness: rg });
+  const putBox = (g, geo, mat, a, y, b) => {
+    const m = new THREE.Mesh(geo, mat); const p = P(a, y, b);
+    m.position.set(p[0], p[1], p[2]); if (!alongX) m.rotation.y = Math.PI / 2; g.add(m); return m;
+  };
+  const putPipe = (g, len, r, mat, a, y, b) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 12), mat); const p = P(a, y, b);
+    m.position.set(p[0], p[1], p[2]);
+    if (alongX) m.rotation.z = Math.PI / 2; else m.rotation.x = Math.PI / 2;
+    g.add(m); return m;
+  };
+  if (!parts.underbody){
+    const g = new THREE.Group();
+    const panM = matOf(0x454f5a, 0.5, 0.7), pipeM = matOf(0x7e8892, 0.9, 0.34), darkM = matOf(0x3f4a55, 0.45, 0.7);
+    const panY = shellBottom - 0.035;
+    putBox(g, new THREE.BoxGeometry(CL * 0.64, 0.10, CW * 0.62), panM, 0, panY, 0);
+    putBox(g, new THREE.BoxGeometry(CL * 0.64, 0.10, CW * 0.16), darkM, 0, panY + 0.06, 0);
+    putBox(g, new THREE.BoxGeometry(CL * 0.045, 0.13, CW * 0.72), darkM, CL * 0.29, panY - 0.03, 0);
+    putBox(g, new THREE.BoxGeometry(CL * 0.045, 0.13, CW * 0.66), darkM, -CL * 0.29, panY - 0.03, 0);
+    putBox(g, new THREE.BoxGeometry(CL * 0.14, 0.20, CW * 0.40), darkM, -CL * 0.17, panY - 0.08, 0);
+    putPipe(g, CL * 0.80, 0.040, pipeM, 0, panY - 0.16, CW * 0.29);
+    putBox(g, new THREE.BoxGeometry(CL * 0.16, 0.18, CW * 0.17), pipeM, -CL * 0.33, panY - 0.16, CW * 0.26);
+    putPipe(g, CL * 0.10, 0.028, pipeM, -CL * 0.46, panY - 0.16, CW * 0.26);
+    car.add(g);
+    g.traverse(o => { o.userData.part = 'underbody'; });
+    parts.underbody = { obj: g, dir: toRoot([0, -0.16, 0]), home: new THREE.Vector3(0, 0, 0) };
+  }
+  if (!parts.engine){
+    const g = new THREE.Group();
+    const blockM = matOf(0x3a4048, 0.6, 0.55), coverM = matOf(0x8a949e, 0.8, 0.35);
+    const a0 = CL * 0.30, y0 = shellBottom + sizeCar.y * 0.26;
+    putBox(g, new THREE.BoxGeometry(CL * 0.18, sizeCar.y * 0.26, CW * 0.34), blockM, a0, y0, 0);
+    putBox(g, new THREE.BoxGeometry(CL * 0.17, 0.06, CW * 0.30), coverM, a0, y0 + sizeCar.y * 0.15, 0);
+    car.add(g);
+    g.traverse(o => { o.userData.part = 'engine'; });
+    parts.engine = { obj: g, dir: toRoot([0.55, 0.6, 0]), home: new THREE.Vector3(0, 0, 0) };
+  }
   return { car, parts, fam: true };
 }
