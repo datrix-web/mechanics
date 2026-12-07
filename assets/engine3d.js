@@ -30,11 +30,11 @@ function brushedTexture() {
 const BRUSH = brushedTexture();
 const M = {
   iron:   new THREE.MeshPhysicalMaterial({ color: 0x4b5661, metalness: 0.88, roughness: 0.58, roughnessMap: BRUSH, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
-  alu:    new THREE.MeshPhysicalMaterial({ color: 0x9aa6b2, metalness: 1.0, roughness: 0.34, roughnessMap: BRUSH, anisotropy: 0.85, anisotropyRotation: 0, clearcoat: 0.4, clearcoatRoughness: 0.35 }),
-  aluCast:new THREE.MeshPhysicalMaterial({ color: 0x8b96a3, metalness: 0.95, roughness: 0.55, roughnessMap: BRUSH, anisotropy: 0.5 }),
-  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb8c2cc, metalness: 1.0, roughness: 0.2, roughnessMap: BRUSH, anisotropy: 0.9, clearcoat: 0.6 }),
+  alu:    new THREE.MeshPhysicalMaterial({ color: 0x9aa6b2, metalness: 1.0, roughness: 0.34, roughnessMap: BRUSH, clearcoat: 0.4, clearcoatRoughness: 0.35 }),
+  aluCast:new THREE.MeshPhysicalMaterial({ color: 0x8b96a3, metalness: 0.95, roughness: 0.55, roughnessMap: BRUSH }),
+  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb8c2cc, metalness: 1.0, roughness: 0.2, roughnessMap: BRUSH, clearcoat: 0.6 }),
   chrome: new THREE.MeshPhysicalMaterial({ color: 0xd8dee6, metalness: 1.0, roughness: 0.08 }),
-  piston: new THREE.MeshPhysicalMaterial({ color: 0xc6ccd4, metalness: 1.0, roughness: 0.26, roughnessMap: BRUSH, anisotropy: 0.7 }),
+  piston: new THREE.MeshPhysicalMaterial({ color: 0xc6ccd4, metalness: 1.0, roughness: 0.26, roughnessMap: BRUSH }),
   ring:   new THREE.MeshPhysicalMaterial({ color: 0x2b3038, metalness: 1.0, roughness: 0.3 }),
   copper: new THREE.MeshPhysicalMaterial({ color: 0xb87333, metalness: 1.0, roughness: 0.28 }),
   bolt:   new THREE.MeshPhysicalMaterial({ color: 0x6d7883, metalness: 1.0, roughness: 0.35 }),
