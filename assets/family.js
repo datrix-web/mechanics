@@ -167,6 +167,15 @@ export function buildFamily(src, spec, opts = {}){
                    (spec.wr / Math.max(1e-3, ws.r)) / sy,
                    (spec.wr / Math.max(1e-3, ws.r)) / sz);
     node.updateMatrix(); node.updateMatrixWorld(true);
+    // consistent rubber and alloys whatever the donor called them
+    node.traverse(o => {
+      if (!o.isMesh || !o.material || !opts.mats) return;
+      const n = (o.material.name || '');
+      if (/tire|tyre|rubber/i.test(n)) o.material = opts.mats.rubber;
+      else if (/rim|machined|alloy|wheel/i.test(n)) o.material = opts.mats.rim;
+      else if (/disc|brake/i.test(n)) o.material = opts.mats.iron;
+      else if (/caliper/i.test(n)) o.material = opts.mats.red;
+    });
   });
   wrap.updateMatrixWorld(true);
 
