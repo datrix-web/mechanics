@@ -10,7 +10,7 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const M = {
-  iron:   new THREE.MeshPhysicalMaterial({ color: 0x39424d, metalness: 0.85, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
+  iron:   new THREE.MeshPhysicalMaterial({ color: 0x4b5661, metalness: 0.85, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
   alu:    new THREE.MeshPhysicalMaterial({ color: 0x9aa6b2, metalness: 1.0, roughness: 0.32, clearcoat: 0.4, clearcoatRoughness: 0.35 }),
   aluCast:new THREE.MeshPhysicalMaterial({ color: 0x8b96a3, metalness: 0.95, roughness: 0.52 }),
   steel:  new THREE.MeshPhysicalMaterial({ color: 0xb8c2cc, metalness: 1.0, roughness: 0.18, clearcoat: 0.6 }),
@@ -330,7 +330,7 @@ export function mount(host) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(W(), H());
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.3;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -343,7 +343,7 @@ export function mount(host) {
   scene.background = new THREE.Color(0x0a0e13);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.85;
+  scene.environmentIntensity = 1.0;
 
   const camera = new THREE.PerspectiveCamera(38, W() / H(), 0.5, 900);
   camera.position.set(72, 46, 78);
@@ -354,7 +354,7 @@ export function mount(host) {
   controls.maxDistance = 240;
   controls.target.set(-2, 0, 0);
 
-  const key = new THREE.DirectionalLight(0xffffff, 2.6);
+  const key = new THREE.DirectionalLight(0xffffff, 3.1);
   key.position.set(58, 96, 62);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -452,7 +452,7 @@ export function mount(host) {
         d = len < 0.01 ? v.set(0, 0, 0) : v.set(e.x, e.y, e.z).multiplyScalar((Math.min(len, 30) / len) * f);
       }
       m.position.copy(m.userData.base).add(d);
-      m.visible = f < 0.995;
+      m.visible = true;
     }
     slider.value = String(k);
     const done = Math.min(MAXSTEP, Math.ceil(k));
