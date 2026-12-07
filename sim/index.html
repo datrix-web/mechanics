@@ -148,7 +148,8 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=68';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=45';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=46';
+import { pickSource } from '../assets/car-source.js?v=1';
 import { MODELS } from '../assets/models.js?v=b6e49413';
 
 const canvas = document.getElementById('c3d');
@@ -443,6 +444,24 @@ function load(spec){
   document.getElementById('expv').textContent = '0%';
   applyExplode();
   buildPartList();
+  // The label under the canvas is the honest description of whatever body is on screen. A sourced
+  // model says what it really is, its real size, and carries its licence credit and source link.
+  function showSource(src){
+    const el = document.getElementById('shapebadge');
+    if (!el) return;
+    const m = src.size;
+    const dims = m.L.toFixed(2) + ' \u00d7 ' + m.W.toFixed(2) + ' \u00d7 ' + m.H.toFixed(2) + ' \u0645';
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    el.innerHTML = '<b>\u0627\u0644\u0634\u0643\u0644:</b> ' + esc(src.whatAr) +
+      ' \u0628\u062d\u062c\u0645\u0647\u0627 \u0627\u0644\u062d\u0642\u064a\u0642\u064a ' + dims +
+      ' (\u0637\u0648\u0644 \u00d7 \u0639\u0631\u0636 \u0628\u0627\u0644\u0645\u0631\u0627\u064a\u0627 \u00d7 \u0627\u0631\u062a\u0641\u0627\u0639)' +
+      ' \u2014 \u0645\u0634 \u0645\u0648\u062f\u064a\u0644 \u0644\u0644\u0639\u0631\u0628\u064a\u0629 \u062f\u064a \u0648\u0644\u0627 \u0646\u0633\u062e\u0629 \u0645\u0646 \u062e\u0637\u0648\u0637\u0647\u0627.' +
+      ' <span dir="ltr">' + esc(src.credit) + '</span>' +
+      ' \u00b7 <a href="' + src.licenceUrl + '" target="_blank" rel="noopener">' + esc(src.licence) + '</a>' +
+      ' \u00b7 ' + src.triangles.toLocaleString('en-US') + ' \u0645\u062b\u0644\u062b' +
+      ' \u00b7 <a href="' + src.sourceUrl + '" target="_blank" rel="noopener">\u0627\u0644\u0645\u0635\u062f\u0631</a>';
+  }
+
   // the licensed family shells (CC0 1.0) are the default body now; ?fam=0 still gives the old
   // procedural car, which is what the "mesh=0" fallback uses if the decoders fail
   const FAM_ON = new URLSearchParams(location.search).get('fam') !== '0';
@@ -451,15 +470,22 @@ function load(spec){
     ? { body: spec, L: T.L, W: T.W, H: T.H, wb: T.wb, wr: T.wr, ww: T.ww, paint: T.paint }
     : spec;
   const _fam = (_spec && _spec.body) ? (FAMILY_FOR_BODY[_spec.body] || FAMILY_FOR_BODY.sedan) : null;
+  // ?body=<key> swaps in a sourced model from assets/car-source.js, sized to its own published
+  // dimensions. Off unless the parameter is there, so the public page keeps the CC0 shell until a
+  // new model has been looked at.
+  const _src = pickSource(new URLSearchParams(location.search));
+  const _donor = _src ? _src.file : _fam;
   // the licensed shell is used exactly as it ships: scaled to this car's published length, width
   // and height with the wheels on its published wheelbase and track, and never deformed. Shaping it
   // to a traced outline tore the panels; that work lives on the sil-wip branch, not here.
   const _qs = new URLSearchParams(location.search);
-  if (FAM_ON && meshMode && _fam && _qs.get('mesh') !== '0'){
+  if (FAM_ON && meshMode && _donor && _qs.get('mesh') !== '0'){
     const mats3 = makeMaterials(_spec.paint || 0xc9cdd3);
-    loadFamily(_fam).then(base => {
+    loadFamily(_donor).then(base => {
       if (current !== built) return;
-      const fb = buildFamily(base, _spec, { mats: mats3 });
+      // a sourced model keeps its own textures and material names (paint, glass, tyre, lamps); only
+      // the CC0 shell gets the palette overrides
+      const fb = buildFamily(base, _spec, _src ? { source: _src } : { mats: mats3 });
       scene.remove(built.car);
       current = fb;
       scene.add(fb.car);
@@ -469,7 +495,8 @@ function load(spec){
         document.getElementById('pc').classList.remove('show'); isolate(_k); }
       if (pendingPart){ const _k = pendingPart; pendingPart = null; isolate(_k); }   // the body took its time: open the lesson's part now
       document.body.dataset.mesh = 'ok';
-      document.body.dataset.fam = _fam;
+      document.body.dataset.fam = _donor;
+      if (_src) showSource(_src);
       const _ld2 = document.getElementById('bodyload'); if (_ld2) _ld2.classList.remove('show');
     }).catch(err => { console.warn('family base failed', err); document.body.dataset.mesh = 'fail'; });
   }

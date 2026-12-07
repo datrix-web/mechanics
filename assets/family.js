@@ -121,9 +121,13 @@ export function buildFamily(src, spec, opts = {}){
   const bb0 = new THREE.Box3().setFromObject(root);
   const size0 = bb0.getSize(new THREE.Vector3());
   const lenOnZ = size0.z >= size0.x;
-  const sx = lenOnZ ? spec.W / size0.x : spec.L / size0.x;
-  const sz = lenOnZ ? spec.L / size0.z : spec.W / size0.z;
-  const sy = spec.H / size0.y;
+  // A sourced model is sized to ITS OWN published length, width and height (opts.source), so it is
+  // never squashed to fit the catalogue car. The family shells have no entry and keep the old path.
+  const SZ = (opts.source && opts.source.size) || null;
+  const tgtL = SZ ? SZ.L : spec.L, tgtW = SZ ? SZ.W : spec.W, tgtH = SZ ? SZ.H : spec.H;
+  const sx = lenOnZ ? tgtW / size0.x : tgtL / size0.x;
+  const sz = lenOnZ ? tgtL / size0.z : tgtW / size0.z;
+  const sy = tgtH / size0.y;
 
   const wheelNodes = {};
   root.traverse(o => {
@@ -169,7 +173,9 @@ export function buildFamily(src, spec, opts = {}){
   const WHEEL_BOOST = { van: 1.30, pickup: 1.22 };
   const k = sy * (WHEEL_BOOST[spec.body] || 1);
   // spec.track arrives in metres from the sim and in millimetres from the older callers: accept both
-  const _track = spec.track ? (spec.track > 20 ? spec.track / 1000 : spec.track) : spec.W * 0.86;
+  const _track = (opts.source && opts.source.track)
+    ? opts.source.track
+    : (spec.track ? (spec.track > 20 ? spec.track / 1000 : spec.track) : spec.W * 0.86);
   const halfTrack = _track / 2;
   Object.keys(wheelNodes).forEach(kk => {
     const node = wheelNodes[kk];
@@ -293,7 +299,7 @@ export function buildFamily(src, spec, opts = {}){
   // gets here); accept millimetres too so the module cannot be fed the wrong unit by accident
   const toM = v => (v > 100 ? v / 1000 : v);
   const WID = spec.W ? toM(spec.W) : CW;
-  const WB = spec.wb ? toM(spec.wb) : CL * 0.58;
+  const WB = (opts.source && opts.source.wheelbase) ? opts.source.wheelbase : (spec.wb ? toM(spec.wb) : CL * 0.58);
   const RWD = /خلفي|رباعي/.test(String(spec.drive || ''));
   const P = (a, y, b) => alongX ? [a, y, b] : [b, y, a];
   const mat = (c, mt, rg) => new THREE.MeshStandardMaterial({ color: c, metalness: mt, roughness: rg });
