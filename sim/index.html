@@ -272,6 +272,7 @@ function load(spec){
       scene.add(fb.car);
       buildPartList();
       applyExplode();
+      if (selected) isolate(selected);   // keep a part opened from a lesson link after the body swaps in
       document.body.dataset.mesh = 'ok';
       document.body.dataset.fam = _fam;
     }).catch(err => { console.warn('family base failed', err); document.body.dataset.mesh = 'fail'; });
