@@ -422,20 +422,19 @@ export function fitBodyMesh(src, spec, mats){
 
   // The donor's wheels are scaled non-uniformly with the shell, so they come out as ellipses.
   // Hide them and drop in round wheels at this model's real radius, width and track.
-  if (wheelInfo.length){
-    // the donor wheels are ellipses after the non-uniform fit, and they sat inboard; replace them
-    // with round wheels at this model's real radius and track so the tyre sits flush with the arch
-    const radius = spec.wr || 0.33, width = spec.ww || 0.22;
-    const halfTrack = (spec.track || (spec.W - 0.14)) / 2;   // spec is in metres here
-    wheelNodes.forEach(w => { w.visible = false; });
-    wheelInfo.forEach(wi => {
-      const wheel = makeWheel(radius, width, mats, true);
-      // root z becomes wrap x, root x becomes wrap -z; the shell's arches sit on the real wheelbase
-      const axle = (wi.z >= 0 ? 1 : -1) * spec.wb / 2;
-      wheel.position.set(axle, radius, -wi.side * halfTrack);
-      wrap.add(wheel);
-    });
-  }
+  // The fit scales the shell non-uniformly, so the donor's own wheels came out as ellipses and sat
+  // inboard. Counter-scale each wheel node about its own centre so the wheel is round again and at
+  // this model's real radius, and keep it in the arch the shell already cut for it.
+  wheelNodes.forEach(w => {
+    w.updateWorldMatrix(true, true);
+    const ws = new THREE.Vector3(); w.getWorldScale(ws);
+    const bb = new THREE.Box3().setFromObject(w);
+    const sz = bb.getSize(new THREE.Vector3());
+    const r0 = Math.max(sz.y, sz.x) / 2;            // round face lies in the vertical plane
+    const k = (spec.wr || 0.32) / Math.max(1e-3, r0);
+    w.scale.set(k / Math.max(1e-4, ws.x), k / Math.max(1e-4, ws.y), k / Math.max(1e-4, ws.z));
+    w.updateMatrixWorld(true);
+  });
   try { document.body.dataset.wheels = JSON.stringify({ info: wheelInfo, sc: root.scale.toArray(), span: [zLo2, zHi2] }); } catch(e){}
   return { root: wrap, bodyColor };
 }
