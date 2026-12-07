@@ -99,7 +99,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=44';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=45';
 import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=10';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
@@ -418,7 +418,10 @@ function tick(){
 }
 const _mp = new URLSearchParams(location.search).get('model');
 const _m0 = _mp ? MODELS.find(x => x.slug === _mp) : null;
-if (_m0){ mksel.value = _m0.slug; showSpec(_m0); load(specFor(_m0)); } else { load('sedan'); }
+const _bp = new URLSearchParams(location.search).get('body');
+if (_m0){ mksel.value = _m0.slug; showSpec(_m0); load(specFor(_m0)); }
+else if (_bp && TYPES[_bp]){ clearChips(); const b=[...document.querySelectorAll('#types .chip')].find(c=>c.textContent===TYPES[_bp].ar); if(b) b.classList.add('on'); load(_bp); }
+else { load('sedan'); }
 resize();
 tick();
 </script>

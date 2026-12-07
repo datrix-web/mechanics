@@ -16,6 +16,10 @@ export const TYPES = {
            parts:['engine','turbo','intercooler','dpf','gearbox','torque','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
   auto:   {ar:'أوتوماتيك', L:4.70, W:1.83, H:1.45, wb:2.74, wr:0.33, ww:0.24, clear:0.14, paint:0x8a2b38,
            parts:['engine','gearbox','torque','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
+  coupe:  {ar:'كوبيه', L:4.50, W:1.80, H:1.34, wb:2.70, wr:0.33, ww:0.25, clear:0.13, paint:0x1b2b45, cab:[0.30,0.76],
+           parts:['engine','gearbox','clutch','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']},
+  van:    {ar:'فان', L:5.20, W:1.98, H:2.18, wb:3.10, wr:0.35, ww:0.26, clear:0.20, paint:0xe8ebee, cab:[0.28,0.94],
+           parts:['engine','gearbox','clutch','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','glass','lights','body']},
   hybrid: {ar:'هجين', L:4.66, W:1.80, H:1.46, wb:2.70, wr:0.33, ww:0.23, clear:0.14, paint:0x267a5e,
            parts:['engine','motor','inverter','hybat','gearbox','radiator','battery','ecu','exhaust','tank','steering','brakes','susp','wheels','doors','hood','trunk','glass','lights','body']}
 };
