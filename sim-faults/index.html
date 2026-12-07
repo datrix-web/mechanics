@@ -56,6 +56,12 @@
   .probe.red .tip{background:var(--red)}
   .probe.black .tip{background:#e8f0f8}
   .probe span{margin-inline-start:auto;color:var(--ink3);font-size:12px;text-align:end;max-width:56%}
+  .bobrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .bobstate{font-size:12.5px;color:var(--ink3)}
+  .bobpins{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .bobpin{font-family:inherit;font-size:12.5px;font-weight:800;color:var(--ink2);background:#08131d;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;cursor:pointer;min-height:40px}
+  .bobpin.hot{border-color:var(--red);color:#fff}
+  .bobpin.cold{border-color:#fff;color:#fff}
   .levels{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;align-items:center;font-size:12.5px;color:var(--ink3)}
   .lvl{font-family:inherit;font-size:12px;font-weight:800;color:var(--ink2);background:#0d1a28;border:1px solid var(--line2);border-radius:999px;padding:6px 11px;cursor:pointer;min-height:34px}
   .lvl.on{background:#0d2a24;border-color:var(--teal);color:var(--teal)}
@@ -239,6 +245,16 @@
   <p class="hint">القناة 1 هي الطرف الأحمر والقناة 2 هي الطرف الأسود — نفس الأطراف اللي على الدايرة. AC بيشيل الجهد المستمر ويسيب التمويج، وده اللي بيوريك سرعة الطرمبة من تمويج التيار.</p>
 </section>
 
+<section class="sfcard bob">
+  <h2>صندوق التفرّع (BOB)</h2>
+  <div class="bobrow">
+    <button class="btn" id="bobBtn" type="button">ركّب صندوق التفرّع</button>
+    <span class="bobstate" id="bobState">مش مركّب — أطراف الكنترول مش متاحة للقياس</span>
+  </div>
+  <div class="bobpins" id="bobpins" hidden></div>
+  <p class="hint">الصندوق بيتوصل بين ضفيرة العربية والكنترول، فبيخليك تقيس على كل طرف والفيشة راكبة. من غيره، أطراف الكنترول متغطية بالفيشة ومش هتوصلها.</p>
+</section>
+
 <div class="sfgrid2">
   <section class="sfcard">
     <h2>القطع المتاحة في المخزن</h2>
@@ -286,7 +302,8 @@
   const PINS = {
     BAT:'قطب البطارية +', FU:'بعد الفيوز', R30:'بنطة 30 (ريلاي)', R87:'بنطة 87 (ريلاي)',
     R86:'بنطة 86 (كويل)', R85:'بنطة 85 (كويل)', 'P+':'طرف الطرمبة +', 'P-':'طرف الطرمبة −',
-    CH:'أرضي الشاسيه', STRAP:'أرضي الطرمبة'
+    CH:'أرضي الشاسيه', STRAP:'أرضي الطرمبة',
+    ECU_CMD:'أمر الطرمبة من الكنترول (86)', ECU_GND:'أرضي الكنترول (85)', ECU_FEED:'تغذية الطرمبة (87)'
   };
 
   const $ = id => document.getElementById(id);
@@ -300,7 +317,8 @@
     const vFu  = vBat - I * R_FUSE;
     const v87  = vFu - I * R_RELAY;
     const vPm  = I * strapR();
-    return { BAT:vBat, FU:vFu, R30:vFu, R87:v87, 'P+':v87, 'P-':vPm, STRAP:vPm, CH:0, R86:vBat, R85:0, I:I };
+    return { BAT:vBat, FU:vFu, R30:vFu, R87:v87, 'P+':v87, 'P-':vPm, STRAP:vPm, CH:0, R86:vBat, R85:0, I:I,
+             ECU_CMD:vBat, ECU_GND:0, ECU_FEED:v87 };
   }
 
   // resistance between two pins, ignition off (relay contacts open): one radial path, so the sum is exact
@@ -311,7 +329,8 @@
       ['R30','R87', null],              // contacts open with the ignition off
       ['R87','P+', R_RELAY], ['P+','P-', R_PUMP],
       ['P-','STRAP', 0], ['STRAP','CH', strapR()],
-      ['CH','BAT', R_BATT], ['R86','R85', R_COIL]
+      ['CH','BAT', R_BATT], ['R86','R85', R_COIL],
+      ['ECU_CMD','ECU_GND', R_COIL], ['ECU_FEED','R87', 0]
     ];
     const adj = {};
     const add = (x,y,r)=>{ (adj[x]=adj[x]||[]).push([y,r]); (adj[y]=adj[y]||[]).push([x,r]); };
@@ -609,6 +628,31 @@
   }
   document.querySelectorAll('.comp').forEach(e=>e.addEventListener('click', ()=> showComp(e.dataset.comp)));
 
+  // ---------- break-out box ----------
+  const BOB_PINS = [
+    {key:'ECU_CMD', label:'أمر الطرمبة 86'},
+    {key:'ECU_GND', label:'أرضي الكنترول 85'},
+    {key:'ECU_FEED', label:'تغذية الطرمبة 87'}
+  ];
+  state.bob = false;
+
+  function paintBob(){
+    const box = $('bobpins'), btn = $('bobBtn'), st = $('bobState');
+    box.hidden = !state.bob;
+    btn.textContent = state.bob ? 'شيل صندوق التفرّع' : 'ركّب صندوق التفرّع';
+    btn.classList.toggle('on', state.bob);
+    st.textContent = state.bob
+      ? 'مركّب — دوس على أي طرف تحط عليه الطرف المختار'
+      : 'مش مركّب — أطراف الكنترول مش متاحة للقياس';
+    if (!state.bob) return;
+    box.innerHTML = BOB_PINS.map(b=>{
+      const cls = state.red===b.key ? ' hot' : (state.black===b.key ? ' cold' : '');
+      return '<button class="bobpin'+cls+'" data-bob="'+b.key+'" type="button">'+b.label+'</button>';
+    }).join('');
+    box.querySelectorAll('[data-bob]').forEach(el=>el.addEventListener('click', ()=>{ attach(state.selected, el.dataset.bob); paintBob(); }));
+  }
+  $('bobBtn').addEventListener('click', ()=>{ state.bob = !state.bob; paintBob(); paintPins(); paintMeter(); });
+
   // ---------- oscilloscope ----------
   const sc = { vd:5, td:5, ac:false, run:true, t0:performance.now() };
   const cv = document.getElementById('scope'), cx = cv.getContext('2d');
@@ -687,7 +731,7 @@
 
   (function loop(){ drawScope(); requestAnimationFrame(loop); })();
 
-  paintLevels(); paintPins(); paintMeter(); paintScan(); paintParts();
+  paintLevels(); paintBob(); paintPins(); paintMeter(); paintScan(); paintParts();
 })();
 </script>
 </body>
