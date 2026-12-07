@@ -174,9 +174,12 @@ export function buildEngine(root) {
     const rodTop = 4.2, rodLen = 14.0;
     add(root, box(2.6, rodLen, 1.6), M.steel, [x, PIN_Y + oy + rodLen / 2 + 1.5, 0], { id: 'rod' + i, ar: 'بيل ' + (i + 1), en: 'Connecting rod ' + (i + 1), explode: [0, 4, 0], group: 'rods', torque: 'مسمار البيل: 30 N·m ثم 90°' });
     add(root, cyl(3.4, 3.2), M.steel, [x, PIN_Y + oy, 0], { rot: [0, 0, Math.PI / 2], id: 'bigend' + i, ar: 'رأس البيل الكبير ' + (i + 1), en: 'Big end ' + (i + 1), explode: [0, 4, 0], group: 'rods' });
+    add(root, box(3.0, 1.5, 3.6), M.steel, [x, PIN_Y + oy - 1.6, 0], { id: 'rodcap' + i, ar: 'غطا رأس البيل ' + (i + 1), en: 'Rod cap ' + (i + 1), explode: [0, 4, 0], group: 'rods', torque: 'مسمار البيل: 30 N·m ثم 90°' });
     add(root, cyl(1.5, 3.0), M.steel, [x, PIN_Y + oy + rodLen + 2, 0], { rot: [0, 0, Math.PI / 2], id: 'smallend' + i, ar: 'رأس البيل الصغير ' + (i + 1), en: 'Small end ' + (i + 1), explode: [0, 4, 0], group: 'rods' });
     const py = PIN_Y + oy + rodLen + 6.5;
     add(root, cyl(BORE - 0.1, 5.0), M.piston, [x, py, 0], { id: 'piston' + i, ar: 'بستم ' + (i + 1), en: 'Piston ' + (i + 1), explode: [0, 12, 0], group: 'pistons', torque: 'البستم مشدود على البيل بمسمار البيل' });
+    add(root, cyl(BORE - 0.5, 0.55), M.piston, [x, py + 2.35, 0], { id: 'crown' + i, ar: 'قمة البستم ' + (i + 1), en: 'Piston crown ' + (i + 1), explode: [0, 12, 0], group: 'pistons' });
+    add(root, cyl(BORE - 0.45, 2.9), M.piston, [x, py - 3.3, 0], { id: 'skirt' + i, ar: 'تنورة البستم ' + (i + 1), en: 'Piston skirt ' + (i + 1), explode: [0, 12, 0], group: 'pistons' });
     for (const [k, dy] of [[1, 1.9], [2, 1.3], [3, 0.7]]) {
       add(root, new THREE.TorusGeometry(BORE - 0.12, 0.12, 8, 40), M.ring, [x, py + dy - 1.2, 0], { rot: [Math.PI / 2, 0, 0], id: 'ring' + i + k, ar: 'حلقة بستم ' + k, en: 'Piston ring ' + k, explode: [0, 13, 0], group: 'pistons' });
     }
@@ -243,6 +246,7 @@ export function buildEngine(root) {
     const x = -15 + (i % 4) * 10, z = (i < 4 ? -6.4 : 6.4);
     bolt(root, [x, DECK + 15.9, z], 'y', { id: 'coverbolt' + i, ar: 'مسمار غطا كامات', torque: '10 N·m', seq: (i % 4) + 1, r: 0.45, len: 1.1, step: 7 });
   }
+  add(root, cyl(2.3, 1.5, 28), M.plastic, [11, DECK + 16.1, 0], { id: 'oilcap', ar: 'غطا فتحة الزيت', en: 'Oil filler cap', explode: [0, 30, 0], group: 'cover', torque: 'غطا الزيت: بيتلف بالإيد' });
   for (let i = 0; i < 5; i++) {                    // machined ribs across the cam cover
     add(root, box(34, 0.5, 1.0), M.plastic, [0, DECK + 15.4, -6 + i * 3], { id: 'coverrib' + i, ar: 'نتوء غطا الكامات', en: 'Cam cover rib', explode: [0, 30, 0], group: 'cover' });
   }
@@ -268,11 +272,12 @@ export function buildEngine(root) {
     const pz = Math.cos(ang) * 8.4;
     linkPts.push(new THREE.Vector3(px, Math.max(-6, py), pz));
   }
-  for (let i = 0; i < 40; i++) {
-    const t = i / 40, a = t * Math.PI * 2;
-    const y = Math.sin(a) * (DECK + 8) * 0.5;
-    const z = Math.cos(a) * 8.6;
-    add(root, box(0.9, 1.1, 1.3), M.steel, [-19.6, y, z], { id: 'link' + i, ar: 'لينك سير التوقيت', en: 'Timing chain link', explode: [-5, 0, 0], group: 'timing', torque: 'سير التوقيت بيتشد بضابط الشد — مفيش عزم مسامير' });
+  for (let i = 0; i < 64; i++) {                    // chain links around both sprockets
+    const t = i / 64, a = t * Math.PI * 2;
+    const y = 10.2 + Math.sin(a) * 10.6;
+    const z = Math.cos(a) * 7.0;
+    const m2 = add(root, box(0.7, 1.5, 0.9), M.steel, [-19.6, y, z], { id: 'link' + i, ar: 'لينك سير التوقيت', en: 'Timing chain link', explode: [-5, 0, 0], group: 'timing', torque: 'سير التوقيت بيتشد بضابط الشد — مفيش عزم مسامير' });
+    m2.rotation.x = i % 2 ? Math.PI / 2 : 0;
   }
   add(root, box(2.4, 5.0, 2.4), M.aluCast, [-19.6, 2.0, 9.2], { id: 'tensioner', ar: 'ضابط شد السير', en: 'Chain tensioner', explode: [-5, 1, 5], group: 'timing', torque: 'مسمار الشداد: 25 N·m' });
   add(root, box(2.4, 5.0, 2.4), M.aluCast, [-19.6, 2.0, -9.2], { id: 'guide', ar: 'دليل السير', en: 'Chain guide', explode: [-5, 1, -5], group: 'timing', torque: 'مسمار الدليل: 25 N·m' });
@@ -494,6 +499,37 @@ export function mount(host) {
   function setK(nk) { k = Math.max(0, Math.min(MAXSTEP, nk)); applyExplode(); fitView(false); }
   slider.oninput = () => { k = parseFloat(slider.value); applyExplode(); };
 
+  const seqWrap = css(document.createElement('div'), {
+    position: 'absolute', inset: '0', pointerEvents: 'none', display: 'none', zIndex: 4 });
+  canvasWrap.appendChild(seqWrap);
+  let seqOn = false;
+  const seqLabels = new Map();
+  btn('أرقام المسامير', () => {
+    seqOn = !seqOn;
+    seqWrap.style.display = seqOn ? 'block' : 'none';
+    if (!seqOn) for (const d of seqLabels.values()) d.style.display = 'none';
+  });
+  function drawSeq() {
+    if (!seqOn) return;
+    const r0 = renderer.domElement.getBoundingClientRect();
+    let shown = 0;
+    for (const m of FASTENERS) {
+      if (shown >= 60) break;
+      let d = seqLabels.get(m);
+      if (!d) {
+        d = css(document.createElement('div'), {
+          position: 'absolute', font: '10px/1 system-ui, sans-serif', color: '#0a0e13',
+          background: '#ffc23d', borderRadius: '7px', padding: '2px 4px', transform: 'translate(-50%,-50%)' });
+        seqWrap.appendChild(d); seqLabels.set(m, d);
+      }
+      const p = m.getWorldPosition(new THREE.Vector3()).project(camera);
+      d.textContent = String(m.userData.seq);
+      d.style.left = ((p.x * 0.5 + 0.5) * r0.width) + 'px';
+      d.style.top = ((-p.y * 0.5 + 0.5) * r0.height) + 'px';
+      d.style.display = p.z > 1 ? 'none' : 'block';
+      shown++;
+    }
+  }
   btn('فك خطوة', () => setK(Math.floor(k + 0.001) + 1));
   btn('ركّب خطوة', () => setK(Math.ceil(k - 0.001) - 1));
   btn('فك تلقائي', () => { playing = true; dir = 1; });
@@ -565,6 +601,7 @@ export function mount(host) {
       controls.target.lerpVectors(camTween.fromTgt, camTween.toTgt, e2);
       if (camTween.t >= 1) camTween = null;
     }
+    drawSeq();
     if (sel) { glow.material.opacity = 0.09 + 0.05 * Math.sin(performance.now() / 260); }
     controls.update();
     renderer.render(scene, camera);
