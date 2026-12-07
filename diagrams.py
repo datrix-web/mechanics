@@ -1315,3 +1315,55 @@ def ac_pressures():
 
 
 DIAGRAMS["ac_pressures"] = ac_pressures()
+
+# ---------- 28. suspension angles and tyre wear ----------
+def susp_angles():
+    o = ['<svg viewBox="0 0 900 420" role="img" aria-label="زوايا العجل الأربعة ووين بياكل الكاوتش" style="direction:ltr">', defs("sa")]
+    cards = [(30, 52, 0), (460, 52, 1), (30, 224, 2), (460, 224, 3)]
+    for x, y, i in cards:
+        o.append(f'<rect x="{x}" y="{y}" width="410" height="152" rx="12" class="box"/>')
+        ox, oy = x, y
+        cx = ox + 262
+
+        if i == 0:  # camber, front view
+            o.append(f'<path d="M{ox+80} {oy+34} V{oy+128}" stroke="rgba(120,180,255,.3)" stroke-width="1.2" stroke-dasharray="5 5"/>')
+            o.append(f'<g transform="rotate(10 {ox+80} {oy+82})"><rect x="{ox+64}" y="{oy+38}" width="32" height="88" rx="7" fill="#12202f" stroke="#19c6ff" stroke-width="1.6"/>'
+                     f'<rect x="{ox+90}" y="{oy+44}" width="6" height="76" rx="2" fill="rgba(255,86,86,.85)"/></g>')
+            o.append(txt(cx, oy+34, "Camber · ميل العجلة (منظر أمامي)", cls="svg-lbl", size="13"))
+            o.append(txt(cx, oy+66, "الكاوتش بياكل من ناحية واحدة", cls="svg-sm"))
+            o.append(txt(cx, oy+92, "والدركسيون بيسحب ناحية", cls="svg-sm"))
+            o.append(txt(cx, oy+122, "السبب: وصلة، رمان، أو خبطة رصيف", cls="svg-sm"))
+        elif i == 1:  # toe, top view
+            o.append(f'<g transform="rotate(-6 {ox+44} {oy+82})"><rect x="{ox+30}" y="{oy+40}" width="26" height="84" rx="6" fill="#12202f" stroke="#ffb648" stroke-width="1.6"/></g>')
+            o.append(f'<g transform="rotate(6 {ox+132} {oy+82})"><rect x="{ox+118}" y="{oy+40}" width="26" height="84" rx="6" fill="#12202f" stroke="#ffb648" stroke-width="1.6"/></g>')
+            o.append(f'<path d="M{ox+62} {oy+56} H{ox+92}" class="ln-w" marker-end="url(#awsa)"/>')
+            o.append(f'<path d="M{ox+118} {oy+56} H{ox+88}" class="ln-w" marker-end="url(#awsa)"/>')
+            o.append(f'<path d="M{ox+46} {oy+104} H{ox+130}" stroke="rgba(120,180,255,.28)" stroke-width="1.2" stroke-dasharray="5 5"/>')
+            o.append(txt(cx, oy+34, "Toe · اتجاه العجلة (منظر من فوق)", cls="svg-lbl", size="13"))
+            o.append(txt(cx, oy+66, "أكل «مسنن» على عرض الكاوتش", cls="svg-sm"))
+            o.append(txt(cx, oy+92, "وثبات وحش على السرعة", cls="svg-sm"))
+            o.append(txt(cx, oy+122, "ضبط زوايا بيحلها في نص ساعة", cls="svg-sm"))
+        elif i == 2:  # caster, side view
+            o.append(f'<circle cx="{ox+86}" cy="{oy+92}" r="24" fill="#12202f" stroke="#19c6ff" stroke-width="1.6"/>')
+            o.append(f'<path d="M{ox+86} {oy+18} V{oy+120}" stroke="rgba(120,180,255,.3)" stroke-width="1.2" stroke-dasharray="5 5"/>')
+            o.append(f'<path d="M{ox+70} {oy+24} L{ox+82} {oy+88}" class="ln-a" marker-end="url(#arsa)"/>')
+            o.append(txt(cx, oy+34, "Caster · ميل محور التوجيه (جانبي)", cls="svg-lbl", size="13"))
+            o.append(txt(cx, oy+66, "الدركسيون مش بيرجع لوحده", cls="svg-sm"))
+            o.append(txt(cx, oy+92, "أو تقيل في اللف عند الركن", cls="svg-sm"))
+            o.append(txt(cx, oy+122, "السبب: تيل الدركسيون أو الطرمبة", cls="svg-sm"))
+        else:  # thrust angle, top view
+            o.append(f'<rect x="{ox+46}" y="{oy+30}" width="80" height="100" rx="10" fill="#0b1522" stroke="rgba(120,180,255,.35)" stroke-width="1.4"/>')
+            o.append(f'<path d="M{ox+86} {oy+36} V{oy+124}" stroke="rgba(120,180,255,.25)" stroke-width="1.2" stroke-dasharray="4 4"/>')
+            o.append(f'<path d="M{ox+44} {oy+118} L{ox+130} {oy+102}" stroke="rgba(255,86,86,.9)" stroke-width="3" stroke-linecap="round"/>')
+            o.append(txt(cx, oy+34, "Thrust angle · اتجاه المحور الخلفي", cls="svg-lbl", size="13"))
+            o.append(txt(cx, oy+66, "العربية ماشية «بالعرض»", cls="svg-sm"))
+            o.append(txt(cx, oy+92, "والدركسيون مايل وهي على المستقيم", cls="svg-sm"))
+            o.append(txt(cx, oy+122, "السبب: خبطة في المحور الخلفي أو الشاسيه", cls="svg-sm"))
+
+    o.append('<rect x="30" y="386" width="840" height="30" rx="8" class="box-g"/>')
+    o.append(txt(450, 406, "الضبط بعد التأكد إن مفيش بوش في الوصلات — ضبط زوايا على وصلة مخلوعة فلوس على الأرض.", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["susp_angles"] = susp_angles()
