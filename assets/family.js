@@ -343,9 +343,9 @@ export function buildFamily(src, spec, opts = {}){
           x.opacity = 0.92;
           x.depthWrite = true;
           if (x.color) x.color.setHex(0x0a1016);
-          if (x.roughness != null) x.roughness = 0.12;
-          if (x.metalness != null) x.metalness = 0.35;
-          if (x.envMapIntensity != null) x.envMapIntensity = 1.0;
+          if (x.roughness != null) x.roughness = 0.30;
+          if (x.metalness != null) x.metalness = 0.10;
+          if (x.envMapIntensity != null) x.envMapIntensity = 0.10;   // a dark tint, not a mirror of the studio
           x.side = THREE.DoubleSide;
         });
       });
