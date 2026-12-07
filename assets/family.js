@@ -261,7 +261,8 @@ export function buildFamily(src, spec, opts = {}){
                          opts.source.materials && opts.source.materials.headlamp,
                          opts.source.materials && opts.source.materials.taillamp].filter(Boolean);
       const om = Array.isArray(o.material) ? o.material : [o.material];
-      if (om.some(x => x && keepNames.indexOf(x.name) >= 0) || /window/i.test(o.name || '')) return;
+      const inWin = (n) => { let q = n, hit = false; while (q && q !== wrap){ if (/window|glass/i.test(q.name || '')){ hit = true; break; } q = q.parent; } return hit; };
+      if (om.some(x => x && keepNames.indexOf(x.name) >= 0) || inWin(o)) return;
       if (b.min.x < bBox.min.x - m || b.max.x > bBox.max.x + m ||
           b.min.y < bBox.min.y - my || b.max.y > bBox.max.y + my ||
           b.min.z < bBox.min.z - m || b.max.z > bBox.max.z + m) loose.push(o);
@@ -334,7 +335,8 @@ export function buildFamily(src, spec, opts = {}){
       wrap.traverse(o => {
         if (!o.isMesh || !o.material) return;
         const mm = Array.isArray(o.material) ? o.material : [o.material];
-        if (!mm.some(x => x && x.name === gName) && !/window/i.test(o.name || '')) return;   // the windscreen wears a second material of its own
+        const inWin2 = (n) => { let q = n, hit = false; while (q && q !== wrap){ if (/window|glass/i.test(q.name || '')){ hit = true; break; } q = q.parent; } return hit; };
+        if (!mm.some(x => x && x.name === gName) && !inWin2(o)) return;   // the windscreen wears a second material of its own
         mm.forEach(x => {
           if (!x) return;
           x.clippingPlanes = planes;
