@@ -1367,3 +1367,35 @@ def susp_angles():
 
 
 DIAGRAMS["susp_angles"] = susp_angles()
+
+# ---------- 29. which scanner do you actually need ----------
+def scanner_choice():
+    o = ['<svg viewBox="0 0 900 420" role="img" aria-label="إمتى القارئ الرخيص كفاية وإمتى تحتاج جهاز أكبر" style="direction:ltr">', defs("sc")]
+    rows = [
+        (30, "لمبة المحرك منوّرة والعربية بتشتغل؟",
+             "قارئ OBD2 بسيط كفاية", "الكود + freeze frame + trims — 70% من مشاكل المحرك", "box-g"),
+        (130, "العرض في ABS أو إيرباج أو تكييف أو عدادات؟",
+             "محتاج جهاز يقرا الوحدة نفسها", "القارئ الرخيص مش هيشوف الوحدة أصلًا", "box-w"),
+        (230, "هتعمل coding أو برمجة مفاتيح أو معايرة؟",
+             "جهاز احترافي أو جهاز وكيل", "وده اللي بيتدفع فيه فلوس — مش للقراءة", "box-a"),
+    ]
+    for y, q, res, why, cls in rows:
+        o.append(f'<rect x="470" y="{y}" width="400" height="76" rx="12" class="box"/>')
+        o.append(txt(670, y + 30, q, cls="svg-lbl", size="12"))
+        o.append(txt(450, y + 24, "لو آه", cls="svg-sm"))
+        o.append(f'<path d="M462 {y+38} H438" class="ln" stroke="#19c6ff" stroke-width="2" marker-end="url(#arsc)"/>')
+        o.append(f'<rect x="30" y="{y}" width="400" height="76" rx="12" class="{cls}"/>')
+        o.append(txt(230, y + 30, res, cls="svg-lbl", size="12.5"))
+        o.append(txt(230, y + 56, why, cls="svg-sm"))
+
+    o.append('<rect x="30" y="330" width="400" height="76" rx="12" class="box"/>')
+    o.append(txt(230, 358, "الأرقام بتتغير بشكل غير منطقي؟", cls="svg-lbl", size="12"))
+    o.append(txt(230, 384, "شك في الجهاز المقلد (ELM327) قبل العربية", cls="svg-sm"))
+    o.append('<rect x="470" y="330" width="400" height="76" rx="12" class="box-g"/>')
+    o.append(txt(670, 358, "الجهاز بيديك أرقام، مش سبب", cls="svg-lbl", size="12"))
+    o.append(txt(670, 384, "نفس الكود + فيزياء مختلفة = سبب مختلف", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["scanner_choice"] = scanner_choice()
