@@ -162,7 +162,9 @@ export function buildFamily(src, spec, opts = {}){
   // a per-family size correction to fill the opening like the real thing
   const WHEEL_BOOST = { van: 1.30, pickup: 1.22 };
   const k = sy * (WHEEL_BOOST[spec.body] || 1);
-  const halfTrack = (spec.track ? spec.track / 1000 : spec.W * 0.86) / 2;
+  // spec.track arrives in metres from the sim and in millimetres from the older callers: accept both
+  const _track = spec.track ? (spec.track > 20 ? spec.track / 1000 : spec.track) : spec.W * 0.86;
+  const halfTrack = _track / 2;
   Object.keys(wheelNodes).forEach(kk => {
     const node = wheelNodes[kk];
     const ws = wheelSize[kk] || { r: 0.33, w: 0.24 };
