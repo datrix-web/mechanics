@@ -568,7 +568,7 @@ function setShellFade(on){
           shellGhost.push([m, m.transparent, m.opacity, m.depthWrite, m.side]);
           m.userData.__ghost = true;
           m.transparent = true;
-          m.opacity = (key === 'glass') ? 0.12 : (key === 'interior' ? 0.06 : 0.10);
+          m.opacity = (key === 'glass') ? 0.10 : (key === 'interior' ? 0.035 : 0.115);
           m.depthWrite = false;
           m.side = THREE.FrontSide;
         });
@@ -615,7 +615,6 @@ function isolateInner(k){
   // a sealed shell hides the bay from every outside angle, so the engine view fades the body instead
   setShellFade(k === 'engine');
   bayLight.visible = false;
-  setFloorDull(k === 'engine');
   if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   liftRig.visible = false;
   const p = current.parts[k];
