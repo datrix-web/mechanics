@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المحرك بيرجّ: تشخيص الـmisfire — ENG:Datrix</title>
+<meta name="description" content="من الكود لأسطوانة واحدة: تبديل الكويل، قراءة عداد الـmisfire، اختبار الضغط والتسريب، والفرق بين رجّة إشعال ورجّة ميكانيكية.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="المحرك بيرجّ: تشخيص الـmisfire — ENG:Datrix">
+<meta property="og:description" content="من الكود لأسطوانة واحدة: تبديل الكويل، قراءة عداد الـmisfire، اختبار الضغط والتسريب، والفرق بين رجّة إشعال ورجّة ميكانيكية.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../path/">ابدأ من الصفر</a><a href="../cars/">العربيات</a><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/" class="on">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap lesson">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../faults/">الأعطال والحلول</a> / <span>المحرك بيرجّ: تشخيص الـmisfire</span></div>
+<div class="lesson-grid">
+<article>
+<h1>المحرك بيرجّ: تشخيص الـmisfire</h1>
+<p class="sub">من الكود لأسطوانة واحدة: تبديل الكويل، قراءة عداد الـmisfire، اختبار الضغط والتسريب، والفرق بين رجّة إشعال ورجّة ميكانيكية.</p>
+<div class="tags"><span>متوسط</span><span>14 دقيقة قراءة</span></div>
+
+
+<div class="prose"><h2 id="idea">الفكرة في سطر</h2>
+<p>الرجّة معناها أسطوانة مش بتولّع في وقتها. الكمبيوتر بيحس بيها من سرعة الكرنك: كل أسطوانة لما تولّع بتزود سرعة الكرنك لحظة، والكمبيوتر بيقيس الفرق بين النبضات ويسميه misfire. عشان كده هو بيقدر يقولك أسطوانة رقم كام، وده أهم رقم عندك.</p>
+<h2 id="numbers">الأرقام اللي بتحكم</h2>
+<table><thead><tr><th>الحالة</th><th>القراءة</th><th>المعنى</th></tr></thead><tbody><tr><td>misfire متقطع</td><td>أقل من 5% في 1000 لفة</td><td>بداية مشكلة: بوجيه أو كويل بيبدأ</td></tr><tr><td>misfire واضح</td><td>10-30% في أسطوانة واحدة</td><td>أسطوانة بتفوت بانتظام</td></tr><tr><td>misfire خطر</td><td>أكتر من 30% أو فلاش للمبة</td><td>وقّف العربية: بنزين غير محترق بيحرق الكاتاليزر</td></tr><tr><td>ضغط أسطوانة سليم</td><td>10-14 بار</td><td>الفرق بين أعلى وأقل أسطوانة أقل من 10%</td></tr><tr><td>ضغط منخفض</td><td>أقل من 8 بار</td><td>شنبر أو صمام أو وش مسلّخ</td></tr></tbody></table>
+<h2 id="order">الترتيب في التشخيص</h2>
+<ol><li>اقرا الأكواد: P0300 عشوائي، P0301 أسطوانة 1، P0302 أسطوانة 2، وهكذا. الكود بيقول الأسطوانة، مش السبب.</li><li>اقرا عداد الـmisfire لكل أسطوانة في البيانات الحية. لو أسطوانة واحدة بس، ابدأ بيها.</li><li>بدّل الكويل بين الأسطوانة المشكلة وأسطوانة سليمة. لو العداد اتنقل مع الكويل، الكويل هو السبب.</li><li>لو العداد ما اتنقلش، بدّل البوجيه. لو لسه، المشكلة في الأسطوانة نفسها.</li><li>قيس الضغط: ضغط منخفض في أسطوانة واحدة = عطل ميكانيكي (صمام أو شنبر).</li><li>اختبار التسريب: حط هوا في الأسطوانة عند TDC واسمع من فين بينزل — من العادم (صمام عادم)، من السحب (صمام سحب)، من الكارتير (شنبر).</li><li>افحص البخاخ: مقاومة الملف 12-16 أوم عادة، وإشارة النبض بأوسيلوسكوب أو بلمبة LED.</li></ol>
+<h2 id="causes">أسباب متكررة</h2>
+<ul><li><strong>كويل ضعيف:</strong> الأشهر في المحركات الحديثة، خصوصًا مع حرارة الحوض. بيبدأ يفوّت تحت الحمل.</li><li><strong>بوجيه بمسافة غلط:</strong> المسافة عادة 0.8-1.1 مم حسب الموديل. مسافة كبيرة بتحتاج فولت أعلى والكويل بيفشل.</li><li><strong>بخاخ مسدود أو بيسيل:</strong> خليط فقير أو غني في أسطوانة واحدة، والـfuel trim بيبان متأثر.</li><li><strong>تسريب هوا من مانيفولد السحب:</strong> بيدي خليط فقير في أسطوانة قريبة من التسريب.</li><li><strong>ضغط منخفض:</strong> صمام محروق أو شنبر متآكل. مش بيتحل بقطع كهربا.</li><li><strong>ضغط بنزين ضعيف:</strong> بيعمل رجّة تحت الحمل مش على السلانسيه.</li></ul>
+<div class="callout warn"><b class="t">خد بالك</b>لمبة المحرك اللي بتفلش (بتقطع) وقت الرجّة معناها وقف فوري: البنزين اللي مش بيحترق بينزل في العادم وبيحرق الكاتاليزر في دقايق. الرجّة العادية الثابتة أقل خطورة لكن مش أقل ضرر على المدى الطويل.</div>
+<div class="callout key"><b class="t">الخلاصة</b>الكود بيقول الأسطوانة، والعداد بيأكد، وتبديل الكويل والبوجيه بيفصل بين كهربا وميكانيكا. ضغط منخفض = فك، مش قطع.</div></div>
+<div class="pager"><a href="../new-diagnostic-method/"><span>الدرس السابق</span><b>منهج التشخيص: ست خطوات بتوفر قطع غيار</b></a><a class="next" href="../new-parasitic-draw/"><span>الدرس التالي</span><b>البطارية بتفضى كل يوم: التيار السارق</b></a></div>
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b><a href="#idea">الفكرة في سطر</a><a href="#numbers">الأرقام اللي بتحكم</a><a href="#order">الترتيب في التشخيص</a><a href="#causes">أسباب متكررة</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات: ستة أجسام مرخّصة CC0 1.0 من tevy.dev، واحد لكل عائلة (سيدان، هاتشباك، SUV، بيك أب، كوبيه، فان). كل موديل بياخد جسم عيلته ومتحجّم على طوله وعرضه وارتفاعه وقاعدة عجلاته الحقيقية، فهو مش سكان مصنع ولا نسخة مطابقة للموديل.</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js?v=5" defer></script>
+<script src="../assets/motion.js" defer></script>
+</body></html>
