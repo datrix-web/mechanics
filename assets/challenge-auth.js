@@ -1,5 +1,5 @@
 // Sign-in strip + global board for the fault challenge. Signed-out visitors keep everything local.
-import { auth, db, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from "./fb.js?v=1";
+import { auth, db, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from "./fb.js?v=1";
 
 let user = null;
 const $ = (id) => document.getElementById(id);
@@ -17,7 +17,7 @@ function paintAuth() {
     box.innerHTML = '<span class="who">التقدم والترتيب العالمي بيحتاجوا تسجيل. كل حاجة تانية شغالة من غير حساب.</span>' +
       '<button class="tbtn" id="siBtn">سجّل بجوجل</button>';
     $("siBtn").onclick = async () => {
-      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+      try { await signInWithRedirect(auth, new GoogleAuthProvider()); }
       catch (e) { box.insertAdjacentHTML("beforeend", '<span class="err">التسجيل مكملش: ' + esc(e.code || e.message) + '</span>'); }
     };
   }
@@ -58,5 +58,6 @@ window.__engOnScore = async function (score, level) {
   }
 };
 
+getRedirectResult(auth).catch((e) => { console.warn("redirect result", e.code || e.message); });
 onAuthStateChanged(auth, (u) => { user = u; paintAuth(); paintBoard(); });
 paintAuth();
