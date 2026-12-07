@@ -436,7 +436,6 @@ function isolate(k){
   if (selected === k && document.getElementById('pc').classList.contains('show')) return;
   // never hide the rest of the car: a floating part in empty space tells nobody anything
   Object.values(current.parts).forEach(p => { p.obj.visible = true; });
-  if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   const p = current.parts[k];
   // a part that repeats on all four corners shows the instance nearest the camera
   let best = null, bestD = Infinity;
@@ -449,17 +448,9 @@ function isolate(k){
     if (d < bestD){ bestD = d; best = cc; }
   });
   if (!best){ const bb = new THREE.Box3().setFromObject(p.obj); best = bb.getCenter(new THREE.Vector3()); }
-  let carBB = new THREE.Box3().setFromObject(current.car);
-  let carC = carBB.getCenter(new THREE.Vector3());
-  let carSize = carBB.getSize(new THREE.Vector3());
-  // a part under the floor is invisible from any normal angle: raise the car like a lift and look up at it
-  const lowPart = best.y < carC.y - 0.2;
-  if (lowPart && current.car){
-    current.car.position.y = 0.55;
-    best.y += 0.55; carC.y += 0.55;
-    carBB = new THREE.Box3().setFromObject(current.car);
-    carSize = carBB.getSize(new THREE.Vector3());
-  }
+  const carBB = new THREE.Box3().setFromObject(current.car);
+  const carC = carBB.getCenter(new THREE.Vector3());
+  const carSize = carBB.getSize(new THREE.Vector3());
   // three-quarter view: aim at the part, pull back far enough that the whole car stays in frame
   // always a three-quarter view from outside: a part in the middle of the car still gets a side
   const horiz = new THREE.Vector3(best.x - carC.x, 0, best.z - carC.z);
@@ -468,9 +459,9 @@ function isolate(k){
   // bias to the side so even a front or rear part is seen from a true three-quarter corner
   const side = new THREE.Vector3(horiz.z, 0, -horiz.x);
   // a part that lives under the car needs a low camera, otherwise the body hides it
-  const ey = lowPart ? -0.12 : 0.62;
+  const ey = best.y < carC.y - 0.2 ? 0.12 : 0.62;
   const dir = new THREE.Vector3(horiz.x * 0.68 + side.x * 0.55, ey, horiz.z * 0.68 + side.z * 0.55).normalize();
-  const dist = carSize.length() * (lowPart ? 1.45 : 1.3);
+  const dist = carSize.length() * 1.3;
   controls.target.copy(best);
   camera.position.copy(best).add(dir.multiplyScalar(dist));
   highlightPart(p);
@@ -489,7 +480,7 @@ function isolate(k){
   selected = k;
 }
 
-document.getElementById('pcx').onclick = () => { hidePanel(); selected = null; if (current && current.car) current.car.position.y = 0; controls.target.set(0,0.7,0); };
+document.getElementById('pcx').onclick = () => { hidePanel(); selected = null; controls.target.set(0,0.7,0); };
 let camSaved = null;
 document.getElementById('explode').oninput = (e) => {
   exploded = e.target.value / 100 * 0.55;
