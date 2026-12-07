@@ -635,8 +635,8 @@ function setEngineLook(on){
       scene.traverse(o => { if (o.isLight) engineLights.push([o, o.intensity]); });
     }
     engineLights.forEach(([l, i]) => {
-      if (l.isAmbientLight) l.intensity = i * 1.25;
-      else if (l.isHemisphereLight) l.intensity = i * 1.00;
+      if (l.isAmbientLight) l.intensity = i * 1.70;
+      else if (l.isHemisphereLight) l.intensity = i * 1.25;
       else if (l.isDirectionalLight){
         // the blue rim and fill lights are what turned the flat plates into pale sheeting:
         // in the engine view the bay is lit like a workshop, by the key light alone
@@ -648,11 +648,11 @@ function setEngineLook(on){
     const ep = current.parts.engine ? new THREE.Box3().setFromObject(current.parts.engine.obj) : null;
     const ec = ep ? ep.getCenter(new THREE.Vector3()) : new THREE.Vector3(1.1, 0.7, 0);
     bayLight.position.set(ec.x, (ep ? ep.max.y : 1.1) + 0.55, ec.z);
-    bayLight.intensity = 2.6;
+    bayLight.intensity = 2.8;
     bayLight.distance = 5.0;
     bayLight.visible = true;
     if (engineExposure === null) engineExposure = renderer.toneMappingExposure;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.00;
   } else {
     engineLook.forEach(([m, e, r, c]) => {
       if (e != null) m.envMapIntensity = e;
