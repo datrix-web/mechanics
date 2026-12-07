@@ -315,7 +315,7 @@ def main():
         title = f"{mk['ar']} {m['ar']} — {SITE}"
         (d / "index.html").write_text(
             head(title, f"مواصفات {mk['ar']} {m['ar']} {m['year']} وأرقامها، ومجسم 3D بأبعادها.", "../../", "cars")
-            + nav("cars", "../../") + carmod.model_page(mk, m, head, nav, footer) + footer("../../"), encoding="utf-8")
+            + nav("cars", "../../") + carmod.model_page(mk, m, head, nav, footer, "../../") + footer("../../"), encoding="utf-8")
     # sitemap
     urls = [f"{SITE_URL}/"] + [f"{SITE_URL}/{l['slug']}/" for l in LESSONS] + [f"{SITE_URL}/{s['id']}/" for s in SECTIONS]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
