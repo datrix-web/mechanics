@@ -98,7 +98,7 @@ section{padding:52px 0}
 .row.disabled{opacity:.55;pointer-events:none}
 
 /* lesson page */
-.lesson{padding:34px 0 70px}
+.lesson{padding-block:34px 70px}
 .crumb{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
 .crumb a:hover{color:var(--acc3)}
 .lesson-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:34px;align-items:start}
