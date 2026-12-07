@@ -556,9 +556,22 @@ function isolate(k){
 // the shell stays on as a translucent body: a bare chassis reads as a go-kart frame, not a car.
 // The bay shows through the body, and the body still tells you which car you are looking at.
 const shellGhost = [];
+let shellClip = null;
 function setShellFade(on){
+  const clip = (m) => { m.clippingPlanes = shellClip ? [shellClip] : null; m.needsUpdate = true; };
   if (on){
     if (shellGhost.length) return;
+    // one diagonal slice across the front-top wedge: everything above the line
+    // 0.6x + 0.8y = c is cut, which is the bonnet skin over the bay and nothing else
+    if (current.parts.engine){
+      const eb = new THREE.Box3().setFromObject(current.parts.engine.obj);
+      if (!eb.isEmpty()){
+        const n = new THREE.Vector3(-0.6, -0.8, 0).normalize();
+        const c = 0.6 * (eb.max.x + 0.04) + 0.8 * (eb.max.y + 0.05);
+        shellClip = new THREE.Plane(new THREE.Vector3(-0.6, -0.8, 0), c);
+        if (renderer) renderer.localClippingEnabled = true;
+      }
+    }
     ['body', 'roof', 'doors', 'trunk', 'glass'].forEach(key => {
       const p = current.parts[key]; if (!p) return;
       p.obj.traverse(o => {
@@ -569,17 +582,20 @@ function setShellFade(on){
           shellGhost.push([m, m.transparent, m.opacity, m.depthWrite, m.side]);
           m.userData.__ghost = true;
           m.transparent = true;
-          m.opacity = (key === 'glass') ? 0.10 : (key === 'interior' ? 0.035 : 0.115);
+          m.opacity = (key === 'glass') ? 0.10 : 0.115;
           m.depthWrite = false;
-          m.side = THREE.FrontSide;
+          m.side = THREE.DoubleSide;
+          clip(m);
         });
       });
     });
   } else {
     shellGhost.forEach(([m, t, o, d, sd]) => {
       m.transparent = t; m.opacity = o; m.depthWrite = d; m.side = sd; m.userData.__ghost = false;
+      m.clippingPlanes = null; m.needsUpdate = true;
     });
     shellGhost.length = 0;
+    shellClip = null;
   }
 }
 // the studio floor is glossy enough to mirror the key light: with the body ghosted that reflection
@@ -610,6 +626,7 @@ function isolateInner(k){
   if (k === 'engine' && current.parts.hood) current.parts.hood.obj.visible = false;
   // a sealed shell hides the bay from every outside angle, so the engine view fades the body instead
   setShellFade(k === 'engine');
+  setFloorRough(k === 'engine');
   bayLight.visible = false;
   if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   liftRig.visible = false;
