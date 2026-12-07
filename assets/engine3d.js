@@ -66,19 +66,19 @@ function noiseTexture() {
 const NOISE = noiseTexture();
 
 const M = {
-  iron:   new THREE.MeshPhysicalMaterial({ color: 0xb3aca4, metalness: 0.8, roughness: 0.78, clearcoat: 0.1 }),
-  alu:    new THREE.MeshPhysicalMaterial({ color: 0xc2c6cb, metalness: 0.7, roughness: 0.36, clearcoat: 0.12, clearcoatRoughness: 0.5 }),
-  aluCast:new THREE.MeshPhysicalMaterial({ color: 0xcdd1d6, metalness: 0.62, roughness: 0.72 }),
-  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb6bbc2, metalness: 1.0, roughness: 0.44, clearcoat: 0.04 }),
+  iron:   new THREE.MeshPhysicalMaterial({ color: 0xb9b3ab, metalness: 0.25, roughness: 0.78, clearcoat: 0.1 }),
+  alu:    new THREE.MeshPhysicalMaterial({ color: 0xd6dade, metalness: 0.35, roughness: 0.36, clearcoat: 0.12, clearcoatRoughness: 0.5 }),
+  aluCast:new THREE.MeshPhysicalMaterial({ color: 0xd6dade, metalness: 0.28, roughness: 0.72 }),
+  steel:  new THREE.MeshPhysicalMaterial({ color: 0xcfd4da, metalness: 0.45, roughness: 0.44, clearcoat: 0.04 }),
   chrome: new THREE.MeshPhysicalMaterial({ color: 0xc9cfd6, metalness: 1.0, roughness: 0.22, clearcoat: 0.05 }),
-  piston: new THREE.MeshPhysicalMaterial({ color: 0xc4c9ce, metalness: 1.0, roughness: 0.32 }),
+  piston: new THREE.MeshPhysicalMaterial({ color: 0xd2d7dc, metalness: 0.4, roughness: 0.32 }),
   ring:   new THREE.MeshPhysicalMaterial({ color: 0x2b3038, metalness: 1.0, roughness: 0.3 }),
   copper: new THREE.MeshPhysicalMaterial({ color: 0xb87333, metalness: 1.0, roughness: 0.28 }),
   bolt:   new THREE.MeshPhysicalMaterial({ color: 0x8a939c, metalness: 1.0, roughness: 0.52, clearcoat: 0.02 }),
   gasket: new THREE.MeshStandardMaterial({ color: 0x14171a, metalness: 0.15, roughness: 0.95 }),
   rubber: new THREE.MeshStandardMaterial({ color: 0x0f1114, metalness: 0.0, roughness: 0.95 }),
   plastic:new THREE.MeshStandardMaterial({ color: 0x1d232b, metalness: 0.1, roughness: 0.75 }),
-  cover:  new THREE.MeshPhysicalMaterial({ color: 0xa8adb3, metalness: 0.55, roughness: 0.55 }),
+  cover:  new THREE.MeshPhysicalMaterial({ color: 0xccd1d6, metalness: 0.22, roughness: 0.55 }),
   hot:    new THREE.MeshStandardMaterial({ color: 0x6b5c4e, metalness: 0.6, roughness: 0.88 }),
   oil:    new THREE.MeshStandardMaterial({ color: 0x8a6b2f, metalness: 0.1, roughness: 0.2, transparent: true, opacity: 0.55 }),
 };
@@ -459,7 +459,7 @@ export function mount(host) {
     t.mapping = THREE.EquirectangularReflectionMapping;
     try { scene.environment = pmrem.fromTexture(t, 0.02); } catch (e) { /* keep the room env */ }
   }, undefined, () => { /* keep the room env */ });
-  scene.environmentIntensity = 1.45;
+  scene.environmentIntensity = 1.9;
 
   const camera = new THREE.PerspectiveCamera(38, W() / H(), 0.5, 900);
   camera.position.set(46, 30, 52);
