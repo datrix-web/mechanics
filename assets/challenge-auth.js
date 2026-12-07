@@ -1,5 +1,5 @@
 // Sign-in strip + global board for the fault challenge. Signed-out visitors keep everything local.
-import { auth, db, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from "./fb.js?v=2";
+import { auth, db, GoogleAuthProvider, signInWithCredential, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from "./fb.js?v=3";
 
 let user = null;
 const $ = (id) => document.getElementById(id);
@@ -15,11 +15,8 @@ function paintAuth() {
     $("soBtn").onclick = () => signOut(auth);
   } else {
     box.innerHTML = '<span class="who">التقدم والترتيب العالمي بيحتاجوا تسجيل. كل حاجة تانية شغالة من غير حساب.</span>' +
-      '<button class="tbtn" id="siBtn">سجّل بجوجل</button>';
-    $("siBtn").onclick = async () => {
-      try { await signInWithRedirect(auth, new GoogleAuthProvider()); }
-      catch (e) { box.insertAdjacentHTML("beforeend", '<span class="err">التسجيل مكملش: ' + esc(e.code || e.message) + '</span>'); }
-    };
+      '<span id="gbtn"></span><span class="err" id="gerr"></span>';
+    mountGoogle();
   }
 }
 
@@ -58,6 +55,32 @@ window.__engOnScore = async function (score, level) {
   }
 };
 
+const CLIENT_ID = "38873129497-k26i1s9u2fd8e2p0ar0kkfluke2se1pr.apps.googleusercontent.com";
+function loadGis() {
+  return new Promise((res, rej) => {
+    if (window.google && window.google.accounts && window.google.accounts.id) return res();
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.async = true; s.defer = true; s.onload = res; s.onerror = () => rej(new Error("gsi load failed"));
+    document.head.appendChild(s);
+  });
+}
+async function mountGoogle() {
+  const host = $("gbtn");
+  if (!host) return;
+  try {
+    await loadGis();
+    window.google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      locale: "ar",
+      callback: async (resp) => {
+        try { await signInWithCredential(auth, GoogleAuthProvider.credential(resp.credential)); }
+        catch (e) { $("gerr").textContent = "التسجيل مكملش: " + (e.code || e.message); }
+      }
+    });
+    window.google.accounts.id.renderButton(host, { theme: "filled_black", size: "large", text: "signin_with", shape: "pill", locale: "ar" });
+  } catch (e) { $("gerr").textContent = "زر جوجل مش راضي يحمّل. جرّب تحديث الصفحة."; }
+}
 getRedirectResult(auth).catch((e) => { console.warn("redirect result", e.code || e.message); });
 onAuthStateChanged(auth, (u) => { user = u; paintAuth(); paintBoard(); });
 paintAuth();
