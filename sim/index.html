@@ -321,7 +321,8 @@ document.getElementById('explode').oninput = (e) => {
   if (exploded > 0.001 && !camSaved){
     camSaved = camera.position.clone();
     const t = controls.target;
-    camera.position.copy(t).add(camera.position.clone().sub(t).multiplyScalar(1.34));
+    const off = camera.position.clone().sub(t).multiplyScalar(1.34);
+    camera.position.copy(t).add(off);
   } else if (exploded <= 0.001 && camSaved){
     camera.position.copy(camSaved); camSaved = null;
   }
