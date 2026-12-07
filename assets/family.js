@@ -247,6 +247,13 @@ export function fitShellToProfile(car, wrap, spec, sil, opts = {}){
   const xmap = (x) => xbase(x + dxOf(x));
 
   const fitDiag = { cabNeed, topSamp: [0.05,0.2,0.35,0.5,0.65,0.8,0.95].map(t => +topS[Math.min(NB-1, Math.round(t*NB))].toFixed(3)) };
+  /* a cloned shell shares its geometry buffers between meshes: deforming in place would apply the
+     station map once per mesh onto the same buffer and tear the panels apart, so any geometry used
+     by more than one mesh gets its own copy first */
+  const geoUse = new Map();
+  body.forEach(o => geoUse.set(o.geometry, (geoUse.get(o.geometry) || 0) + 1));
+  body.forEach(o => { if (geoUse.get(o.geometry) > 1) o.geometry = o.geometry.clone(); });
+
   const Mi = new THREE.Matrix4(), NM = new THREE.Matrix3();
   const n3 = new THREE.Vector3();
   body.forEach(o => {
