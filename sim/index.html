@@ -109,7 +109,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=45';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=1e';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=1f';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
@@ -596,6 +596,15 @@ function isolateInner(k){
   if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   liftRig.visible = false;
   const p = current.parts[k];
+  // the bay is one assembly of thirty-odd pieces: aim at the middle of the whole bay, not at
+  // whichever strut tower happens to be nearest the camera
+  if (k === 'engine'){
+    const eb0 = new THREE.Box3().setFromObject(p.obj);
+    if (!eb0.isEmpty()){
+      const c0 = eb0.getCenter(new THREE.Vector3());
+      return finishIsolate(k, p, c0);
+    }
+  }
   // a part that repeats on all four corners shows the instance nearest the camera
   let best = null, bestD = Infinity;
   const kids = p.obj.children.filter(c => c.isObject3D);
@@ -607,6 +616,10 @@ function isolateInner(k){
     if (d < bestD){ bestD = d; best = cc; }
   });
   if (!best){ const bb = new THREE.Box3().setFromObject(p.obj); best = bb.getCenter(new THREE.Vector3()); }
+  return finishIsolate(k, p, best);
+}
+function finishIsolate(k, p, best){
+  const info = PART_INFO[k];
   let carBB = new THREE.Box3().setFromObject(current.car);
   let carC = carBB.getCenter(new THREE.Vector3());
   let carSize = carBB.getSize(new THREE.Vector3());
