@@ -318,6 +318,17 @@ export function buildFamily(src, spec, opts = {}){
   // the components hang off the car itself, in metres: the donor sits inside a scaled wrap, so
   // anything parented there would be shrunk by the model's own scale factors
   car.add(under);
+  // the assembly must fill the car's own width whatever the catalogue number says: measure what was
+  // built against the shell and stretch the width axis if it came out short
+  {
+    const ub = new THREE.Box3().setFromObject(under);
+    const got = alongX ? (ub.max.z - ub.min.z) : (ub.max.x - ub.min.x);
+    const want = alongX ? sizeCar.z : sizeCar.x;
+    if (got > 0.05 && want > 0.05) {
+      const k = want / got;
+      if (k > 1.15 || k < 0.85) { if (alongX) under.scale.z = k; else under.scale.x = k; }
+    }
+  }
   under.traverse(o => { o.userData.part = 'underbody'; });
   parts.underbody = { obj: under, dir: toRoot([0, -0.16, 0]), home: new THREE.Vector3(0, 0, 0) };
 
@@ -345,6 +356,15 @@ export function buildFamily(src, spec, opts = {}){
   putB(new THREE.BoxGeometry(CL * 0.10, 0.12, WID * 0.18), M_DARK, bayX + CL * 0.14, bayY + CH * 0.06, WID * 0.02); // airbox
   putB(new THREE.CylinderGeometry(CH * 0.09, CH * 0.09, 0.03, 14), M_ALLOY, bayX + CL * 0.09, bayY, 0, Math.PI / 2); // crank pulley
   car.add(bay);
+  {
+    const eb = new THREE.Box3().setFromObject(bay);
+    const got = alongX ? (eb.max.z - eb.min.z) : (eb.max.x - eb.min.x);
+    const want = (alongX ? sizeCar.z : sizeCar.x) * 0.5;
+    if (got > 0.05 && want > 0.05) {
+      const k = want / got;
+      if (k > 1.15 || k < 0.85) { if (alongX) bay.scale.z = k; else bay.scale.x = k; }
+    }
+  }
   bay.traverse(o => { o.userData.part = 'engine'; });
   parts.engine = { obj: bay, dir: toRoot([0.55, 0.6, 0]), home: new THREE.Vector3(0, 0, 0) };
   // last word: both modelled assemblies are always present as parts, whatever the donor carried
