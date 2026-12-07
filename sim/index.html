@@ -36,6 +36,11 @@
   .plist button:hover{color:#fff;border-color:rgba(25,198,255,.45);background:rgba(25,198,255,.08)}
   .honest{border:1px solid rgba(255,182,72,.28);background:rgba(255,182,72,.055);border-radius:14px;padding:14px 18px;margin:22px 0;font-size:14px;line-height:1.9;color:var(--ink2)}
   .honest b{color:var(--warn);display:block;margin-bottom:4px;font-size:13px;letter-spacing:.5px}
+.plabels{position:absolute;pointer-events:none;display:none}
+.plabels span{position:absolute;transform:translate(-50%,-50%);background:rgba(6,10,14,.86);
+ border:1px solid rgba(90,190,220,.38);color:#d8eef6;font-size:11px;line-height:1;padding:4px 7px;
+ border-radius:7px;white-space:nowrap;font-weight:600;letter-spacing:.2px;
+ box-shadow:0 2px 10px rgba(0,0,0,.45)}
 </style>
 <script type="importmap">
 {"imports":{"three":"../assets/vendor/three.module.min.js"}}
@@ -62,6 +67,7 @@
   </div>
   <div class="simtop" id="types"></div>
   <canvas id="c3d"></canvas>
+  <div class="plabels" id="plabels"></div>
   <div class="pc" id="pc">
     <button class="x" id="pcx" aria-label="قفل">✕</button>
     <h4 id="pcn">—</h4><div class="en" id="pce"></div><p id="pcd"></p>
@@ -116,6 +122,36 @@ Object.assign(PART_INFO, {
   underbody:{ar:'الشاسيه والعادم',en:'Underbody & exhaust',d:'القاعدة اللي شايلة المحرك والعفشة، ومعاها خط العادم من المانيفولد للشكمان.'},
   interior:{ar:'الصالون',en:'Cabin',d:'الكراسي والطابلوه والفرش. ده اللي بيتشال آخر حاجة في التفكيك، وبيكشف أرضية الهيكل.'}
 });
+
+let partCenters = {};
+let labelsDirty = true;
+
+// a label on every part while the car is in pieces, so a piece on screen has a name
+function updateLabels(){
+  const box = document.getElementById('plabels');
+  if (!box) return;
+  const show = current && exploded > 0.02 && !selected;
+  if (!show){ if (box.style.display !== 'none') box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  box.style.left = canvas.offsetLeft + 'px'; box.style.top = canvas.offsetTop + 'px';
+  box.style.width = w + 'px'; box.style.height = h + 'px';
+  let i = 0;
+  Object.keys(partCenters).forEach(k => {
+    const info = PART_INFO[k];
+    const p = current.parts[k];
+    if (!info || !p || !p.obj.visible) return;
+    const v = partCenters[k].clone().project(camera);
+    if (v.z > 1) return;
+    let el = box.children[i++];
+    if (!el){ el = document.createElement('span'); box.appendChild(el); }
+    if (el.textContent !== info.ar) el.textContent = info.ar;
+    el.style.display = 'block';
+    el.style.left = ((v.x * 0.5 + 0.5) * w).toFixed(1) + 'px';
+    el.style.top = ((-v.y * 0.5 + 0.5) * h).toFixed(1) + 'px';
+  });
+  for (; i < box.children.length; i++) box.children[i].style.display = 'none';
+}
 
 let current = null;      // {car, parts, T}
 let selected = null;
@@ -199,11 +235,9 @@ function load(spec){
   document.getElementById('expv').textContent = '0%';
   applyExplode();
   buildPartList();
-  // family shells are EXT_meshopt_compression + KHR_texture_basisu: the loader needs the meshopt
-  // and KTX2 decoders vendored before this can run, so it stays off until they are in place
-  // family shells load and decode now, but the fit still mangles the donor geometry, so they stay
-  // off the default path until that is fixed; ?fam=1 shows the work in progress
-  const FAM_ON = new URLSearchParams(location.search).get('fam') === '1';
+  // the licensed family shells (CC0 1.0) are the default body now; ?fam=0 still gives the old
+  // procedural car, which is what the "mesh=0" fallback uses if the decoders fail
+  const FAM_ON = new URLSearchParams(location.search).get('fam') !== '0';
   // a plain type key (the body chips) still gets the family treatment, from its type dimensions
   const _spec = (typeof spec === 'string')
     ? { body: spec, L: T.L, W: T.W, H: T.H, wb: T.wb, wr: T.wr, ww: T.ww, paint: T.paint }
@@ -313,6 +347,13 @@ function applyExplode(){
   Object.values(current.parts).forEach(p => {
     p.obj.position.set(p.home.x + p.dir.x*exploded, p.home.y + p.dir.y*exploded, p.home.z + p.dir.z*exploded);
   });
+  // part centres are only recomputed when the teardown moves, not every frame
+  partCenters = {};
+  Object.keys(current.parts).forEach(k => {
+    const bb = new THREE.Box3().setFromObject(current.parts[k].obj);
+    if (!bb.isEmpty()) partCenters[k] = bb.getCenter(new THREE.Vector3());
+  });
+  labelsDirty = true;
 }
 
 function buildPartList(){
@@ -419,6 +460,7 @@ function tick(){
   if (autoSpin) current && (current.car.rotation.y += 0.0035);
   controls.update();
   renderer.render(scene, camera);
+  updateLabels();
 }
 const _mp = new URLSearchParams(location.search).get('model');
 const _m0 = _mp ? MODELS.find(x => x.slug === _mp) : null;
