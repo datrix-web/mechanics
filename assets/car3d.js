@@ -613,7 +613,7 @@ export function buildCar(spec, mats){
   const bodyGrp = new THREE.Group();
   bodyGrp.add(mesh(bodyGeo, mats.paint));
   // fender lips over the arches
-  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{
+  if (!sil) [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>{
     const lip = mesh(new THREE.TorusGeometry(archR, 0.03, 8, 26, Math.PI), mats.paintDark,
       sx*(wb/2), wr, sz*(W*0.45 - 0.012));
     lip.rotation.y = Math.PI/2;
@@ -649,8 +649,8 @@ export function buildCar(spec, mats){
       const h = yt - yb;
       const wb = bodyHalfAt(x) * 0.985;
       const wt = bodyHalfAt(x) * 0.72 * (0.93 + 0.07*Math.sin(Math.PI*u));
-      const right = [[wb, yb], [wb*0.995, yb+0.34*h], [wt*1.02, yb+0.74*h], [wt*0.90, yt-0.05*h]];
-      const crown = [[wt*0.55, yt-0.004], [0, yt]];
+      const right = [[wb, yb], [wb*0.995, yb+0.34*h], [wt*1.03, yb+0.72*h], [wt*0.99, yt-0.018*h]];
+      const crown = [[wt*0.82, yt-0.003*h], [wt*0.42, yt], [0, yt]];
       const pts = [];
       right.forEach(p=>pts.push(p));
       crown.forEach(p=>pts.push(p));
@@ -663,9 +663,9 @@ export function buildCar(spec, mats){
     for (let i=0;i<GN;i++) gsecs.push(ghSec(i/(GN-1)));
     const ghGeo = loft(gsecs, mats.paint, true, true).geometry;
     const glassGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) =>
-      Math.abs(ny) < 0.55 && y > deckTop((x+halfL)/L) - 0.02, 0.006);
+      Math.abs(ny) < 0.72 && y > deckTop((x+halfL)/L) - 0.02, 0.006);
     addPart('glass', mesh(glassGeo, mats.glass), [0, 1.5, 0]);
-    const roofGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) => ny > 0.55, 0.004);
+    const roofGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) => ny > 0.72, 0.004);
     const roofGrp0 = new THREE.Group(); roofGrp0.add(mesh(roofGeo, mats.paint));
     // pillars sit on the loft's own skin, not beside it
     [0.045, 0.50, 0.955].forEach(u=>{
