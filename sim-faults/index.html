@@ -58,6 +58,12 @@
   .probe span{margin-inline-start:auto;color:var(--ink3);font-size:12px;text-align:end;max-width:56%}
   .sfrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .hint{font-size:12.5px;color:var(--ink3);line-height:1.9;margin:8px 0 0}
+  .veh{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;color:var(--ink3);margin-bottom:10px;padding-bottom:9px;border-bottom:1px dashed var(--line)}
+  .veh b{color:var(--ink);font-weight:700;direction:ltr;text-align:end}
+  .mods{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+  .mod{font-family:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);background:#0d1a28;border:1px solid var(--line2);border-radius:999px;padding:5px 10px;cursor:pointer;min-height:32px}
+  .mod.on{background:#0d2a24;border-color:var(--teal);color:var(--teal)}
+  .mod .n{display:inline-block;min-width:14px;text-align:center;margin-inline-start:4px;font-size:10.5px;color:#0b1420;background:var(--amber);border-radius:99px;padding:0 4px}
   .scope{margin-top:12px}
   #scope{display:block;width:100%;height:auto;background:#04120f;border:1px solid #1d4a3f;border-radius:10px;touch-action:manipulation}
   .sctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--ink3)}
@@ -130,6 +136,8 @@
 
   <aside class="sfcard">
     <h2>جهاز الفحص (سكانر)</h2>
+    <div class="veh" id="veh"></div>
+    <div class="mods" id="mods"></div>
     <div class="dtc" id="dtclist"></div>
     <div class="live" id="livedata"></div>
   </aside>
@@ -385,19 +393,58 @@
   $('mClear').addEventListener('click', ()=>{ state.red = null; state.black = null; paintPins(); paintMeter(); });
 
   // ---------- scan tool ----------
+  const MODULES = [
+    {id:'ecm', name:'المحرك ECM'},
+    {id:'abs', name:'الفرامل ABS'},
+    {id:'bcm', name:'الجسم BCM'},
+    {id:'srs', name:'الإيرباج SRS'}
+  ];
+  let activeModule = 'ecm';
+
+  function codesFor(id){
+    if (id === 'ecm') return state.strapOk ? [] : [['P0230','دايرة الطرمبة الأساسية'], ['P0087','ضغط الوقود منخفض']];
+    return [];
+  }
+
+  function paintVeh(){
+    $('veh').innerHTML =
+      '<div>العربية</div><div><b>تويوتا كورولا 2019</b></div>' +
+      '<div>المحرك</div><div><b>1.6 · 1ZR-FE</b></div>' +
+      '<div>VIN</div><div><b>JTDBR32E9K0124471</b></div>' +
+      '<div>العداد</div><div><b>142,300 كم</b></div>';
+  }
+
+  function paintMods(){
+    $('mods').innerHTML = MODULES.map(m=>{
+      const n = codesFor(m.id).length;
+      return '<button class="mod' + (m.id===activeModule?' on':'') + '" data-mod="' + m.id + '" type="button">' +
+        m.name + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+    }).join('');
+    document.querySelectorAll('[data-mod]').forEach(b=>b.addEventListener('click', ()=>{ activeModule = b.dataset.mod; paintScan(); }));
+  }
+
   function paintScan(){
-    const dtc = state.strapOk ? [] : [['P0230','دايرة الطرمبة الأساسية'], ['P0087','ضغط الوقود منخفض']];
+    paintVeh(); paintMods();
+    const dtc = codesFor(activeModule);
     $('dtclist').innerHTML = dtc.length
       ? dtc.map(([c,n])=>'<div class="dtc"><code>'+c+'</code><span>'+n+'</span></div>').join('')
-      : '<div class="dtc"><span style="color:#37d6b0">مفيش أكواد مسجّلة</span></div>';
+      : '<div class="dtc"><span style="color:#37d6b0">مفيش أكواد مسجّلة في الوحدة دي</span></div>';
     const v = voltages();
     const press = state.strapOk ? (state.started ? '3.5 bar' : '3.4 bar') : '0.4 bar';
     const rpm = state.started ? '820 rpm' : '0 rpm';
-    $('livedata').innerHTML =
-      '<div>حالة الطرمبة</div><div><b>' + (state.strapOk ? 'ON' : 'ON (ضعيف)') + '</b></div>' +
-      '<div>ضغط الوقود</div><div><b>' + press + '</b></div>' +
-      '<div>دوران المحرك</div><div><b>' + rpm + '</b></div>' +
-      '<div>جهد البطارية</div><div><b>' + v.BAT.toFixed(1) + ' V</b></div>';
+    const pumpV = (v['P+'] - v['P-']);
+    if (activeModule === 'ecm'){
+      $('livedata').innerHTML =
+        '<div>حالة الطرمبة</div><div><b>' + (state.strapOk ? 'ON' : 'ON (ضعيف)') + '</b></div>' +
+        '<div>جهد الطرمبة</div><div><b>' + pumpV.toFixed(1) + ' V</b></div>' +
+        '<div>ضغط الوقود</div><div><b>' + press + '</b></div>' +
+        '<div>دوران المحرك</div><div><b>' + rpm + '</b></div>' +
+        '<div>جهد البطارية</div><div><b>' + v.BAT.toFixed(1) + ' V</b></div>' +
+        '<div>حرارة المية</div><div><b>88 °م</b></div>' +
+        '<div>فتح البخاخ</div><div><b>' + (state.started ? '2.9 ms' : '0 ms') + '</b></div>';
+    } else {
+      $('livedata').innerHTML = '<div>الوحدة دي سليمة</div><div><b>—</b></div>';
+    }
   }
 
   // ---------- parts ----------
