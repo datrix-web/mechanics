@@ -80,7 +80,6 @@
   .plist button{font-size:12px;padding:7px 10px}
   .tapshint{display:flex}
 }
-.bodywhat{display:block;font-style:normal;font-size:11.5px;line-height:1.65;color:#8b95a3;margin-top:5px;max-width:52ch}
 </style>
 <script type="importmap">
 {"imports":{"three":"../assets/vendor/three.module.min.js"}}
@@ -108,7 +107,7 @@
   <div class="simtop" id="types"></div>
   <div class="canvasbox"><canvas id="c3d"></canvas>
   <div class="tapshint" id="tapshint">دوس على أي قطعة في العربية</div></div>
-  <div id="shapebadge"><b>الشكل:</b> جسم مرخّص عام من نفس الفئة، متحجّم على أبعاد العربية المنشورة — مش موديل للعربية دي</div>
+  <div id="shapebadge"><b>الشكل:</b> جسم مرخّص عام من نفس الفئة، متحجّم على أبعاد العربية المنشورة (طول وعرض وارتفاع وقاعدة عجلات ومسار) — مش موديل للعربية دي ولا نسخة من خطوطها</div>
 <div id="bodyload"><span class="sp"></span>بيتم تحميل جسم العربية الحقيقي…<b>لو الإنترنت بطيء، استنى لحظة</b></div>
   <div class="plabels" id="plabels"></div>
   <div class="pc" id="pc">
@@ -149,7 +148,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=67';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=41';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=42';
 import { MODELS } from '../assets/models.js?v=b6e49413';
 
 const canvas = document.getElementById('c3d');
@@ -369,12 +368,9 @@ function specFor(m){
 function clearChips(){ document.querySelectorAll('#types .chip').forEach(c => c.classList.remove('on')); }
 function showSpec(m){
   if (!m){ mspec.innerHTML=''; return; }
-  const _cls = { sedan:'سيدان', hatch:'هاتشباك', suv:'SUV', pickup:'بيك أب', coupe:'كوبيه', van:'فان' }[m.body] || 'عربية';
   mspec.innerHTML = '<b>' + m.make + ' ' + m.name + '</b><span>' + m.year + ' · ' +
     (m.L/1000).toFixed(2) + '×' + (m.W/1000).toFixed(2) + '×' + (m.H/1000).toFixed(2) + ' م · ' +
-    m.hp + ' حصان · ' + m.weight + ' كجم</span><a href="../cars/' + m.slug + '/">المواصفات كاملة ←</a>' +
-    '<em class="bodywhat">الجسم المعروض جسم مرخّص عام من فئة ' + _cls + '، متحجّم على أبعاد ' + m.make + ' ' + m.name +
-    ' المنشورة (طول وعرض وارتفاع وقاعدة عجلات ومسار) — مش موديل للعربية دي ولا نسخة من خطوطها.</em>';
+    m.hp + ' حصان · ' + m.weight + ' كجم</span><a href="../cars/' + m.slug + '/">المواصفات كاملة ←</a>';
 }
 // the classic coupe donor still has broken body panels, so it stays out of the selector until
 // that model is fixed; nothing is offered that cannot be shown properly

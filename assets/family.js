@@ -108,8 +108,14 @@ const TRAVEL = 0.62;
    The donor is scaled as a group (no vertex surgery, so quantized attributes stay intact), turned
    so its length runs along x with the front at +x, and its wheels are counter-scaled to stay round
    and moved onto this model's real track and wheelbase. */
+// two dark nozzles ship on the bonnet of the licensed sedan shell, sitting on its front edge
+// where the eye lands first. They are not a part of anything we teach, so the node is deleted from
+// the clone rather than hidden: a hidden node comes back the moment another view turns it on.
+const SHELL_DROP = ['washer_jets'];
+
 export function buildFamily(src, spec, opts = {}){
   const root = src.clone(true);
+  SHELL_DROP.forEach(nm => { const n = root.getObjectByName(nm); if (n && n.parent) n.parent.remove(n); });
   root.updateMatrixWorld(true);
 
   const bb0 = new THREE.Box3().setFromObject(root);
