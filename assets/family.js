@@ -219,6 +219,17 @@ export function buildFamily(src, spec, opts = {}){
       const m = o.material;
       // only the panels: rim_paint, trim, glass, lamps and tyres keep the donor's materials
       if (m.name && /^(paint(_body)?|body|carrosserie|exterior)(\.\d+)?$/i.test(m.name)) o.material = paintMat;
+    // The donor keeps its own glass and trim materials, and its glass renders milky white, which
+    // is the most toy-looking thing on the page. Give every mesh a material by what it is called.
+    const M = opts.mats;
+    root.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const n = ((o.material.name || '') + ' ' + (o.name || '')).toLowerCase();
+      if (/glass|window|windshield|windscreen|glazing|vitre/.test(n)) o.material = M.glass;
+      else if (/chrome|trim|grill|grille|mesh_/.test(n)) o.material = M.chrome;
+      else if (/headlight|headlamp|lamp|light/.test(n)) o.material = /tail|rear|red/.test(n) ? M.red : M.lens;
+      else if (/interior|seat|dash|leather|fabric|carpet/.test(n)) o.material = M.plastic;
+    });
     });
   }
 
