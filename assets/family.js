@@ -25,7 +25,7 @@ function prepare(){
     import('./vendor/KTX2Loader.js?v=2')
   ]).then(([mo, kx]) => {
     _loader.setMeshoptDecoder(mo.MeshoptDecoder);
-    const ktx2 = new kx.KTX2Loader().setTranscoderPath('./assets/vendor/basis/').detectSupport(_renderer);
+    const ktx2 = new kx.KTX2Loader().setTranscoderPath('../assets/vendor/basis/').detectSupport(_renderer);
     _loader.setKTX2Loader(ktx2);
     _ready = true;
     return true;
