@@ -426,7 +426,7 @@ export function fitBodyMesh(src, spec, mats){
     // the donor wheels are ellipses after the non-uniform fit, and they sat inboard; replace them
     // with round wheels at this model's real radius and track so the tyre sits flush with the arch
     const radius = spec.wr || 0.33, width = spec.ww || 0.22;
-    const halfTrack = (spec.track || (spec.W * 1000 - 140)) / 2000;
+    const halfTrack = (spec.track || (spec.W - 0.14)) / 2;   // spec is in metres here
     wheelNodes.forEach(w => { w.visible = false; });
     wheelInfo.forEach(wi => {
       const wheel = makeWheel(radius, width, mats, true);
