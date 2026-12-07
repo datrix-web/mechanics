@@ -151,17 +151,7 @@ def video_html_for(les, root="../"):
 def render_lesson(les, idx):
     root = "../"
     sec = SEC_BY_ID[les["section"]]
-    audio_file = f'audio/{les["slug"]}.mp3'
-    has_audio = (BASE / audio_file).exists()
-    if has_audio:
-        audio_html = f"""<div class="audio"><div class="ap-ico"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-<div class="ap-body"><div class="ap-t">اسمع الدرس · {esc(les.get("audio_len","~1 دقيقة"))}</div>
-<div class="ap-s">{esc(les.get("audio_desc","تعليق صوتي بالعامية المصرية"))}</div>
-<audio controls preload="metadata" src="{root}{audio_file}"></audio></div></div>"""
-    else:
-        audio_html = """<div class="audio pending"><div class="ap-ico"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></div>
-<div class="ap-body"><div class="ap-t">التعليق الصوتي بيتسجل</div>
-<div class="ap-s">النسخة الصوتية للدرس هتتضاف هنا قريب — النص الكامل تحت.</div></div></div>"""
+    audio_html = ""   # no standalone audio players: every lesson carries an explanation video
     tags = f'<span>{esc(les.get("level","متوسط"))}</span><span>{les.get("minutes",7)} دقيقة قراءة</span>'
     if les.get("hot"): tags += '<span class="hot">أهم درس في القسم</span>'
     toc = "".join(f'<a href="#{i}">{esc(t)}</a>' for t, i in toc_of(les["blocks"]))
@@ -242,7 +232,7 @@ def render_home():
 <p class="lede">{HOME["lede"]}</p>
 <div class="hero-actions"><a class="btn pri" href="sim/">شوف العربية 3D وهي بتتفك ←</a><a class="btn gho" href="mechanics/">ابدأ من الميكانيكا</a></div>
 <div class="stats">
-<div class="stat"><b>{len(LESSONS)}</b><span>درس مكتوب · {_audio_count()} بالصوت</span></div>
+<div class="stat"><b>{len(LESSONS)}</b><span>درس مكتوب · وفيديو شرح لكل درس</span></div>
 <div class="stat"><b>3D</b><span>مجسم تفاعلي بيتفك قطعة قطعة</span></div>
 <div class="stat"><b>1</b><span>محاكاة جاهزة الآن</span></div>
 <div class="stat"><b>∞</b><span>مفتوح للكل، من غير تسجيل</span></div>
