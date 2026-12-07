@@ -126,6 +126,7 @@ Object.assign(PART_INFO, {
   interior:{ar:'الصالون',en:'Cabin',d:'الكراسي والطابلوه والفرش. ده اللي بيتشال آخر حاجة في التفكيك، وبيكشف أرضية الهيكل.'}
 });
 
+let selectedPartLabel = null;
 let partCenters = {};
 let labelsDirty = true;
 
@@ -133,6 +134,22 @@ let labelsDirty = true;
 function updateLabels(){
   const box = document.getElementById('plabels');
   if (!box) return;
+  if (current && selected && selectedPartLabel){
+    box.style.display = 'block';
+    const w0 = canvas.clientWidth, h0 = canvas.clientHeight;
+    box.style.left = canvas.offsetLeft + 'px'; box.style.top = canvas.offsetTop + 'px';
+    box.style.width = w0 + 'px'; box.style.height = h0 + 'px';
+    const info = PART_INFO[selectedPartLabel.key];
+    const v = selectedPartLabel.at.clone().project(camera);
+    let el = box.children[0];
+    if (!el){ el = document.createElement('span'); box.appendChild(el); }
+    el.textContent = info ? info.ar : selectedPartLabel.key;
+    el.style.display = 'block';
+    el.style.left = ((v.x * 0.5 + 0.5) * w0).toFixed(1) + 'px';
+    el.style.top = ((-v.y * 0.5 + 0.5) * h0).toFixed(1) + 'px';
+    for (let j = 1; j < box.children.length; j++) box.children[j].style.display = 'none';
+    return;
+  }
   const show = current && exploded > 0.02 && !selected;
   if (!show){ if (box.style.display !== 'none') box.style.display = 'none'; return; }
   box.style.display = 'block';
@@ -391,25 +408,58 @@ function buildPartList(){
 
 function hidePanel(){
   document.getElementById('pc').classList.remove('show');
+  clearHighlight();
+  selectedPartLabel = null;
   if (current){ Object.values(current.parts).forEach(p => { p.obj.visible = true; }); applyExplode(); }
+}
+
+let highlight = [];
+function clearHighlight(){
+  highlight.forEach(h => { h.mesh.material = h.orig; if (h.tmp && h.tmp.dispose) h.tmp.dispose(); });
+  highlight = [];
+}
+// the part gets a bright rim of its own colour so it reads at a glance, and the car stays whole
+function highlightPart(p){
+  clearHighlight();
+  p.obj.traverse(o => {
+    if (!o.isMesh || !o.material || !o.material.clone) return;
+    const m = o.material.clone();
+    if (m.emissive) { m.emissive = new THREE.Color(0x24c8ea); m.emissiveIntensity = 0.55; }
+    if (m.color && m.color.clone) m.color = m.color.clone().lerp(new THREE.Color(0xbfefff), 0.30);
+    highlight.push({ mesh: o, orig: o.material, tmp: m });
+    o.material = m;
+  });
 }
 
 function isolate(k){
   const info = PART_INFO[k]; if (!info || !current) return;
-  if (selected === k && document.getElementById('pc').classList.contains('show')) { return; }
-  Object.entries(current.parts).forEach(([key, p]) => { p.obj.visible = (key === k); });
+  if (selected === k && document.getElementById('pc').classList.contains('show')) return;
+  // never hide the rest of the car: a floating part in empty space tells nobody anything
+  Object.values(current.parts).forEach(p => { p.obj.visible = true; });
   const p = current.parts[k];
-  let bb = new THREE.Box3().setFromObject(p.obj);
-  // parts that exist in four corners (wheels, calipers) frame on one corner, not on the empty
-  // space between them
-  const bs = bb.getSize(new THREE.Vector3());
-  if (bs.x > 1.2 || bs.z > 1.2){
-    p.obj.traverse(o => { if (o.isMesh && bb.getSize(new THREE.Vector3()).x > 1.2) bb = new THREE.Box3().setFromObject(o); });
-  }
-  const c = bb.getCenter(new THREE.Vector3());
-  controls.target.copy(c);
-  const size = Math.max(0.55, bb.getSize(new THREE.Vector3()).length());
-  camera.position.set(c.x + size*0.9, c.y + size*0.55, c.z + size*1.1);
+  // a part that repeats on all four corners shows the instance nearest the camera
+  let best = null, bestD = Infinity;
+  const kids = p.obj.children.filter(c => c.isObject3D);
+  (kids.length ? kids : [p.obj]).forEach(c => {
+    const cb = new THREE.Box3().setFromObject(c);
+    if (cb.isEmpty()) return;
+    const cc = cb.getCenter(new THREE.Vector3());
+    const d = cc.distanceTo(camera.position);
+    if (d < bestD){ bestD = d; best = cc; }
+  });
+  if (!best){ const bb = new THREE.Box3().setFromObject(p.obj); best = bb.getCenter(new THREE.Vector3()); }
+  const carBB = new THREE.Box3().setFromObject(current.car);
+  const carC = carBB.getCenter(new THREE.Vector3());
+  const carSize = carBB.getSize(new THREE.Vector3());
+  // three-quarter view: aim at the part, pull back far enough that the whole car stays in frame
+  const dir = best.clone().sub(carC); dir.y = Math.abs(dir.y) * 0.5 + carSize.y * 0.55;
+  if (dir.lengthSq() < 1e-4) dir.set(1, 1, 1);
+  dir.normalize();
+  const dist = carSize.length() * 1.05;
+  controls.target.copy(best);
+  camera.position.copy(best).add(dir.multiplyScalar(dist));
+  highlightPart(p);
+  selectedPartLabel = { key: k, at: best.clone() };
   document.getElementById('pcn').textContent = info.ar;
   document.getElementById('pce').textContent = info.en;
   document.getElementById('pcd').textContent = info.d;
