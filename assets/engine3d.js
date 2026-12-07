@@ -78,6 +78,7 @@ const M = {
   gasket: new THREE.MeshStandardMaterial({ color: 0x14171a, metalness: 0.15, roughness: 0.95 }),
   rubber: new THREE.MeshStandardMaterial({ color: 0x0f1114, metalness: 0.0, roughness: 0.95 }),
   plastic:new THREE.MeshStandardMaterial({ color: 0x1d232b, metalness: 0.1, roughness: 0.75 }),
+  cover:  new THREE.MeshPhysicalMaterial({ color: 0xa8adb3, metalness: 0.75, roughness: 0.55 }),
   hot:    new THREE.MeshStandardMaterial({ color: 0x6b5c4e, metalness: 0.6, roughness: 0.88 }),
   oil:    new THREE.MeshStandardMaterial({ color: 0x8a6b2f, metalness: 0.1, roughness: 0.2, transparent: true, opacity: 0.55 }),
 };
@@ -86,6 +87,7 @@ Object.assign(M.aluCast, { map: CAST.map, roughnessMap: NOISE, normalMap: CAST.n
 Object.assign(M.aluCast, { aoMap: CAST.map });
 Object.assign(M.alu, { map: MACH.map, roughnessMap: NOISE, normalMap: MACH.normalMap, roughness: 0.36 });
 Object.assign(M.steel, { map: MACH.map, roughnessMap: NOISE, normalMap: MACH.normalMap, roughness: 0.34 });
+Object.assign(M.cover, { map: CAST.map, roughnessMap: NOISE, normalMap: CAST.normalMap, roughness: 0.55 });
 Object.assign(M.iron, { map: GRIME.map, roughnessMap: NOISE, normalMap: GRIME.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.8 });
 Object.assign(M.hot, { map: GRIME.map, normalMap: GRIME.normalMap, roughness: 0.9 });
 Object.assign(M.piston, { map: MACH.map, roughnessMap: MACH.roughnessMap, normalMap: MACH.normalMap });
@@ -185,7 +187,7 @@ export function buildEngine(root) {
 
   // ---- 0. cylinder block, liners, deck, main saddles
   STEP = 0;
-  add(root, rbox(38, 24, 19, 1.6), M.iron, [0, 0, 0], { id: 'block', ar: 'بلوك الأسطوانات', en: 'Cylinder block', explode: [0, 0, 0], group: 'block', torque: 'بلوك مشدود — مفيش عزم للبلوك نفسه' });
+  add(root, rbox(38, 24, 19, 1.6), M.aluCast, [0, 0, 0], { id: 'block', ar: 'بلوك الأسطوانات', en: 'Cylinder block', explode: [0, 0, 0], group: 'block', torque: 'بلوك مشدود — مفيش عزم للبلوك نفسه' });
   for (let i = 0; i < 4; i++) {
     add(root, cyl(BORE + 0.25, 21), M.steel, [X[i], 0.5, 0], { id: 'liner' + i, ar: 'جلبة أسطوانة ' + (i + 1), en: 'Cylinder liner ' + (i + 1), explode: [0, 6 + i, 0], group: 'block' });
     add(root, cyl(BORE, 0.6), M.iron, [X[i], DECK + 0.4, 0], { id: 'deck' + i, ar: 'فتحة أسطوانة ' + (i + 1), en: 'Bore ' + (i + 1), explode: [0, 7, 0], group: 'block' });
@@ -193,7 +195,7 @@ export function buildEngine(root) {
   }
   for (let i = 0; i < 7; i++) {                    // cast ribs down both sides of the block
     for (const s2 of [-1, 1]) {
-      add(root, box(34, 0.9, 1.1), M.iron, [0, -8 + i * 3.0, s2 * 9.7], { id: 'rib' + i + s2, ar: 'نتوء تقوية في البلوك', en: 'Block rib', explode: [0, 0, 0], group: 'block' });
+      add(root, box(34, 0.9, 1.1), M.aluCast, [0, -8 + i * 3.0, s2 * 9.7], { id: 'rib' + i + s2, ar: 'نتوء تقوية في البلوك', en: 'Block rib', explode: [0, 0, 0], group: 'block' });
     }
   }
   for (let i = 0; i < 6; i++) {                    // sump cooling fins
@@ -322,7 +324,7 @@ export function buildEngine(root) {
   // ---- 7. cam cover + coils on top
   STEP = 7;
   add(root, box(36, 0.4, 17), M.gasket, [0, DECK + 11.6, 0], { id: 'camgasket', ar: 'جوان غطا الكامات', en: 'Cam cover gasket', explode: [0, 26, 0], group: 'cover' });
-  add(root, rbox(36, 4.0, 17, 1.3), M.plastic, [0, DECK + 13.8, 0], { id: 'camcover', ar: 'غطا الكامات', en: 'Cam cover', explode: [0, 30, 0], group: 'cover', torque: 'مسامير الغطا: 10 N·m بالترتيب المتقاطع' });
+  add(root, rbox(36, 4.0, 17, 1.3), M.cover, [0, DECK + 13.8, 0], { id: 'camcover', ar: 'غطا الكامات', en: 'Cam cover', explode: [0, 30, 0], group: 'cover', torque: 'مسامير الغطا: 10 N·m بالترتيب المتقاطع' });
   for (let i = 0; i < 8; i++) {
     const x = -15 + (i % 4) * 10, z = (i < 4 ? -6.4 : 6.4);
     bolt(root, [x, DECK + 15.9, z], 'y', { id: 'coverbolt' + i, ar: 'مسمار غطا كامات', torque: '10 N·m', seq: (i % 4) + 1, r: 0.45, len: 1.1, step: 7 });
