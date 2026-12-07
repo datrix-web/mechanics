@@ -347,5 +347,7 @@ export function buildFamily(src, spec, opts = {}){
   car.add(bay);
   bay.traverse(o => { o.userData.part = 'engine'; });
   parts.engine = { obj: bay, dir: toRoot([0.55, 0.6, 0]), home: new THREE.Vector3(0, 0, 0) };
+  // last word: both modelled assemblies are always present as parts, whatever the donor carried
+  parts.underbody = { obj: under, dir: toRoot([0, -0.16, 0]), home: new THREE.Vector3(0, 0, 0) };
   return { car, parts, fam: true };
 }
