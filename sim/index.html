@@ -477,6 +477,7 @@ function isolate(k){
   let carSize = carBB.getSize(new THREE.Vector3());
   // a part under the floor needs the car on a lift, or the body hides it from every outside angle
   const lowPart = best.y < carC.y - 0.2;
+  try {
   if (lowPart && current.car){
     current.car.position.y = LIFT_H;
     best.y += LIFT_H; carC.y += LIFT_H;
@@ -485,6 +486,7 @@ function isolate(k){
     liftRig.visible = true;
     liftRig.position.set(carC.x, 0, carC.z);
   }
+  } catch(e){ window.__isolateErr = String(e && e.stack || e); }
   // three-quarter view: aim at the part, pull back far enough that the whole car stays in frame
   // always a three-quarter view from outside: a part in the middle of the car still gets a side
   const horiz = new THREE.Vector3(best.x - carC.x, 0, best.z - carC.z);
