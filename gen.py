@@ -59,7 +59,7 @@ def head(title, desc, root, active=None, extra=""):
 """
 
 def nav(active, root):
-    items = [("", "الرئيسية", "home"), ("path/", "ابدأ من الصفر", "path"), ("challenge/", "تحدي الأعطال", "challenge"), ("cars/", "العربيات", "cars"), ("engines/", "المواتير", "engines")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
+    items = [("", "الرئيسية", "home"), ("path/", "ابدأ من الصفر", "path"), ("challenge/", "تحدي الأعطال", "challenge"), ("cars/", "العربيات", "cars"), ("engines/", "المواتير", "engines")] + [("sim-faults/", "محاكي الأعطال", "sim-faults")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
     out = []
     for href, label, key in items:
         cls = ' class="on"' if key == active else ""

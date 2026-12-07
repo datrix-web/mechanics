@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محاكي الأعطال — ENG:Datrix</title>
+<meta name="description" content="محاكي أعطال تفاعلي: أمر شغل، عربية بتدور ومش بتشتغل، أفوميتر بتوصل أطرافه على أي بنطة في الدايرة وتقرأ، سكانر بأكواد، تغيير قطعة، وتقييم في الآخر.">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sf{--bg:#05080e;--card:#0b1420;--card2:#0e1a28;--line:#1c2a3a;--line2:#274056;
+      --ink:#e8f0f8;--ink2:#9fb3c8;--ink3:#7f97ae;--teal:#37d6b0;--amber:#ffcf7a;--red:#ff6b6b;--blue:#66b8ff}
+  .sf *{box-sizing:border-box}
+  .sf h1{font-size:26px;margin:18px 0 6px;font-weight:800}
+  .sf .sflead{color:var(--ink2);font-size:15px;line-height:1.9;margin:0 0 16px}
+  .sfgrid{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
+  .sfcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .sfcard h2{font-size:15px;margin:0 0 10px;color:var(--amber);font-weight:800}
+  .wo dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0;font-size:13.5px;color:var(--ink2)}
+  .wo dt{color:var(--ink3)}
+  .wo dd{margin:0;color:var(--ink)}
+  .complaint{margin-top:10px;padding:10px 12px;background:var(--card2);border:1px solid var(--line2);border-radius:10px;font-size:14px;line-height:1.85}
+  .sfstage{position:relative;margin-top:14px;background:linear-gradient(180deg,#081019,#060b12);border:1px solid var(--line);border-radius:14px;padding:6px 4px}
+  svg#circ{display:block;width:100%;height:auto;touch-action:manipulation}
+  #circ text{direction:ltr;unicode-bidi:isolate}
+  .pin{cursor:pointer}
+  .pin .dot{fill:#0b1622;stroke:#5f7b96;stroke-width:2.5;transition:.12s}
+  .pin .hit{fill:transparent}
+  .pin text{fill:#b8c9db;font-size:12.5px;font-weight:700;font-family:Cairo,system-ui,sans-serif}
+  .pin.hot .dot{fill:var(--red);stroke:#ffd0d0}
+  .pin.cold .dot{fill:#0b1622;stroke:#fff;stroke-width:3.5}
+  .pin.hot text,.pin.cold text{fill:#fff}
+  .wire{fill:none;stroke:#3f5b76;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .box{fill:#101c29;stroke:#2b4258;stroke-width:2}
+  .lbl{fill:#c8d8e8;font-size:12.5px;font-weight:700;font-family:Cairo,system-ui,sans-serif}
+  .lbl2{fill:#8fa6bd;font-size:10.5px;font-family:Cairo,system-ui,sans-serif}
+  .sfdock{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .dmm{background:#08131d;border:1px solid var(--line2);border-radius:12px;padding:12px}
+  .dmm .scr{background:#04120f;border:1px solid #1d4a3f;border-radius:8px;padding:10px 12px;text-align:center}
+  .dmm .val{font-family:ui-monospace,Menlo,monospace;font-size:34px;font-weight:700;color:#7cf0c4;letter-spacing:1px;direction:ltr;display:inline-block;min-width:3ch}
+  .dmm .unit{font-size:15px;color:#4fbf9b;margin-inline-start:5px;direction:ltr;display:inline-block}
+  .dmm .note{font-size:11.5px;color:var(--ink3);margin-top:5px;min-height:15px;line-height:1.6}
+  .dmm .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btn{font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);background:#0d1a28;border:1px solid var(--line2);border-radius:9px;padding:8px 12px;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--teal)}
+  .btn.on{background:#0d2a24;border-color:var(--teal);color:var(--teal)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.pri{background:var(--teal);border-color:var(--teal);color:#04120f;font-weight:900}
+  .probes{display:grid;gap:8px}
+  .probe{display:flex;align-items:center;gap:9px;background:#08131d;border:1px solid var(--line2);border-radius:10px;padding:10px 11px;cursor:pointer;font-size:13.5px;min-height:44px}
+  .probe.sel{border-color:var(--teal);background:#0a1d1a;box-shadow:0 0 0 1px rgba(55,214,176,.35) inset}
+  .probe .tip{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+  .probe.red .tip{background:var(--red)}
+  .probe.black .tip{background:#e8f0f8}
+  .probe span{margin-inline-start:auto;color:var(--ink3);font-size:12px;text-align:end;max-width:56%}
+  .sfrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .hint{font-size:12.5px;color:var(--ink3);line-height:1.9;margin:8px 0 0}
+  .sfgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:start}
+  .part{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .part:last-child{border-bottom:0}
+  .part .nm{color:var(--ink)}
+  .part .pr{color:var(--ink3);font-size:12.5px}
+  .part .btn{padding:7px 11px;font-size:12.5px;min-height:38px}
+  .dtc{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .dtc:last-child{border-bottom:0}
+  .dtc code{font-family:ui-monospace,monospace;color:var(--amber);font-weight:700;font-size:13px;direction:ltr}
+  .live{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:13px;color:var(--ink2);margin-top:8px}
+  .live b{color:var(--ink);font-weight:700}
+  .log{max-height:170px;overflow:auto;font-size:12.5px;color:var(--ink2);line-height:1.85;margin:0;padding:0;list-style:none}
+  .log li{border-bottom:1px dashed var(--line);padding:4px 0}
+  .sfresult{margin-top:14px;border:1px solid var(--line2);border-radius:14px;padding:16px;background:linear-gradient(180deg,#0d1c2a,#081019)}
+  .sfresult h2{color:var(--teal);font-size:16px;margin:0 0 6px}
+  .sfresult .big{font-size:21px;font-weight:800;margin:2px 0 10px}
+  .sfresult .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .sfresult .cell{background:#08131d;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .sfresult .cell .k{font-size:12px;color:var(--ink3)}
+  .sfresult .cell .v{font-size:18px;font-weight:800;color:var(--ink)}
+  .engstatus{margin-top:10px;font-size:13.5px;line-height:1.9;color:var(--ink2);min-height:20px}
+  .engstatus.ok{color:var(--teal);font-weight:700}
+  .engstatus.bad{color:var(--red);font-weight:700}
+  .sffoot{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;color:var(--ink3);font-size:12.5px;text-align:center;line-height:1.9}
+  @media (max-width:860px){
+    .sfgrid,.sfgrid2,.sfdock{grid-template-columns:1fr}
+    .sf h1{font-size:22px}
+    .sfresult .cols{grid-template-columns:1fr}
+    .dmm .val{font-size:30px}
+  }
+</style>
+</head>
+<body>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav">
+<a href="../index.html">الرئيسية</a><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a><a href="../sim-faults/">محاكي الأعطال</a><a class="on" href="./">محاكي الأعطال</a>
+</nav></div></header>
+
+<main class="wrap sf">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../sim/">محاكاة</a><a href="../sim-faults/">محاكي الأعطال</a> / <span>محاكي الأعطال</span></div>
+<h1>محاكي الأعطال</h1>
+<p class="sflead">ورشة مصغّرة: أمر شغل، عربية بتدور ومش بتشتغل، وأفوميتر بتوصّل طرفيه على أي بنطة في الدايرة. اقرأ، قيس، قرر العطل فين، غيّر القطعة، وشغّل العربية. الأرقام كلها محسوبة من الدايرة نفسها.</p>
+
+<div class="sfgrid">
+  <section class="sfcard wo">
+    <h2>أمر الشغل</h2>
+    <dl>
+      <dt>العربية</dt><dd>تويوتا كورولا 2019 — 1.6</dd>
+      <dt>العداد</dt><dd>142,300 كم</dd>
+      <dt>الشكوى</dt><dd>المارش بيلف كويس، بس المحرك مش بيدور خالص</dd>
+    </dl>
+    <div class="complaint">المحرك بيلف (كرانك) ومش بيدور. مفيش لمبة أعطال على التابلوه، والعربية واقفة من امبارح. العميل بيقول آخر مرة مشيت بيها كانت طبيعية.</div>
+    <div class="engstatus" id="engstatus">العربية واقفة في الورشة. ابدأ القياس.</div>
+    <div class="sfrow">
+      <button class="btn pri" id="startBtn" type="button">شغّل العربية</button>
+      <button class="btn" id="submitBtn" type="button">سلّم أمر الشغل</button>
+    </div>
+    <p class="hint">الدايرة اللي تحت هي دايرة ضخ البنزين بس: بطارية، فيوز، ريلاي، طرمبة، وأرضي. المقياس بيحسب من الدايرة، مش أرقام محفوظة.</p>
+  </section>
+
+  <aside class="sfcard">
+    <h2>جهاز الفحص (سكانر)</h2>
+    <div class="dtc" id="dtclist"></div>
+    <div class="live" id="livedata"></div>
+  </aside>
+</div>
+
+<section class="sfstage">
+  <svg id="circ" viewBox="0 0 400 520" aria-label="دايرة ضخ البنزين: بطارية، فيوز، ريلاي، طرمبة، شريط أرضي">
+    <!-- wires -->
+    <path class="wire" d="M70 50 H118"/>
+    <path class="wire" d="M178 50 H240"/>
+    <path class="wire" d="M324 50 H368 V200"/>
+    <path class="wire" d="M368 290 V360"/>
+    <path class="wire" d="M368 400 V436"/>
+    <path class="wire" d="M368 490 H70 V300"/>
+    <path class="wire" d="M70 110 V50"/>
+    <!-- battery -->
+    <rect class="box" x="30" y="110" width="80" height="190" rx="8"/>
+    <text class="lbl" x="70" y="205" text-anchor="middle" transform="rotate(-90 70 205)">بطارية 12.6V</text>
+    <!-- fuse -->
+    <rect class="box" x="118" y="36" width="60" height="28" rx="4"/>
+    <text class="lbl2" x="148" y="22" text-anchor="middle">فيوز 15A</text>
+    <!-- relay -->
+    <rect class="box" x="212" y="50" width="140" height="100" rx="8"/>
+    <text class="lbl" x="282" y="90" text-anchor="middle">ريلاي الطرمبة</text>
+        <path class="wire" d="M240 150 V172" stroke-width="2.5"/>
+    <path class="wire" d="M324 150 V172" stroke-width="2.5"/>
+    <!-- pump -->
+    <circle class="box" cx="368" cy="240" r="26"/>
+    <text class="lbl" x="368" y="236" text-anchor="middle" font-size="11">طرمبة</text>
+    <text class="lbl2" x="368" y="252" text-anchor="middle">1.8Ω</text>
+    <!-- chassis + ground strap -->
+    <text class="lbl2" x="342" y="472" text-anchor="end">شاسيه</text>
+    <line x1="352" y1="466" x2="384" y2="466" stroke="#3f5b76" stroke-width="3"/>
+    <line x1="358" y1="474" x2="378" y2="474" stroke="#3f5b76" stroke-width="3"/>
+    <line x1="363" y1="482" x2="373" y2="482" stroke="#3f5b76" stroke-width="3"/>
+    <rect class="box" x="336" y="376" width="64" height="24" rx="4" id="strapBox"/>
+    <text class="lbl2" x="328" y="392" text-anchor="end" id="strapLbl">شريط أرضي</text>
+
+    <!-- pins -->
+    <g class="pin" data-pin="BAT" data-name="قطب البطارية +"><circle class="hit" cx="70" cy="50" r="20"/><circle class="dot" cx="70" cy="50" r="9"/><text x="54" y="40" text-anchor="end">B+</text></g>
+    <g class="pin" data-pin="FU" data-name="بعد الفيوز"><circle class="hit" cx="196" cy="50" r="20"/><circle class="dot" cx="196" cy="50" r="9"/><text x="196" y="38" text-anchor="middle">FU</text></g>
+    <g class="pin" data-pin="R30" data-name="بنطة 30 في الريلاي"><circle class="hit" cx="240" cy="50" r="18"/><circle class="dot" cx="240" cy="50" r="9"/><text x="240" y="74" text-anchor="middle">30</text></g>
+    <g class="pin" data-pin="R87" data-name="بنطة 87 في الريلاي"><circle class="hit" cx="324" cy="50" r="18"/><circle class="dot" cx="324" cy="50" r="9"/><text x="324" y="74" text-anchor="middle">87</text></g>
+    <g class="pin" data-pin="R86" data-name="بنطة 86 (كويل الريلاي)"><circle class="hit" cx="240" cy="172" r="18"/><circle class="dot" cx="240" cy="172" r="8"/><text x="240" y="192" text-anchor="middle">86</text></g>
+    <g class="pin" data-pin="R85" data-name="بنطة 85 (كويل الريلاي)"><circle class="hit" cx="324" cy="172" r="18"/><circle class="dot" cx="324" cy="172" r="8"/><text x="324" y="192" text-anchor="middle">85</text></g>
+    <g class="pin" data-pin="P+" data-name="طرف الطرمبة +"><circle class="hit" cx="368" cy="200" r="18"/><circle class="dot" cx="368" cy="200" r="9"/><text x="350" y="208" text-anchor="end">P+</text></g>
+    <g class="pin" data-pin="P-" data-name="طرف الطرمبة −"><circle class="hit" cx="368" cy="290" r="18"/><circle class="dot" cx="368" cy="290" r="9"/><text x="350" y="296" text-anchor="end">P−</text></g>
+    <g class="pin" data-pin="STRAP" data-name="طرف الشريط الأرضي"><circle class="hit" cx="368" cy="360" r="18"/><circle class="dot" cx="368" cy="360" r="9"/><text x="350" y="356" text-anchor="end">أرضي الطرمبة</text></g>
+    <g class="pin" data-pin="CH" data-name="أرضي الشاسيه"><circle class="hit" cx="368" cy="436" r="18"/><circle class="dot" cx="368" cy="436" r="9"/><text x="350" y="432" text-anchor="end">GND</text></g>
+  </svg>
+</section>
+
+<div class="sfdock">
+  <div class="dmm">
+    <div class="scr">
+      <span class="val" id="dval">---</span><span class="unit" id="dunit"></span>
+      <div class="note" id="dnote">وصّل الطرفين على نقطتين</div>
+    </div>
+    <div class="row">
+      <button class="btn on" id="mV" type="button">فولت DC</button>
+      <button class="btn" id="mO" type="button">أوم</button>
+      <button class="btn" id="mClear" type="button">تصفير الأطراف</button>
+    </div>
+  </div>
+  <div class="probes">
+    <div class="probe red sel" id="pRed"><span class="tip"></span><b>الطرف الأحمر</b><span id="pRedT">مش موصول</span></div>
+    <div class="probe black" id="pBlack"><span class="tip"></span><b>الطرف الأسود</b><span id="pBlackT">مش موصول</span></div>
+    <p class="hint">دوس على الطرف (أحمر أو أسود) الأول، وبعدها دوس على البنطة اللي عايز تقيس عليها. لو عايز تقيس بين نقطتين، حط الطرفين على النقطتين.</p>
+  </div>
+</div>
+
+<div class="sfgrid2">
+  <section class="sfcard">
+    <h2>القطع المتاحة في المخزن</h2>
+    <div id="parts"></div>
+    <p class="hint">كل قطعة بتغيّرها بتتحسب في الفاتورة، ولو غلط بتنقص من درجتك. قيس الأول وبعدين غيّر.</p>
+  </section>
+  <aside class="sfcard">
+    <h2>سجل القياسات</h2>
+    <ul class="log" id="log"><li>لسه مفيش قياسات.</li></ul>
+  </aside>
+</div>
+
+<div class="sfresult" id="result" hidden></div>
+</main>
+
+<footer class="sffoot">ENG:Datrix — موقع وأنظمة لورش الصيانة · المحاكي تعليمي ومبسّط، والأرقام محسوبة من دايرة افتراضية مش من عربية حقيقية</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---------- the circuit ----------
+  const BATT = 12.55;          // open-circuit battery voltage
+  const R_BATT = 0.02;         // battery internal resistance
+  const R_FUSE = 0.05;         // fuse + feed wire
+  const R_RELAY = 0.10;        // relay contacts + wire to the pump
+  const R_PUMP = 1.80;         // pump motor
+  const R_STRAP_FAULT = 6.00;  // the fault: the pump's ground strap has gone high-resistance
+  const R_STRAP_OK = 0.05;     // a healthy strap
+  const R_COIL = 75;           // relay coil 85-86
+
+  const state = {
+    mode: 'V',            // 'V' | 'OHM'
+    red: null, black: null,
+    selected: 'red',
+    strapOk: false,
+    replaced: [],
+    measurements: [],
+    attempts: 0,
+    started: false,
+    finished: false
+  };
+
+  const PINS = {
+    BAT:'قطب البطارية +', FU:'بعد الفيوز', R30:'بنطة 30 (ريلاي)', R87:'بنطة 87 (ريلاي)',
+    R86:'بنطة 86 (كويل)', R85:'بنطة 85 (كويل)', 'P+':'طرف الطرمبة +', 'P-':'طرف الطرمبة −',
+    CH:'أرضي الشاسيه', STRAP:'أرضي الطرمبة'
+  };
+
+  const $ = id => document.getElementById(id);
+  const strapR = () => state.strapOk ? R_STRAP_OK : R_STRAP_FAULT;
+
+  // node voltages, ignition on, relay closed (the pump is being fed)
+  function voltages(){
+    const R = R_BATT + R_FUSE + R_RELAY + R_PUMP + strapR();
+    const I = BATT / R;
+    const vBat = BATT - I * R_BATT;
+    const vFu  = vBat - I * R_FUSE;
+    const v87  = vFu - I * R_RELAY;
+    const vPm  = I * strapR();
+    return { BAT:vBat, FU:vFu, R30:vFu, R87:v87, 'P+':v87, 'P-':vPm, STRAP:vPm, CH:0, R86:vBat, R85:0, I:I };
+  }
+
+  // resistance between two pins, ignition off (relay contacts open): one radial path, so the sum is exact
+  function resistance(a, b){
+    if (!a || !b || a === b) return null;
+    const edges = [
+      ['BAT','FU', R_FUSE], ['FU','R30', 0],
+      ['R30','R87', null],              // contacts open with the ignition off
+      ['R87','P+', R_RELAY], ['P+','P-', R_PUMP],
+      ['P-','STRAP', 0], ['STRAP','CH', strapR()],
+      ['CH','BAT', R_BATT], ['R86','R85', R_COIL]
+    ];
+    const adj = {};
+    const add = (x,y,r)=>{ (adj[x]=adj[x]||[]).push([y,r]); (adj[y]=adj[y]||[]).push([x,r]); };
+    edges.forEach(([x,y,r])=>{ if (r !== null) add(x,y,r); });
+    const dist = {}, seen = {};
+    Object.keys(adj).forEach(k=>{ dist[k] = Infinity; });
+    dist[a] = 0;
+    const q = [[a,0]];
+    while (q.length){
+      q.sort((p1,p2)=>p1[1]-p2[1]);
+      const [n,d] = q.shift();
+      if (seen[n]) continue;
+      seen[n] = true;
+      (adj[n]||[]).forEach(([m,r])=>{
+        if (dist[n] + r < dist[m]) { dist[m] = dist[n] + r; q.push([m, dist[m]]); }
+      });
+    }
+    return isFinite(dist[b]) ? dist[b] : null;
+  }
+
+  function fmt(x){
+    if (x === null || x === undefined) return null;
+    if (Math.abs(x) >= 100) return x.toFixed(0);
+    if (Math.abs(x) >= 10)  return x.toFixed(1);
+    return x.toFixed(2);
+  }
+
+  function reading(){
+    if (!state.red || !state.black) return null;
+    if (state.mode === 'V'){
+      const v = voltages();
+      const d = Math.abs((v[state.red] ?? 0) - (v[state.black] ?? 0));
+      return { unit:'V', text: fmt(d) + ' V', value:d, open:false };
+    }
+    const r = resistance(state.red, state.black);
+    if (r === null) return { unit:'Ω', text:'OL', value:null, open:true };
+    return { unit:'Ω', text: fmt(r) + ' Ω', value:r, open:false };
+  }
+
+  // ---------- paint ----------
+  function paintPins(){
+    document.querySelectorAll('.pin').forEach(g=>{
+      const p = g.dataset.pin;
+      g.classList.toggle('hot', state.red === p);
+      g.classList.toggle('cold', state.black === p);
+    });
+    $('pRedT').textContent = state.red ? PINS[state.red] : 'مش موصول';
+    $('pBlackT').textContent = state.black ? PINS[state.black] : 'مش موصول';
+    $('pRed').classList.toggle('sel', state.selected === 'red');
+    $('pBlack').classList.toggle('sel', state.selected === 'black');
+    $('mV').classList.toggle('on', state.mode === 'V');
+    $('mO').classList.toggle('on', state.mode === 'OHM');
+  }
+
+  function paintMeter(){
+    const r = reading();
+    if (!r){
+      $('dval').textContent = '---'; $('dunit').textContent = '';
+      $('dnote').textContent = 'وصّل الطرفين على نقطتين';
+      return;
+    }
+    $('dval').textContent = r.text.replace(/\s*(V|Ω)$/,'');
+    $('dunit').textContent = r.unit;
+    $('dnote').textContent = r.open ? 'دايرة مفتوحة (OL)'
+      : (state.mode === 'V' ? 'فرق الجهد بين النقطتين' : 'المقاومة بين النقطتين (والعربية مطفية)');
+  }
+
+  function logLine(text){
+    const log = $('log');
+    if (log.firstChild && log.firstChild.textContent === 'لسه مفيش قياسات.') log.innerHTML = '';
+    const li = document.createElement('li');
+    li.textContent = text;
+    log.prepend(li);
+  }
+
+  function attach(colour, pin){
+    state[colour] = (state[colour] === pin) ? null : pin;
+    paintPins(); paintMeter();
+    const r = reading();
+    if (r && state.red && state.black){
+      const entry = (state.mode === 'V' ? 'فولت ' : 'أوم ') + PINS[state.red] + ' / ' + PINS[state.black] + ' = ' + r.text;
+      if (state.measurements[state.measurements.length-1] !== entry){
+        state.measurements.push(entry);
+        logLine(entry);
+      }
+    }
+  }
+
+  document.querySelectorAll('.pin').forEach(g=>{
+    g.addEventListener('click', ()=> attach(state.selected, g.dataset.pin));
+  });
+  $('pRed').addEventListener('click', ()=>{ state.selected = 'red'; paintPins(); });
+  $('pBlack').addEventListener('click', ()=>{ state.selected = 'black'; paintPins(); });
+  $('mV').addEventListener('click', ()=>{ state.mode = 'V'; paintPins(); paintMeter(); });
+  $('mO').addEventListener('click', ()=>{ state.mode = 'OHM'; paintPins(); paintMeter(); });
+  $('mClear').addEventListener('click', ()=>{ state.red = null; state.black = null; paintPins(); paintMeter(); });
+
+  // ---------- scan tool ----------
+  function paintScan(){
+    const dtc = state.strapOk ? [] : [['P0230','دايرة الطرمبة الأساسية'], ['P0087','ضغط الوقود منخفض']];
+    $('dtclist').innerHTML = dtc.length
+      ? dtc.map(([c,n])=>'<div class="dtc"><code>'+c+'</code><span>'+n+'</span></div>').join('')
+      : '<div class="dtc"><span style="color:#37d6b0">مفيش أكواد مسجّلة</span></div>';
+    const v = voltages();
+    const press = state.strapOk ? (state.started ? '3.5 bar' : '3.4 bar') : '0.4 bar';
+    const rpm = state.started ? '820 rpm' : '0 rpm';
+    $('livedata').innerHTML =
+      '<div>حالة الطرمبة</div><div><b>' + (state.strapOk ? 'ON' : 'ON (ضعيف)') + '</b></div>' +
+      '<div>ضغط الوقود</div><div><b>' + press + '</b></div>' +
+      '<div>دوران المحرك</div><div><b>' + rpm + '</b></div>' +
+      '<div>جهد البطارية</div><div><b>' + v.BAT.toFixed(1) + ' V</b></div>';
+  }
+
+  // ---------- parts ----------
+  const PARTS = [
+    {id:'strap', name:'شريط أرضي للطرمبة', price:'120 ج'},
+    {id:'relay', name:'ريلاي طرمبة بنزين', price:'260 ج'},
+    {id:'pump',  name:'طرمبة بنزين كاملة', price:'1,850 ج'},
+    {id:'fuse',  name:'فيوز 15A', price:'15 ج'}
+  ];
+
+  function paintParts(){
+    $('parts').innerHTML = PARTS.map(p=>{
+      const done = state.replaced.includes(p.id);
+      return '<div class="part"><div><div class="nm">'+p.name+'</div><div class="pr">'+p.price+'</div></div>'+
+        '<button class="btn" data-part="'+p.id+'"'+(done||state.finished?' disabled':'')+'>'+(done?'اتغيرت':'تغيير')+'</button></div>';
+    }).join('');
+    document.querySelectorAll('[data-part]').forEach(b=>{
+      b.addEventListener('click', ()=> replacePart(b.dataset.part));
+    });
+  }
+
+  function replacePart(id){
+    if (state.replaced.includes(id) || state.finished) return;
+    state.replaced.push(id);
+    if (id === 'strap'){
+      state.strapOk = true;
+      $('strapBox').setAttribute('stroke', '#37d6b0');
+      $('strapLbl').setAttribute('fill', '#37d6b0');
+      $('strapLbl').textContent = 'شريط أرضي (جديد)';
+      $('engstatus').className = 'engstatus';
+      $('engstatus').textContent = 'اتغيّر الشريط الأرضي. دوس «شغّل العربية» وجرّب.';
+      logLine('تغيير: شريط أرضي للطرمبة (120 ج)');
+    } else {
+      logLine('تغيير: ' + (PARTS.find(p=>p.id===id)||{}).name + ' — لسه العطل زي ما هو');
+    }
+    paintParts(); paintScan(); paintMeter();
+  }
+
+  // ---------- start + score ----------
+  function tryStart(){
+    if (state.finished) return;
+    state.attempts++;
+    const st = $('engstatus');
+    if (state.strapOk){
+      state.started = true;
+      st.className = 'engstatus ok';
+      st.textContent = 'المحرك دار ✔ — الطرمبة بقت بتاخد كهربا كاملة.';
+      paintScan();
+      setTimeout(finish, 900);
+    } else {
+      st.className = 'engstatus bad';
+      st.textContent = 'المارش بيلف… والمحرك مش بيدور. ضغط الوقود لسه واطي.';
+      paintScan();
+    }
+  }
+
+  function finish(){
+    if (state.finished) return;
+    state.finished = true;
+    const wrong = state.replaced.filter(id => id !== 'strap').length;
+    const extra = Math.max(0, state.measurements.length - 8);
+    const score = Math.max(0, 100 - wrong * 25 - extra * 2 - (state.started ? 0 : 20));
+    const box = $('result');
+    box.hidden = false;
+    box.innerHTML =
+      '<h2>أمر الشغل خلص</h2>' +
+      '<div class="big">' + (state.started ? 'العربية دارت ✔' : 'العربية لسه مش بتدور') + '</div>' +
+      '<div style="color:#9fb3c8;font-size:14px;line-height:1.9">السبب: شريط الأرضي بتاع الطرمبة مقاومته بقت عالية (' +
+        R_STRAP_FAULT.toFixed(1) + 'Ω بدل ' + R_STRAP_OK.toFixed(2) + 'Ω)، فمعظم الجهد كان بيقع عليه والطرمبة مكانتش بتاخد غير جزء صغير، ' +
+        'فضغط الوقود نزل ووصل لحد 0.4 بار — مش كفاية إن المحرك يدور.</div>' +
+      '<div class="cols">' +
+        '<div class="cell"><div class="k">النتيجة</div><div class="v">' + (state.started ? 'تم الإصلاح' : 'لم يتم') + '</div></div>' +
+        '<div class="cell"><div class="k">قطع مستخدمة</div><div class="v">' + state.replaced.length + '</div></div>' +
+        '<div class="cell"><div class="k">الدرجة</div><div class="v">' + score + ' / 100</div></div>' +
+      '</div>' +
+      '<div style="margin-top:12px;color:#9fb3c8;font-size:13px;line-height:1.9">مسار القياسات: ' +
+        (state.measurements.length ? state.measurements.join(' · ') : 'مفيش') + '</div>' +
+      '<div style="margin-top:6px;color:#7f97ae;font-size:12.5px">محاولات التشغيل: ' + state.attempts + '</div>' +
+      '<button class="btn pri" style="margin-top:12px" onclick="location.reload()">جرّب تاني</button>';
+    box.scrollIntoView({behavior:'smooth', block:'start'});
+    paintParts();
+  }
+
+  $('startBtn').addEventListener('click', tryStart);
+  $('submitBtn').addEventListener('click', finish);
+
+  paintPins(); paintMeter(); paintScan(); paintParts();
+})();
+</script>
+</body>
+</html>
