@@ -115,7 +115,10 @@ const SHELL_DROP = ['washer_jets'];
 
 export function buildFamily(src, spec, opts = {}){
   const root = src.clone(true);
-  SHELL_DROP.forEach(nm => { const n = root.getObjectByName(nm); if (n && n.parent) n.parent.remove(n); });
+  const DROP = SHELL_DROP.concat((opts.source && opts.source.drop) || []);
+  DROP.forEach(nm => { const n = root.getObjectByName(nm); if (n && n.parent) n.parent.remove(n); });
+  // some donors arrive Z-up from an FBX pipeline; a source can ask to be stood upright first
+  if (opts.source && opts.source.rotX) root.rotation.x = opts.source.rotX;
   root.updateMatrixWorld(true);
 
   const bb0 = new THREE.Box3().setFromObject(root);
@@ -125,9 +128,15 @@ export function buildFamily(src, spec, opts = {}){
   // never squashed to fit the catalogue car. The family shells have no entry and keep the old path.
   const SZ = (opts.source && opts.source.size) || null;
   const tgtL = SZ ? SZ.L : spec.L, tgtW = SZ ? SZ.W : spec.W, tgtH = SZ ? SZ.H : spec.H;
-  const sx = lenOnZ ? tgtW / size0.x : tgtL / size0.x;
-  const sz = lenOnZ ? tgtL / size0.z : tgtW / size0.z;
-  const sy = tgtH / size0.y;
+  let sx = lenOnZ ? tgtW / size0.x : tgtL / size0.x;
+  let sz = lenOnZ ? tgtL / size0.z : tgtW / size0.z;
+  let sy = tgtH / size0.y;
+  // a source with uniform:true keeps its own proportions: one factor, taken from the length, so the
+  // panels are never stretched to hit a catalogue number
+  if (opts.source && opts.source.uniform){
+    const kk0 = (lenOnZ ? tgtL / size0.z : tgtL / size0.x);
+    sx = sz = sy = kk0;
+  }
 
   const wheelNodes = {};
   root.traverse(o => {
@@ -160,9 +169,11 @@ export function buildFamily(src, spec, opts = {}){
     wrap.updateMatrixWorld(true);
   }
 
-  // centre the body on x/z and leave y alone: the wheels set the ground line
+  // centre the body on x/z and leave y alone: the wheels set the ground line. A donor whose wheels
+  // are one merged node has no wheel nodes to read, so its own lowest point becomes the ground.
   let bb = new THREE.Box3().setFromObject(wrap);
-  wrap.position.set(-(bb.min.x + bb.max.x) / 2, 0, -(bb.min.z + bb.max.z) / 2);
+  const _groundY = (Object.keys(wheelNodes).length ? 0 : -bb.min.y);
+  wrap.position.set(-(bb.min.x + bb.max.x) / 2, _groundY, -(bb.min.z + bb.max.z) / 2);
   wrap.updateMatrixWorld(true);
 
   // The arch opening belongs to the body, so the tyre has to be sized by the body's own vertical

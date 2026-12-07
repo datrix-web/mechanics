@@ -28,6 +28,29 @@ export const SOURCES = {
       alloy: 'Alloy_Dark', headlamp: 'Lens', taillamp: 'Lens_Red'
     }
   },
+  sketchfab_corolla_e180: {
+    file: 'corolla-e180',
+    title: '2014 Toyota Corolla E180 EU (with interior)',
+    author: 'Armored Wave',
+    licence: 'CC BY 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    sourceUrl: 'https://sketchfab.com/3d-models/2014-toyota-corolla-e180-eu-with-interior-36f95efb0585464cae43a25a3b3392e8',
+    credit: '"2014 Toyota Corolla E180 EU (with interior)" by Armored Wave (https://sketchfab.com/armoredwave), CC BY 4.0',
+    whatAr: '\u0643\u0648\u0631\u0648\u0644\u0627 E180 \u0627\u0644\u062c\u064a\u0644 \u0627\u0644\u062d\u0627\u062f\u064a \u0639\u0634\u0631 (\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0623\u0648\u0631\u0648\u0628\u064a\u0629 2014-2016)',
+    triangles: 84398,
+    // the E180 sedan as sold in Europe: length, width without mirrors, height, wheelbase
+    size: { L: 4.639, W: 1.776, H: 1.455 },
+    wheelbase: 2.70,
+    // this file is FBX-born and Z-up, and its wheels are one merged node, so it is stood upright
+    // and scaled uniformly by length instead of being fitted wheel node by wheel node
+    rotX: -Math.PI / 2,
+    uniform: true,
+    drop: ['Cube.002', 'Cube.003'],
+    materials: {
+      paint: 'main_paint', glass: 'Material.004', tyre: 'tyre_side',
+      alloy: 'Material.011', headlamp: 'klosz', taillamp: 'Material.014'
+    }
+  },
   vinish_executive_sedan: {
     file: 'vinish-executive-sedan',
     title: 'Executive Sedan',
