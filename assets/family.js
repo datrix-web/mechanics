@@ -244,10 +244,10 @@ export function buildFamily(src, spec, opts = {}){
     const inWheel = (o) => { let p = o; while (p) { if (/^wheel_[fr][lr]$/i.test(p.name || '')) return true; p = p.parent; } return false; };
     root.traverse(o => {
       if (!o.isMesh || !o.material) return;
-      if (inWheel(o)) return;                 // the tyres and alloys were already set above
+      if (inWheel(o) || /^wheel/i.test(o.name || '')) return;   // the tyres and alloys were already set above
       const n = ((o.material.name || '') + ' ' + (o.name || '')).toLowerCase();
       if (/glass|window|windshield|windscreen|glazing|vitre/.test(n)) o.material = M.glass;
-      else if (/chrome|trim|grill|grille|mesh_/.test(n)) o.material = M.chrome;
+      else if (/chrome|trim|grill|grille/.test(n)) o.material = M.chrome;
       else if (/headlight|headlamp|lamp|light/.test(n)) o.material = /tail|rear|red/.test(n) ? M.red : M.lens;
       else if (/interior|seat|dash|leather|fabric|carpet/.test(n)) o.material = M.plastic;
     });
