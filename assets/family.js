@@ -5,21 +5,32 @@
 // boot, glass, interior, underbody. Nothing here is a stand-in primitive.
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
-import { KTX2Loader } from './vendor/KTX2Loader.js';
 
 const _loader = new GLTFLoader();
 const _cache = {};
-let _ready = false;
+let _ready = false, _pending = null, _renderer = null;
 
 /* the family shells are EXT_meshopt_compression + KHR_texture_basisu, so the loader needs both
-   decoders before it can open them. Call once with the renderer. */
+   decoders before it can open them. They are imported lazily: a decoder that fails to load must
+   never take the whole simulation down with it. */
 export function initFamily(renderer){
-  if (_ready) return;
-  _loader.setMeshoptDecoder(MeshoptDecoder);
-  const ktx2 = new KTX2Loader().setTranscoderPath('./assets/vendor/basis/').detectSupport(renderer);
-  _loader.setKTX2Loader(ktx2);
-  _ready = true;
+  _renderer = renderer;
+  return prepare();
+}
+function prepare(){
+  if (_ready) return Promise.resolve(true);
+  if (_pending) return _pending;
+  _pending = Promise.all([
+    import('./vendor/meshopt_decoder.module.js'),
+    import('./vendor/KTX2Loader.js')
+  ]).then(([mo, kx]) => {
+    _loader.setMeshoptDecoder(mo.MeshoptDecoder);
+    const ktx2 = new kx.KTX2Loader().setTranscoderPath('./assets/vendor/basis/').detectSupport(_renderer);
+    _loader.setKTX2Loader(ktx2);
+    _ready = true;
+    return true;
+  }).catch(err => { console.warn('decoders unavailable', err); return false; });
+  return _pending;
 }
 
 export const FAMILY_FOR_BODY = {
@@ -29,8 +40,11 @@ export const FAMILY_FOR_BODY = {
 
 export function loadFamily(name, urlBase = '../assets/models/fam/'){
   if (_cache[name]) return Promise.resolve(_cache[name]);
-  return new Promise((resolve, reject) => {
-    _loader.load(urlBase + name + '.glb', g => { _cache[name] = g.scene; resolve(g.scene); }, undefined, reject);
+  return prepare().then(ok => {
+    if (!ok) throw new Error('decoders unavailable');
+    return new Promise((resolve, reject) => {
+      _loader.load(urlBase + name + '.glb', g => { _cache[name] = g.scene; resolve(g.scene); }, undefined, reject);
+    });
   });
 }
 

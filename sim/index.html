@@ -100,12 +100,12 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=41';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=3';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=4';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
 const { renderer, scene, camera, controls, contact } = createViewer(canvas);
-initFamily(renderer);
+try { initFamily(renderer); } catch(e) { console.warn('family init', e); }
 Object.assign(PART_INFO, {
   wheel_fl:{ar:'عجل أمامي شمال',en:'Front left wheel',d:'الطار والجنط والقرص. قطر الطار وقاعدة العجل هما أول حاجة تحدد ثبات العربية.'},
   wheel_fr:{ar:'عجل أمامي يمين',en:'Front right wheel',d:'نفس الفرق الأمامي على الناحية التانية؛ لو قطر العجل مختلف يمين وشمال العربية بتحدف.'},
