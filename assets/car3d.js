@@ -164,12 +164,14 @@ export function makeWheel(wr, ww, mats, withBrake = true){
   });
   const barrel = new THREE.Mesh(new THREE.CylinderGeometry(wr*0.66, wr*0.66, ww*0.92, 36, 1, true), mats.rimDark);
   barrel.rotation.x = Math.PI/2; g.add(barrel);
-  const face = new THREE.Mesh(new THREE.CylinderGeometry(wr*0.655, wr*0.655, ww*0.05, 36), mats.rimDark);
-  face.rotation.x = Math.PI/2; face.position.z = hw*0.52; g.add(face);
+  // an open wheel face: the spokes stand proud of the barrel, so the wheel reads as a wheel
+  // instead of a flat disc with a hub in the middle
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(wr*0.30, wr*0.30, ww*0.06, 24), mats.rimDark);
+  inner.rotation.x = Math.PI/2; inner.position.z = hw*0.30; g.add(inner);
   for (let i=0;i<5;i++){
     const sp = new THREE.Group();
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(wr*0.60, wr*0.115, ww*0.10), mats.rim);
-    bar.position.x = wr*0.30; bar.castShadow = true;
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(wr*0.62, wr*0.125, ww*0.16), mats.rim);
+    bar.position.set(wr*0.30, 0, hw*0.36); bar.castShadow = true;
     sp.add(bar); sp.rotation.z = i*Math.PI*2/5;
     g.add(sp);
   }
@@ -726,9 +728,10 @@ export function buildCar(spec, mats){
   const seamZ = (x, y) => halfWAt(x, y) * 0.998;   // the seam is on the skin, not beside it
   [-1,1].forEach(s2=>{
     const zA = seamZ(xd0, y0+0.05+dH/2), zB = seamZ((xd0+xd1)/2, y0+0.05+dH/2), zC = seamZ(xd1, y0+0.05+dH/2);
-    doors.add(box(0.012, dH, 0.012, mats.paintDark, xd0, y0+0.05+dH/2, s2*zA));
-    doors.add(box(0.012, dH, 0.012, mats.paintDark, (xd0+xd1)/2, y0+0.05+dH/2, s2*zB));
-    doors.add(box(0.012, dH, 0.012, mats.paintDark, xd1, y0+0.05+dH/2, s2*zC));
+    const sH = dH*0.92, sY = y0+0.04+sH/2;
+    doors.add(box(0.010, sH, 0.010, mats.paintDark, xd0, sY, s2*zA*0.995));
+    doors.add(box(0.010, sH, 0.010, mats.paintDark, (xd0+xd1)/2, sY, s2*zB*0.995));
+    doors.add(box(0.010, sH, 0.010, mats.paintDark, xd1, sY, s2*zC*0.995));
     const hx1 = xd0+(xd1-xd0)*0.34, hx2 = xd0+(xd1-xd0)*0.84, hy = belt-0.11;
     doors.add(box(0.14,0.026,0.016, mats.chrome, hx1, hy, s2*seamZ(hx1, hy)*1.004));
     doors.add(box(0.14,0.026,0.016, mats.chrome, hx2, hy, s2*seamZ(hx2, hy)*1.004));
