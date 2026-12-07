@@ -540,8 +540,8 @@ function highlightPart(p){
   // the underside into plastic, so the tint softens as the part gets bigger
   let n = 0; p.obj.traverse(o => { if (o.isMesh) n++; });
   const big = n > 8;
-  const ei = big ? 0.10 : 0.55;
-  const mix = big ? 0.06 : 0.30;
+  const ei = big ? 0.035 : 0.55;
+  const mix = big ? 0.02 : 0.30;
   p.obj.traverse(o => {
     if (!o.isMesh || !o.material || !o.material.clone) return;
     const m = o.material.clone();
@@ -560,7 +560,7 @@ function setShellFade(on){
   if (on){
     if (shellFadeSaved.length) return;
     if (current.parts.glass) current.parts.glass.obj.visible = false;
-    ['body', 'roof', 'doors', 'trunk'].forEach(key => {
+    ['body', 'roof', 'doors', 'trunk', 'interior'].forEach(key => {
       const p = current.parts[key]; if (!p) return;
       p.obj.traverse(o => {
         if (!o.isMesh || !o.material) return;
