@@ -399,10 +399,16 @@ function isolate(k){
   if (selected === k && document.getElementById('pc').classList.contains('show')) { return; }
   Object.entries(current.parts).forEach(([key, p]) => { p.obj.visible = (key === k); });
   const p = current.parts[k];
-  const bb = new THREE.Box3().setFromObject(p.obj);
+  let bb = new THREE.Box3().setFromObject(p.obj);
+  // parts that exist in four corners (wheels, calipers) frame on one corner, not on the empty
+  // space between them
+  const bs = bb.getSize(new THREE.Vector3());
+  if (bs.x > 1.2 || bs.z > 1.2){
+    p.obj.traverse(o => { if (o.isMesh && bb.getSize(new THREE.Vector3()).x > 1.2) bb = new THREE.Box3().setFromObject(o); });
+  }
   const c = bb.getCenter(new THREE.Vector3());
   controls.target.copy(c);
-  const size = bb.getSize(new THREE.Vector3()).length();
+  const size = Math.max(0.55, bb.getSize(new THREE.Vector3()).length());
   camera.position.set(c.x + size*0.9, c.y + size*0.55, c.z + size*1.1);
   document.getElementById('pcn').textContent = info.ar;
   document.getElementById('pce').textContent = info.en;
