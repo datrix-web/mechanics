@@ -1560,3 +1560,47 @@ def oil_leak_map():
 
 
 DIAGRAMS["oil_leak_map"] = oil_leak_map()
+
+# ---------- 34. piston to crank: the moving chain ----------
+def piston_chain():
+    o = ['<svg viewBox="0 0 900 400" role="img" aria-label="من ضغط الاحتراق لحد الكرنك والمجموعات الثلاثة للمحرك" style="direction:ltr">', defs("pc")]
+    # cylinder
+    o.append('<path d="M170 60 V250 M290 60 V250" stroke="rgba(120,180,255,.55)" stroke-width="3" fill="none"/>')
+    o.append('<path d="M164 60 H296" stroke="rgba(120,180,255,.55)" stroke-width="3"/>')
+    o.append('<rect x="178" y="118" width="104" height="52" rx="5" fill="#12202f" stroke="#19c6ff" stroke-width="1.6"/>')
+    o.append('<path d="M178 128 H282 M178 138 H282" stroke="rgba(25,198,255,.5)" stroke-width="1.2"/>')
+    # pressure arrows
+    o.append('<path d="M230 74 V110" class="ln-w" stroke="#ffb648" stroke-width="2.5" marker-end="url(#awpc)"/>')
+    o.append(txt(230, 50, "ضغط الاحتراق", cls="svg-sm", size="10.5"))
+    # rod and crank
+    o.append('<path d="M230 170 L328 268" stroke="#9fd8ff" stroke-width="7" stroke-linecap="round"/>')
+    o.append('<circle cx="300" cy="296" r="40" fill="none" stroke="rgba(120,180,255,.45)" stroke-width="1.6" stroke-dasharray="6 5"/>')
+    o.append('<circle cx="300" cy="296" r="9" fill="#19c6ff"/>')
+    o.append('<path d="M262 306 A40 40 0 0 1 300 256" stroke="#19c6ff" stroke-width="2" fill="none" marker-end="url(#arpc)"/>')
+    o.append(txt(372, 316, "الكرنك", cls="svg-sm", size="10.5"))
+    o.append(txt(258, 232, "البيل", cls="svg-sm", size="10.5"))
+    # motion hints
+    o.append('<path d="M140 120 V228" class="ln-d" marker-end="url(#arpc)"/>')
+    o.append('<path d="M140 228 V120" class="ln-d" marker-end="url(#arpc)"/>')
+    o.append(txt(112, 170, "حركة", cls="svg-sm", size="9.5"))
+    o.append(txt(112, 184, "مستقيمة", cls="svg-sm", size="9.5"))
+    o.append(txt(300, 348, "حركة دورانية", cls="svg-sm", size="9.5"))
+
+    # three groups
+    groups = [("المجموعة الثابتة", "البلوك والوش", "شرخ، تآكل، مياه في الزيت", "box"),
+              ("المجموعة المتحركة", "البستم، البيل، الكرنك", "طرق، استهلاك زيت، فقد ضغط", "box-a"),
+              ("التوقيت والتغذية", "الكاميرا، الصمامات، الحقن", "توقيت غلط، تكاتك، خليط غلط", "box-g")]
+    for k, (t1, t2, t3, cls) in enumerate(groups):
+        y = 56 + k * 96
+        o.append(f'<rect x="480" y="{y}" width="390" height="80" rx="12" class="{cls}"/>')
+        o.append(txt(675, y + 26, t1, cls="svg-lbl", size="12.5"))
+        o.append(txt(675, y + 48, t2, cls="svg-sm", size="10.5"))
+        o.append(txt(675, y + 68, "علامات التلف: " + t3, cls="svg-sm", size="9.5"))
+
+    o.append('<rect x="30" y="356" width="840" height="34" rx="9" class="box-w"/>')
+    o.append(txt(450, 378, "أي خلل في أي حلقة من السلسلة دي بيبان كصوت أو استهلاك زيت أو فقد ضغط — والخلوص بيتقاس بفيّلر جيج والمحرك بارد.", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["piston_chain"] = piston_chain()
