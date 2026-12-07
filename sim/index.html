@@ -315,7 +315,7 @@ function isolate(k){
 
 document.getElementById('pcx').onclick = () => { hidePanel(); selected = null; controls.target.set(0,0.7,0); };
 document.getElementById('explode').oninput = (e) => {
-  exploded = e.target.value / 100 * 1.25;
+  exploded = e.target.value / 100 * 0.55;
   document.getElementById('expv').textContent = e.target.value + '%';
   applyExplode();
 };
