@@ -61,6 +61,31 @@ export const SOURCES = {
       alloy: 'Material.011', headlamp: 'klosz', taillamp: 'Material.014'
     }
   },
+  sketchfab_corolla_e170: {
+    file: 'corolla-e170',
+    title: 'toyota-corolla-e170-2017',
+    author: 'Blender Boy',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    sourceUrl: 'https://sketchfab.com/3d-models/toyota-corolla-e170-2017-d87af59849814c5cb35a0c233f2c2f19',
+    credit: '"toyota-corolla-e170-2017" by Blender Boy (https://sketchfab.com/Blender_Boy1), CC BY-SA 4.0',
+    whatAr: 'كورولا E170 موديل 2017',
+    // 755,890 triangles in the file as downloaded; simplified here to 152,785 with the silhouette and
+    // the wheel arches kept, which is what the page quotes
+    triangles: 152785,
+    size: { L: 4.620, W: 1.776, H: 1.465 },
+    wheelbase: 2.70,
+    track: 1.52,
+    uniform: true,
+    bodyNode: 'e180_body_82',
+    // the file is Y-up with the nose at +z; the sim puts the front on +x, so it is turned half a turn
+    yaw: Math.PI,
+    wheelNode: 'e180_wheel.001_51',
+    materials: {
+      paint: 'e180body', glass: 'e180_glass', tyre: 'e180_black',
+      alloy: 'e180_chrome', headlamp: 'e180_lights', taillamp: 'e180_tails'
+    }
+  },
   vinish_executive_sedan: {
     file: 'vinish-executive-sedan',
     title: 'Executive Sedan',
