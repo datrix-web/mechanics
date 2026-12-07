@@ -647,7 +647,7 @@ export function buildCar(spec, mats){
       const yb = deckTop(t) - 0.015;
       const yt = Math.max(yb + 0.03, silY(t));
       const h = yt - yb;
-      const wb = bodyHalfAt(x) * 0.985;
+      const wb = bodyHalfAt(x) * 0.93;
       const wt = bodyHalfAt(x) * 0.72 * (0.93 + 0.07*Math.sin(Math.PI*u));
       const right = [[wb, yb], [wb*0.995, yb+0.34*h], [wt*1.03, yb+0.72*h], [wt*0.99, yt-0.018*h]];
       const crown = [[wt*0.82, yt-0.003*h], [wt*0.42, yt], [0, yt]];
@@ -663,9 +663,9 @@ export function buildCar(spec, mats){
     for (let i=0;i<GN;i++) gsecs.push(ghSec(i/(GN-1)));
     const ghGeo = loft(gsecs, mats.paint, true, true).geometry;
     const glassGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) =>
-      Math.abs(ny) < 0.72 && y > deckTop((x+halfL)/L) - 0.02, 0.006);
+      Math.abs(ny) < 0.72 && Math.abs(nx) < 0.70 && y > deckTop((x+halfL)/L) - 0.02, 0.006);
     addPart('glass', mesh(glassGeo, mats.glass), [0, 1.5, 0]);
-    const roofGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) => ny > 0.72, 0.004);
+    const roofGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) => ny > 0.72 && Math.abs(nx) < 0.70, 0.004);
     const roofGrp0 = new THREE.Group(); roofGrp0.add(mesh(roofGeo, mats.paint));
     // pillars sit on the loft's own skin, not beside it
     [0.045, 0.50, 0.955].forEach(u=>{
