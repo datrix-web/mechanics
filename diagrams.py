@@ -1230,3 +1230,47 @@ def dtc_anatomy():
 
 
 DIAGRAMS["dtc_anatomy"] = dtc_anatomy()
+
+# ---------- 26. suspension noise: five points on a lifted car ----------
+def suspension_points():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="العربية مرفوعة: خمس نقط قياس تحدد القطعة المسؤولة عن الصوت">', defs("sp")]
+    # lift
+    o.append('<rect x="90" y="392" width="16" height="46" rx="3" class="box"/>')
+    o.append('<rect x="452" y="392" width="16" height="46" rx="3" class="box"/>')
+    o.append('<rect x="70" y="382" width="418" height="12" rx="4" class="box-a"/>')
+    # body
+    o.append('<path d="M70 300 V250 Q70 236 88 232 L190 226 L250 178 Q262 168 280 168 L390 168 Q406 168 416 178 L466 226 L500 234 Q512 238 512 252 V300 Z" fill="#0d1726" stroke="rgba(120,180,255,.35)" stroke-width="2"/>')
+    # windows
+    o.append('<path d="M262 182 L300 182 L300 222 L214 222 Z" fill="rgba(25,198,255,.12)" stroke="rgba(25,198,255,.35)"/>')
+    o.append('<path d="M312 182 L384 182 Q394 182 400 190 L424 220 L312 220 Z" fill="rgba(25,198,255,.12)" stroke="rgba(25,198,255,.35)"/>')
+    # wheels
+    for cx in (150, 432):
+        o.append(f'<circle cx="{cx}" cy="322" r="42" fill="#070e17" stroke="rgba(120,180,255,.5)" stroke-width="3"/>')
+        o.append(f'<circle cx="{cx}" cy="322" r="18" fill="none" stroke="rgba(120,180,255,.35)" stroke-width="2"/>')
+    # numbered points
+    pts = [(150, 268, "1"), (250, 296, "2"), (196, 214, "3"), (508, 250, "4"), (432, 322, "5")]
+    for x, y, n in pts:
+        o.append(f'<circle cx="{x}" cy="{y}" r="15" fill="#08101b" stroke="#19c6ff" stroke-width="2.5"/>')
+        o.append(txt(x, y + 5, n, cls="svg-lbl", size="14"))
+    # legend
+    rows = [
+        ("1", "لعب رمان العجل", "حرّك العجلة 12–6 و3–9: أقل من 0.05 مم"),
+        ("2", "وصلة المقص (sway link)", "مفيش حركة بالإيد — أي لعب = الوصلة"),
+        ("3", "كوباية المساعد من فوق", "تشقق المطاط أو صدا في القاعدة = طرقات"),
+        ("4", "الارتفاع عن الأرض يمين وشمال", "قيس من نفس النقطة: الفرق أقل من 10 مم"),
+        ("5", "القرص والتيل", "انحراف أقل من 0.05 مم وتيل أكتر من 3 مم"),
+    ]
+    for i, (n, t1, t2) in enumerate(rows):
+        y = 76 + i * 70
+        o.append(f'<circle cx="596" cy="{y-4}" r="13" fill="#08101b" stroke="#19c6ff" stroke-width="2"/>')
+        o.append(txt(596, y + 1, n, cls="svg-lbl", size="12"))
+        o.append(txt(745, y - 2, t1, cls="svg-lbl", size="12"))
+        o.append(txt(745, y + 20, t2, cls="svg-sm"))
+    o.append('<rect x="30" y="410" width="840" height="42" rx="10" class="box-g"/>')
+    o.append(txt(450, 436, "العجلة في إيدك والعتلة تحت كل وصلة: القطعة اللي بتتحرك زيادة هي المتهمة، مش الصوت.", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["suspension_points"] = suspension_points()
