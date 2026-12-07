@@ -626,7 +626,7 @@ function setEngineLook(on){
           m.userData.__eng = true;
           if (m.envMapIntensity != null) m.envMapIntensity = 0.20;
           if (m.roughness != null) m.roughness = Math.min(1, m.roughness + 0.12);
-          if (m.color) m.color.multiplyScalar(0.42);   // cast iron and steel, not pale grey
+          if (m.color) m.color.multiplyScalar(0.28);   // cast iron and steel, not pale grey
         });
       });
     });
@@ -645,7 +645,7 @@ function setEngineLook(on){
       }
     });
     if (engineExposure === null) engineExposure = renderer.toneMappingExposure;
-    renderer.toneMappingExposure = 0.62;
+    renderer.toneMappingExposure = 0.52;
   } else {
     engineLook.forEach(([m, e, r, c]) => {
       if (e != null) m.envMapIntensity = e;
