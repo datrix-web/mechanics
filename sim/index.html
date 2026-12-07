@@ -508,7 +508,11 @@ function isolateInner(k){
   // the orbit controls stop just above the horizon by default; the lift view has to look up
   controls.maxPolarAngle = lowPart ? Math.PI * 0.68 : Math.PI * 0.495;
   camera.position.copy(best).add(dir.multiplyScalar(dist));
-  if (lowPart) camera.position.y = Math.max(0.45, best.y - 1.75);   // well below the sill, looking up at the floor pan
+  if (lowPart){
+    // straight in from the side, low: the sight line passes under the sills between the wheels,
+    // so the floor pan and the exhaust line are what you actually see
+    camera.position.set(best.x + dist, Math.max(0.45, best.y - 1.75), best.z);
+  }
   controls.update();   // hand the new position to the orbit controls, or the next frame snaps it back
   highlightPart(p);
   // anchor the chip on the part surface nearest the camera, so a wide part's label sits on the door you can see
