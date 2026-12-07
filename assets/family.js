@@ -205,14 +205,33 @@ export function fitShellToProfile(car, wrap, spec, sil, opts = {}){
      the greenhouse sits where the measured car puts it instead of where the donor modelled it.
      The whole length is one piecewise linear map through six anchors: tail, rear axle, backlight
      base, windscreen base, front axle, nose. */
-  const roofMax = Math.max.apply(null, topS);
-  const iTop = topS.indexOf(roofMax);
-  const thr = roofMax - 0.30 * (roofMax - minY);
-  let iS = iTop, iB = iTop;
-  while (iS < NB - 1 && topS[iS] > thr) iS++;      // forward of the roof peak: windscreen base
-  while (iB > 0 && topS[iB] > thr) iB--;           // behind it: backlight base
-  const xS = minX + (iS + 0.5) / NB * span;
-  const xB = minX + (iB + 0.5) / NB * span;
+  // the shell's own greenhouse span, read off its glass meshes: the forward edge of the
+  // windscreen and the rear edge of the backlight are the two ends of the cabin. That is far more
+  // reliable than guessing from the roofline, whose peak is flat on a sedan.
+  let gMinX = Infinity, gMaxX = -Infinity;
+  meshes.forEach(o => {
+    let nm = o.name || '', par = (o.parent && o.parent.name) || '';
+    if (!/glass/i.test(nm) && !/glass/i.test(par)) return;
+    const p = o.geometry.attributes.position, M = o.matrixWorld;
+    for (let i = 0; i < p.count; i++){
+      v3.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(M);
+      if (v3.x < gMinX) gMinX = v3.x;
+      if (v3.x > gMaxX) gMaxX = v3.x;
+    }
+  });
+  let xS, xB;
+  if (isFinite(gMinX) && isFinite(gMaxX) && gMaxX - gMinX > 0.6){
+    xS = gMaxX; xB = gMinX;
+  } else {
+    const roofMax = Math.max.apply(null, topS);
+    const iTop = topS.indexOf(roofMax);
+    const thr = roofMax - 0.30 * (roofMax - minY);
+    let iS = iTop, iB = iTop;
+    while (iS < NB - 1 && topS[iS] > thr) iS++;
+    while (iB > 0 && topS[iB] > thr) iB--;
+    xS = minX + (iS + 0.5) / NB * span;
+    xB = minX + (iB + 0.5) / NB * span;
+  }
   const c0 = (opts.cabT && opts.cabT[0]) || 0.32, c1 = (opts.cabT && opts.cabT[1]) || 0.79;
   const tgtS = Math.min(L/2 - 0.02, Math.max(wb/2 + 0.02, L/2 - c0 * L));
   const tgtB = Math.min(-wb/2 + 0.02, Math.max(-L/2 + 0.02, L/2 - c1 * L));
