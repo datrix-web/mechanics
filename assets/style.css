@@ -137,7 +137,9 @@ section{padding:52px 0}
 .callout.key{border-color:rgba(53,217,155,.28);background:rgba(53,217,155,.055)}
 .callout.key b.t{color:var(--ok)}
 .callout p:last-child{margin-bottom:0}
-table{width:100%;border-collapse:collapse;margin:20px 0;font-size:15px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{width:100%;max-width:100%;border-collapse:collapse;margin:20px 0;font-size:15px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:520px){table{font-size:13px}th,td{padding:8px 9px}}
 th,td{padding:11px 13px;text-align:right;border-bottom:1px solid var(--line)}
 th{background:rgba(120,180,255,.07);color:#fff;font-weight:800;font-size:13.5px}
 tr:last-child td{border-bottom:0}
@@ -288,3 +290,8 @@ figure::after{content:"اسحب الرسم يمين وشمال لو محتاج �
 .credit-wa{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(53,217,155,.32);background:rgba(53,217,155,.07);color:#9ff0cd;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:999px;white-space:nowrap;text-decoration:none;transition:.15s}
 .credit-wa:hover{background:rgba(53,217,155,.14);border-color:rgba(53,217,155,.5)}
 @media(max-width:520px){.credit{padding:12px 13px}.credit p{font-size:12.5px}}
+
+/* Google sign-in button: keep the GSI iframe inside its card and readable */
+#gbtn{display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:44px}
+#gbtn iframe{max-width:100%}
+@media(max-width:520px){#gbtn{width:100%}#gbtn iframe{max-width:100%}}

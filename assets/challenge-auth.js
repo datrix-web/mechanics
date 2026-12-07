@@ -60,7 +60,7 @@ function loadGis() {
   return new Promise((res, rej) => {
     if (window.google && window.google.accounts && window.google.accounts.id) return res();
     const s = document.createElement("script");
-    s.src = "https://accounts.google.com/gsi/client";
+    s.src = "https://accounts.google.com/gsi/client?hl=ar";
     s.async = true; s.defer = true; s.onload = res; s.onerror = () => rej(new Error("gsi load failed"));
     document.head.appendChild(s);
   });
@@ -78,7 +78,7 @@ async function mountGoogle() {
         catch (e) { $("gerr").textContent = "التسجيل مكملش: " + (e.code || e.message); }
       }
     });
-    window.google.accounts.id.renderButton(host, { theme: "filled_black", size: "large", text: "signin_with", shape: "pill", locale: "ar" });
+    window.google.accounts.id.renderButton(host, { theme: "filled_black", size: "large", text: "continue_with", shape: "pill", locale: "ar", width: 240 });
   } catch (e) { $("gerr").textContent = "زر جوجل مش راضي يحمّل. جرّب تحديث الصفحة."; }
 }
 getRedirectResult(auth).catch((e) => { console.warn("redirect result", e.code || e.message); });
