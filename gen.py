@@ -42,7 +42,7 @@ def head(title, desc, root, active=None, extra=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{root}assets/style.css?v=6">
+<link rel="stylesheet" href="{root}assets/style.css?v=7">
 {extra}
 </head>
 <body>
