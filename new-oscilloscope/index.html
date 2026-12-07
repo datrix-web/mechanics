@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الأوسيلوسكوب: الموجة اللي بتفضح العطل — ENG:Datrix</title>
+<meta name="description" content="شكل موجة البخاخ والكويل وحساس الكرنك، وإزاي تقرا التوقيت والفولت من الشاشة بدل ما تخمّن.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="الأوسيلوسكوب: الموجة اللي بتفضح العطل — ENG:Datrix">
+<meta property="og:description" content="شكل موجة البخاخ والكويل وحساس الكرنك، وإزاي تقرا التوقيت والفولت من الشاشة بدل ما تخمّن.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../path/">ابدأ من الصفر</a><a href="../cars/">العربيات</a><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/" class="on">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap lesson">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../scanners/">أجهزة الكشف</a> / <span>الأوسيلوسكوب: الموجة اللي بتفضح العطل</span></div>
+<div class="lesson-grid">
+<article>
+<h1>الأوسيلوسكوب: الموجة اللي بتفضح العطل</h1>
+<p class="sub">شكل موجة البخاخ والكويل وحساس الكرنك، وإزاي تقرا التوقيت والفولت من الشاشة بدل ما تخمّن.</p>
+<div class="tags"><span>متقدم</span><span>15 دقيقة قراءة</span></div>
+
+
+<div class="prose"><h2 id="idea">الفكرة في سطر</h2>
+<p>الأفوميتر بيقولك رقم متوسط، والأوسيلوسكوب بيوريك الشكل مع الزمن. إشارة البخاخ نبضة قصيرة بتتكرر، ولو النبضة مقطوعة أو متأخرة أو فيها ارتفاع غريب، الأفوميتر هيقرا متوسط ويضللك. الموجة هي الدليل.</p>
+<h2 id="numbers">الأرقام اللي بتقراها</h2>
+<table><thead><tr><th>الإشارة</th><th>الشكل السليم</th><th>الخلل الشائع</th></tr></thead><tbody><tr><td>بخاخ (حقن غير مباشر)</td><td>نبضة هابطة من 12-14 فولت لصفر، عرض 2-5 مللي ثانية في السلانسيه</td><td>نبضة مقطوعة = سلك أو كمبيوتر؛ عرض متغير جدًا = ضغط بنزين</td></tr><tr><td>كويل (إشارة تحكم)</td><td>نبضة 5 فولت، عرض 1-3 مللي ثانية</td><td>نبضة غير موجودة = سلك أو درايفر الكمبيوتر</td></tr><tr><td>حساس كرنك (حثي)</td><td>موجة جيبية، 0.5 فولت في التدوير البطيء وتزيد مع السرعة</td><td>قمة ضعيفة أو متقطعة = حساس أو فجوة</td></tr><tr><td>حساس كرنك (هول)</td><td>مربع 0-5 فولت نظيف</td><td>حواف مشوهة = تغذية أو أرضي</td></tr><tr><td>حساس ماف (تناظري)</td><td>0.8-1.2 فولت في السلانسيه، 4-4.5 فولت على الحمل الكامل</td><td>خط مستقيم = الحساس ميت أو الفيشة مفصولة</td></tr><tr><td>الشحن (ريبل)</td><td>أقل من 0.5 فولت AC على البطارية</td><td>أعلى = ديودات الدينامو</td></tr></tbody></table>
+<h2 id="hookup">إزاي توصّل</h2>
+<ol><li>الطرف الأرضي على سالب البطارية أو أرضي نظيف، مش على أي معدن.</li><li>الطرف الموجب على سلك الإشارة في الفيشة (بإبرة أو كابل باك-بروب)، والفيشة متوصلة.</li><li>اضبط القاعدة الزمنية: للبخاخ 5-10 مللي ثانية/قسم، وللكويل 5 مللي ثانية، ولحساس الكرنك 20 مللي ثانية.</li><li>اضبط الفولت: 5 فولت/قسم للإشارات الرقمية، و1 فولت/قسم للتناظرية.</li><li>شغّل العربية وسجّل الموجة، وبعدها غيّر الحمل (تكييف، حمل، لفة عالية) وشوف الشكل بيتغير إزاي.</li></ol>
+<h2 id="reading">قراءة الموجة</h2>
+<ul><li><strong>عرض النبضة أطول مع البرودة:</strong> طبيعي، الكمبيوتر بيزوّد الوقود والمحرك بارد.</li><li><strong>نبضة أطول مع الحمل:</strong> طبيعي برضه، بس لو بتوصل للحد الأقصى دايمًا يبقى الخليط فقير أو الضغط ضعيف.</li><li><strong>ارتفاع مسنن في النبضة:</strong> مقاومة عالية في البخاخ أو السلك.</li><li><strong>نبضة مقطوعة أحيانًا:</strong> سلك متقطع أو كمبيوتر بيفصل. حرّك الضفيرة بإيدك وشوف النبضة بتقطع.</li><li><strong>ذروة عالية في الكويل:</strong> مقاومة بوجيه عالية أو فجوة كبيرة.</li></ul>
+<div class="callout warn"><b class="t">خد بالك</b>ممنوع تشتغل بأوسيلوسكوب على دايرة الإشعال الابتدائية بإيدك من غير كابل حماية مناسب: الذروة في الكويل بتوصل لمئات الفولت. وابدأ دايمًا بمقياس 10x.</div>
+<div class="callout key"><b class="t">الخلاصة</b>الأوسيلوسكوب بيفصل بين «الإشارة مش واصلة» و«الإشارة واصلة بشكل غلط». القاعدة الزمنية والفولت هما مفتاح القراءة، والموجة مع الحمل هي اللي بتفضح العطل.</div></div>
+<div class="pager"><a href="../new-parasitic-draw/"><span>الدرس السابق</span><b>البطارية بتفضى كل يوم: التيار السارق</b></a><a class="next" href="../new-fuel-trim/"><span>الدرس التالي</span><b>الـFuel Trim: ليه الكمبيوتر بيزوّد بنزين</b></a></div>
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b><a href="#idea">الفكرة في سطر</a><a href="#numbers">الأرقام اللي بتقراها</a><a href="#hookup">إزاي توصّل</a><a href="#reading">قراءة الموجة</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات: ستة أجسام مرخّصة CC0 1.0 من tevy.dev، واحد لكل عائلة (سيدان، هاتشباك، SUV، بيك أب، كوبيه، فان). كل موديل بياخد جسم عيلته ومتحجّم على طوله وعرضه وارتفاعه وقاعدة عجلاته الحقيقية، فهو مش سكان مصنع ولا نسخة مطابقة للموديل.</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js?v=5" defer></script>
+<script src="../assets/motion.js" defer></script>
+</body></html>
