@@ -1399,3 +1399,43 @@ def scanner_choice():
 
 
 DIAGRAMS["scanner_choice"] = scanner_choice()
+
+# ---------- 30. coding versus adaptation ----------
+def coding_vs_adaptation():
+    o = ['<svg viewBox="0 0 900 400" role="img" aria-label="الفرق بين الكودنج والتكيف وأدوات الأمان" style="direction:ltr">', defs("ca")]
+    o.append('<rect x="470" y="34" width="400" height="216" rx="14" class="box-a"/>')
+    o.append(txt(670, 66, "الكودنج · بتكتب إعداد", cls="svg-lbl", size="14"))
+    o.append(txt(670, 92, "بتغيّر قيمة ثابتة في الموديول", cls="svg-sm"))
+    chips_r = ["كود البخاخ", "نوع البطارية", "حجم الإطار", "تفعيل خاصية"]
+    for k, t in enumerate(chips_r):
+        cx = 670 + (95 if k % 2 else -95)
+        cy = 128 + (56 if k > 1 else 0)
+        o.append(f'<rect x="{cx-85}" y="{cy-22}" width="170" height="44" rx="9" class="box"/>')
+        o.append(txt(cx, cy + 4, t, cls="svg-sm", size="11"))
+    o.append(txt(670, 234, "كتابة رقم غلط = موديول مش بيتصلح بفك وتركيب", cls="svg-sm"))
+
+    o.append('<rect x="30" y="34" width="400" height="216" rx="14" class="box-g"/>')
+    o.append(txt(230, 66, "التكيف · بتخلّيه يتعلم من جديد", cls="svg-lbl", size="14"))
+    o.append(txt(230, 92, "بتمسح القيم اللي الكمبيوتر اتعلمها", cls="svg-sm"))
+    chips_l = ["تعليم الخانق", "ناقل الحركة", "حساس الكرنك", "قيم الخليط"]
+    for k, t in enumerate(chips_l):
+        cx = 230 + (95 if k % 2 else -95)
+        cy = 128 + (56 if k > 1 else 0)
+        o.append(f'<rect x="{cx-85}" y="{cy-22}" width="170" height="44" rx="9" class="box"/>')
+        o.append(txt(cx, cy + 4, t, cls="svg-sm", size="11"))
+    o.append(txt(230, 234, "التعليم بيمشي بالعربية، مش على السلانسيه بس", cls="svg-sm"))
+
+    o.append('<path d="M450 262 V286" class="ln-d" marker-end="url(#arca)"/>')
+    rules = [("بطارية مشحونة", "وشاحن مثبت وقت الكتابة"),
+             ("نسخة احتياطية", "قبل أي كتابة لو الجهاز بيدعم"),
+             ("سجّل القديم", "الرقم اللي هتكتبه مش هيرجع لوحده")]
+    for k, (t1, t2) in enumerate(rules):
+        x = 30 + k * 288
+        o.append(f'<rect x="{x}" y="292" width="270" height="70" rx="12" class="box-w"/>')
+        o.append(txt(x + 135, 318, t1, cls="svg-lbl", size="12"))
+        o.append(txt(x + 135, 342, t2, cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["coding_vs_adaptation"] = coding_vs_adaptation()
