@@ -295,6 +295,22 @@ export function buildFamily(src, spec, opts = {}){
       if (!o.isMesh) return;
       let p = o, hit = false;
       while (p && p !== wrap){ if (/interior|furniture|dashboard|seat|carpet|steering|belt|speaker/i.test(p.name || '')){ hit = true; break; } p = p.parent; }
+      if (!hit){
+        // anything above the beltline that is not paint, glass or a lamp is cabin furniture the
+        // donor authored in a different place; it shows through the open windows as loose parts
+        const keep = [opts.source.materials && opts.source.materials.glass,
+                      opts.source.materials && opts.source.materials.headlamp,
+                      opts.source.materials && opts.source.materials.taillamp,
+                      opts.source.materials && opts.source.materials.tyre,
+                      opts.source.materials && opts.source.materials.alloy].filter(Boolean);
+        const pn = (opts.source.materials && opts.source.materials.paint) || '';
+        const mm = Array.isArray(o.material) ? o.material : [o.material];
+        const isShell = mm.some(x => x && x.name && (x.name.indexOf(pn) === 0 || keep.indexOf(x.name) >= 0));
+        if (!isShell){
+          const b = new THREE.Box3().setFromObject(o);
+          if (!b.isEmpty() && b.min.y > 0.55) hit = true;
+        }
+      }
       if (hit) gone.push(o);
     });
     gone.forEach(o => { if (o.parent) o.parent.remove(o); });
