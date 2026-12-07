@@ -48,6 +48,7 @@ export const SOURCES = {
     // the front of this file points at -x once it is stood upright, and the sim builds its own
     // wheels on the front axle at +x, so the body is turned half a turn to face the same way
     yaw: Math.PI,
+    dropInterior: true,
     // the author's own wheels are dropped, but their box still sets the ground line
     wheelNode: 'corolla_e180_wheels',
     wheels: 'sim',

@@ -273,14 +273,30 @@ export function buildFamily(src, spec, opts = {}){
       if (!mm.some(x => x && x.name === gName)) return;
       mm.forEach(x => {
         if (!x) return;
-        x.transparent = true;
-        x.opacity = 0.72;
-        x.depthWrite = false;
-        if (x.color) x.color.setHex(0x0f1720);
-        if (x.envMapIntensity != null) x.envMapIntensity = 0.6;
+        x.transparent = false;
+        x.opacity = 1;
+        x.depthWrite = true;
+        if (x.color) x.color.setHex(0x0b1218);
+        if (x.roughness != null) x.roughness = 0.18;
+        if (x.metalness != null) x.metalness = 0.25;
+        if (x.envMapIntensity != null) x.envMapIntensity = 0.9;
         x.side = THREE.DoubleSide;
       });
     });
+  }
+
+  // The donor's cabin is authored apart from the shell and does not sit where the body expects it.
+  // Behind tinted glass it reads as floating seats and a slab, so a source can ask for it to go.
+  if (opts.source && opts.source.dropInterior){
+    const gone = [];
+    wrap.traverse(o => {
+      if (!o.isMesh) return;
+      let p = o, hit = false;
+      while (p && p !== wrap){ if (/interior|furniture|dashboard|seat|carpet/i.test(p.name || '')){ hit = true; break; } p = p.parent; }
+      if (hit) gone.push(o);
+    });
+    gone.forEach(o => { if (o.parent) o.parent.remove(o); });
+    root.userData.interiorDropped = gone.length;
   }
 
   let bb = new THREE.Box3().setFromObject(wrap);
