@@ -145,7 +145,7 @@ const liftRig = new THREE.Group();
 }
 // the underside is in the car's own shadow: this is the inspection lamp you would hold under it
 const underLight = new THREE.PointLight(0xeef4fb, 0.75, 7.0, 1.6);
-const bayLight = new THREE.PointLight(0xfff2dc, 1.1, 3.2);
+const bayLight = new THREE.PointLight(0xfff2dc, 0.7, 3.0);
 bayLight.visible = false;
 scene.add(bayLight);
 underLight.position.set(0, 1.30, 0);
@@ -569,7 +569,7 @@ function setShellFade(on){
           if (m.userData.__faded) return;
           shellFadeSaved.push([m, m.transparent, m.opacity, m.depthWrite]);
           m.userData.__faded = true;
-          m.transparent = true; m.opacity = 0.09; m.depthWrite = false;
+          m.transparent = true; m.opacity = 0.045; m.depthWrite = false;
         });
       });
     });
