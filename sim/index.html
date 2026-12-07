@@ -147,8 +147,8 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=67';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=44';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=68';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=45';
 import { MODELS } from '../assets/models.js?v=b6e49413';
 
 const canvas = document.getElementById('c3d');
@@ -328,6 +328,9 @@ const PART_LESSON = {
   radiator:'cooling', battery:'battery-charging', ecu:'ecu', exhaust:'mechanics',
   tank:'fuel-injection', steering:'suspension-steering', brakes:'brakes', susp:'suspension-steering',
   wheels:'suspension-steering', lights:'body-electrics', interior:'body-electrics',
+  susp_arm:'suspension-steering', susp_ball:'suspension-steering', susp_strut:'suspension-steering',
+  susp_spring:'suspension-steering', susp_mount:'suspension-steering', susp_hub:'suspension-steering',
+  susp_tie:'suspension-steering', susp_arb:'suspension-steering', susp_link:'suspension-steering',
   chassis:'suspension-steering', underbody:'mechanics', wheel_fl:'suspension-steering',
   wheel_fr:'suspension-steering', wheel_rl:'suspension-steering', wheel_rr:'suspension-steering'
 };

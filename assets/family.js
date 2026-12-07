@@ -339,21 +339,48 @@ export function buildFamily(src, spec, opts = {}){
   ribbedPan();
   const axF = WB / 2, axR = -WB / 2;
   const rail = (x, z) => put(new THREE.BoxGeometry(CL * 0.20, 0.08, 0.07), M_STEEL, x, sb - 0.06, z);
-  [-1, 1].forEach(sg => {
-    rail(axF, sg * WID * 0.26); rail(axR, sg * WID * 0.26);
+  /* ---- the suspension is its own set of named parts, not one grey mass under the floor.
+     Each piece below is a real component with its own name, its own place in the teardown order,
+     and its own way of telling you it is worn. The numbers on the lesson page are teaching values,
+     not a workshop manual: nothing here states a torque, because torque belongs to the model. */
+  const susp = {};
+  const sg = (k) => {
+    if (!susp[k]){ const g = new THREE.Group(); g.userData.key = k; susp[k] = g; }
+    return susp[k];
+  };
+  const putS = (k, geo, m, a, y, b, rotY, rotZ) => {
+    const o = new THREE.Mesh(geo, m); const q = P(a, y, b);
+    o.position.set(q[0], q[1], q[2]);
+    if (alongX) { if (rotZ) o.rotation.z = rotZ; if (rotY) o.rotation.y = rotY; }
+    else { o.rotation.y = Math.PI / 2; if (rotY) o.rotation.y += rotY; if (rotZ) o.rotation.z = rotZ; }
+    sg(k).add(o); return o;
+  };
+  [-1, 1].forEach(sd => {
+    rail(axF, sd * WID * 0.26); rail(axR, sd * WID * 0.26);
     put(new THREE.BoxGeometry(0.07, 0.07, WID * 0.55), M_STEEL, axF, sb - 0.06, 0);   // crossmembers
     put(new THREE.BoxGeometry(0.07, 0.07, WID * 0.52), M_STEEL, axR, sb - 0.06, 0);
     // lower control arm out to the wheel, and the strut standing on it
-    put(new THREE.BoxGeometry(0.34, 0.05, 0.09), M_DARK, axF, sb - 0.10, sg * WID * 0.36, sg * 0.25);
-    put(new THREE.BoxGeometry(0.30, 0.05, 0.09), M_DARK, axR, sb - 0.10, sg * WID * 0.34, sg * -0.2);
-    const st = put(new THREE.CylinderGeometry(0.032, 0.032, CH * 0.42, 10), M_ALLOY, axF, sb + CH * 0.12, sg * WID * 0.33);
-    const sp = put(new THREE.CylinderGeometry(0.062, 0.062, CH * 0.24, 12), M_DARK, axF, sb + CH * 0.10, sg * WID * 0.33);
-    sp.material = M_STEEL;
-    const dmp = put(new THREE.CylinderGeometry(0.028, 0.028, CH * 0.34, 8), M_ALLOY, axR, sb + CH * 0.06, sg * WID * 0.32);
-    const rsp = put(new THREE.CylinderGeometry(0.058, 0.058, CH * 0.20, 12), M_STEEL, axR, sb + CH * 0.05, sg * WID * 0.32);
-    tube(CL * 0.52, 0.011, M_COPPER, 0, sb - 0.055, sg * WID * 0.19);   // brake line
-    tube(CL * 0.50, 0.009, M_DARK, 0, sb - 0.075, sg * WID * 0.15);     // fuel line
+    putS('susp_arm', new THREE.BoxGeometry(0.34, 0.05, 0.09), M_DARK, axF, sb - 0.10, sd * WID * 0.36, sd * 0.25);
+    putS('susp_arm', new THREE.BoxGeometry(0.30, 0.05, 0.09), M_DARK, axR, sb - 0.10, sd * WID * 0.34, sd * -0.2);
+    putS('susp_ball', new THREE.SphereGeometry(0.035, 10, 8), M_ALLOY, axF, sb - 0.09, sd * WID * 0.44);
+    putS('susp_ball', new THREE.SphereGeometry(0.032, 10, 8), M_ALLOY, axR, sb - 0.09, sd * WID * 0.42);
+    putS('susp_strut', new THREE.CylinderGeometry(0.032, 0.032, CH * 0.42, 10), M_ALLOY, axF, sb + CH * 0.12, sd * WID * 0.33);
+    putS('susp_spring', new THREE.CylinderGeometry(0.062, 0.062, CH * 0.24, 12), M_STEEL, axF, sb + CH * 0.10, sd * WID * 0.33);
+    putS('susp_mount', new THREE.CylinderGeometry(0.055, 0.045, 0.05, 12), M_RUBBER, axF, sb + CH * 0.32, sd * WID * 0.33);
+    putS('susp_strut', new THREE.CylinderGeometry(0.028, 0.028, CH * 0.34, 8), M_ALLOY, axR, sb + CH * 0.06, sd * WID * 0.32);
+    putS('susp_spring', new THREE.CylinderGeometry(0.058, 0.058, CH * 0.20, 12), M_STEEL, axR, sb + CH * 0.05, sd * WID * 0.32);
+    putS('susp_mount', new THREE.CylinderGeometry(0.050, 0.042, 0.05, 12), M_RUBBER, axR, sb + CH * 0.24, sd * WID * 0.32);
+    putS('susp_hub', new THREE.CylinderGeometry(0.075, 0.075, 0.07, 14), M_STEEL, axF, sb + 0.02, sd * WID * 0.47, 0, Math.PI / 2);
+    putS('susp_hub', new THREE.CylinderGeometry(0.070, 0.070, 0.07, 14), M_STEEL, axR, sb + 0.02, sd * WID * 0.45, 0, Math.PI / 2);
+    putS('susp_tie', new THREE.CylinderGeometry(0.014, 0.014, 0.22, 8), M_STEEL, axF - 0.16, sb - 0.03, sd * WID * 0.40, Math.PI / 2);
+    putS('susp_link', new THREE.CylinderGeometry(0.010, 0.010, CH * 0.13, 8), M_STEEL, axF - 0.05, sb + CH * 0.02, sd * WID * 0.40);
+    putS('susp_link', new THREE.CylinderGeometry(0.010, 0.010, CH * 0.11, 8), M_STEEL, axR + 0.05, sb + CH * 0.02, sd * WID * 0.38);
+    tube(CL * 0.52, 0.011, M_COPPER, 0, sb - 0.055, sd * WID * 0.19);   // brake line
+    tube(CL * 0.50, 0.009, M_DARK, 0, sb - 0.075, sd * WID * 0.15);     // fuel line
   });
+  // anti-roll bar: one bar across each axle, twisted into the arms by the links above
+  putS('susp_arb', new THREE.CylinderGeometry(0.014, 0.014, WID * 0.66, 8), M_STEEL, axF - 0.05, sb + CH * 0.02, 0, 0, Math.PI / 2);
+  putS('susp_arb', new THREE.CylinderGeometry(0.013, 0.013, WID * 0.62, 8), M_STEEL, axR + 0.05, sb + CH * 0.02, 0, 0, Math.PI / 2);
   // exhaust: manifold at the bay, downpipe, mid pipe, muffler, tailpipe, on one side
   const exZ = WID * 0.20;
   put(new THREE.BoxGeometry(0.24, 0.10, 0.16), M_DARK, CL * 0.26, sb + 0.04, exZ);            // manifold
@@ -366,6 +393,15 @@ export function buildFamily(src, spec, opts = {}){
   put(new THREE.BoxGeometry(CL * 0.16, 0.17, WID * 0.42), M_TANK, -CL * 0.17, sb - 0.075, 0);
   // driveshaft down the tunnel on rear-drive cars
   if (RWD) tube(WB * 0.72, 0.036, M_ALLOY, 0, sb - 0.03, 0);
+  // the suspension parts are mounted on the car at the same level as the floor pan
+  const suspDir = { susp_arm:[0, -0.12, 0.55], susp_ball:[0, -0.14, 0.6], susp_strut:[0, 0.45, 0.6],
+                    susp_spring:[0, 0.35, 0.55], susp_mount:[0, 0.6, 0.4], susp_hub:[0, 0.02, 0.9],
+                    susp_tie:[0, 0.05, 0.55], susp_arb:[0, 0.05, 0.7], susp_link:[0, 0.1, 0.75] };
+  Object.keys(susp).forEach(k => {
+    car.add(susp[k]);
+    susp[k].traverse(o => { o.userData.part = k; });
+    parts[k] = { obj: susp[k], dir: toRoot(suspDir[k] || [0, 0.3, 0.5]), home: new THREE.Vector3(0, 0, 0) };
+  });
   // the components hang off the car itself, in metres: the donor sits inside a scaled wrap, so
   // anything parented there would be shrunk by the model's own scale factors
   car.add(under);
