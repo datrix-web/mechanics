@@ -164,7 +164,9 @@ function ensureUnderDetail(car){
   const alongX = sz.x >= sz.z;
   const L = alongX ? sz.x : sz.z;
   const W = alongX ? sz.z : sz.x;
-  const panY = bb.min.y + Math.max(0.18, sz.y * 0.24);
+  // the box is in world space but the group hangs off the car, which is already up on the lift
+  const floorY = bb.min.y - car.position.y;
+  const panY = floorY + Math.max(0.20, sz.y * 0.26);
   const P = (a, y, b) => alongX ? new THREE.Vector3(a, y, b) : new THREE.Vector3(b, y, a);
   const g = new THREE.Group();
   const box = (geo, mat, a, y, b) => {
@@ -552,7 +554,7 @@ function isolateInner(k){
   // a part that lives under the car needs a low camera, otherwise the body hides it
   const ey = lowPart ? -0.22 : 0.62;
   const dir = new THREE.Vector3(horiz.x * 0.68 + side.x * 0.55, ey, horiz.z * 0.68 + side.z * 0.55).normalize();
-  const dist = carSize.length() * (lowPart ? 0.98 : 1.3);
+  const dist = carSize.length() * (lowPart ? 1.16 : 1.3);
   controls.target.copy(best);
   // the orbit controls stop just above the horizon by default; the lift view has to look up
   controls.maxPolarAngle = lowPart ? Math.PI * 0.68 : Math.PI * 0.495;
