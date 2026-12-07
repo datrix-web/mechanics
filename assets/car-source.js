@@ -45,6 +45,7 @@ export const SOURCES = {
     // and scaled uniformly by length instead of being fitted wheel node by wheel node
     rotX: -Math.PI / 2,
     uniform: true,
+    bodyNode: 'corolla_e180_body',
     drop: ['Cube.002', 'Cube.003'],
     materials: {
       paint: 'main_paint', glass: 'Material.004', tyre: 'tyre_side',

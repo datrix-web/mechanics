@@ -121,7 +121,10 @@ export function buildFamily(src, spec, opts = {}){
   if (opts.source && opts.source.rotX) root.rotation.x = opts.source.rotX;
   root.updateMatrixWorld(true);
 
-  const bb0 = new THREE.Box3().setFromObject(root);
+  // a donor can carry stray geometry outside the car (a shadow catcher, an origin cube). When the
+  // source names its body node, the size and the ground line are taken from the car itself.
+  const _bodyNode = (opts.source && opts.source.bodyNode) ? root.getObjectByName(opts.source.bodyNode) : null;
+  const bb0 = new THREE.Box3().setFromObject(_bodyNode || root);
   const size0 = bb0.getSize(new THREE.Vector3());
   const lenOnZ = size0.z >= size0.x;
   // A sourced model is sized to ITS OWN published length, width and height (opts.source), so it is
@@ -172,7 +175,11 @@ export function buildFamily(src, spec, opts = {}){
   // centre the body on x/z and leave y alone: the wheels set the ground line. A donor whose wheels
   // are one merged node has no wheel nodes to read, so its own lowest point becomes the ground.
   let bb = new THREE.Box3().setFromObject(wrap);
-  const _groundY = (Object.keys(wheelNodes).length ? 0 : -bb.min.y);
+  let _groundY = 0;
+  if (!Object.keys(wheelNodes).length){
+    const gb = _bodyNode ? new THREE.Box3().setFromObject(_bodyNode) : bb;
+    _groundY = -gb.min.y;
+  }
   wrap.position.set(-(bb.min.x + bb.max.x) / 2, _groundY, -(bb.min.z + bb.max.z) / 2);
   wrap.updateMatrixWorld(true);
 
