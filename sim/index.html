@@ -99,7 +99,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=38';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=40';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
@@ -120,19 +120,14 @@ function hsl2hex(h, s, l){
   const f = n => l - a * Math.max(-1, Math.min(Math.min(k(n)-3, 9-k(n)), 1));
   return (Math.round(f(0)*255) << 16) | (Math.round(f(8)*255) << 8) | Math.round(f(4)*255);
 }
-// every model gets its own hue (golden-angle steps) so two cars never share a colour,
-// and a make keeps a family look by starting from a fixed hue offset per make
-const MAKE_HUE = {};
+// real car colours: white, black, silver, grey, dark blue, red, dark green, bronze.
+// (a rainbow of hues read as plastic toys; almost every car on an Egyptian street is in this set)
+const PALETTE = [0xe8ebee, 0x14171b, 0x9aa3ad, 0x474e57, 0x12305e, 0x7d1a20, 0x1d3b32, 0x8a6a3a];
 function paintFor(m){
-  const i = MODELS.indexOf(m);
-  const key = m.make || '';
-  if (!(key in MAKE_HUE)) MAKE_HUE[key] = (Object.keys(MAKE_HUE).length * 47) % 360;
-  const base = MAKE_HUE[key];
-  const step = i >= 0 ? i : 0;
-  const h = (base + step * 137.508) % 360;
-  const sat = 34 + ((step * 17) % 26);        // 34-60%
-  const lig = 34 + ((step * 11) % 18);        // 34-52%
-  return hsl2hex(h, sat, lig);
+  const s = (m.slug || '') + (m.make || '');
+  let h = 0;
+  for (let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) % 100003;
+  return PALETTE[h % PALETTE.length];
 }
 function specFor(m){
   return { body:m.body, mesh:m.mesh, L:m.L/1000, W:m.W/1000, H:m.H/1000, wb:m.wb/1000,
@@ -198,16 +193,18 @@ function load(spec){
     loadBodyBase(spec.mesh || spec.body).then(base => {
       if (current !== built) return;
       const fitted = fitBodyMesh(base, spec, mats2);
-      ['body','glass','roof','hood','trunk','doors','wheels','lights'].forEach(k => {
+      const SHELL_KEYS = ['body','glass','roof','hood','trunk','doors','wheels','lights'];
+      SHELL_KEYS.forEach(k => {
         if (built.parts[k]) built.parts[k].obj.visible = false;
       });
+      built.shellKeys = SHELL_KEYS;
       const g = new THREE.Group();
       g.add(fitted.root);
       g.userData.key = 'body';
       built.car.add(g);
       built.parts.body = { obj: g, dir: new THREE.Vector3(0, 1.9, 0), home: new THREE.Vector3(0,0,0) };
       g.traverse(o => { o.userData.part = 'body'; });
-      // the licensed shell is what you see in one piece; the procedural internals stay in the
+      // the licensed shell is what you see in one piece; the mechanical internals stay in the
       // scene but hidden, because they are what the teardown slider pulls apart
       Object.keys(built.parts).forEach(k => {
         if (k === 'body') return;
@@ -268,10 +265,13 @@ function applyExplode(){
   // in realistic mode only the shell is visible: as soon as the slider leaves zero we swap the
   // shell for the internals, so dragging the slider actually takes the car apart
   const _keys = Object.keys(current.parts);
-  const _internals = _keys.filter(k => k !== 'body');
+  const _shell = current.shellKeys || ['body'];
+  const _internals = _keys.filter(k => _shell.indexOf(k) < 0);
   if (current.hasShell && current.parts.body && _internals.length){
     const tearing = exploded > 0.001;
-    current.parts.body.obj.visible = !tearing;
+    // the real shell lifts off in one piece and the mechanical parts come out from under it;
+    // swapping it for the procedural panels made every model look like the same flat cut-out
+    current.parts.body.obj.visible = true;
     _internals.forEach(k => { current.parts[k].obj.visible = tearing; });
   }
   Object.values(current.parts).forEach(p => {

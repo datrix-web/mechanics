@@ -47,6 +47,7 @@ export const PART_INFO = {
   susp:{ar:'المساعدين والسست',en:'Suspension',d:'بتمتص المطبات وتحافظ على العجل ملتصق بالأرض. المساعد بيتحكم في سرعة الحركة، والسستة بتشيل الوزن.'},
   wheels:{ar:'العجل والكاوتش',en:'Wheels & tyres',d:'نقطة التلامس الوحيدة مع الأرض. كل قوة دفع وفرملة وانعطاف بتعدي من أربع بقع في حجم الكف.'},
   lights:{ar:'الكشافات',en:'Headlights',d:'الإضاءة الأمامية: من الهالوجين للـLED للمصفوفة اللي بتقفل جزء من الشعاع عشان ما تعميش اللي قدامك.'},
+  interior:{ar:'الصالون والطابلوه',en:'Cabin',d:'الكراسي والطابلوه والدركسيون والوسائد الهوائية. الطابلوه فيه عدادات وتحكم التكييف، والدركسيون بيوصّل حركتك للعلبة عبر عمود.'},
   chassis:{ar:'الشاسيه',en:'Ladder frame',d:'في البيك أب والـSUV الثقيل: إطار حديدي منفصل عن الجسم، بيتحمل الشد والحمل، والجسم مركّب عليه بعوازل.'}
 };
 
@@ -127,12 +128,13 @@ export function createViewer(canvas) {
 
 export function makeMaterials(paintHex) {
   return {
-    paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.12, roughness:0.34, clearcoat:1, clearcoatRoughness:0.05, envMapIntensity:1.6}),
+    paint: new THREE.MeshPhysicalMaterial({color:paintHex, metalness:0.34, roughness:0.23, clearcoat:1, clearcoatRoughness:0.03, envMapIntensity:2.15}),
     paintDark: new THREE.MeshPhysicalMaterial({color:0x0a0d12, metalness:0.4, roughness:0.5, clearcoat:0.5, envMapIntensity:0.8}),
-    glass: new THREE.MeshPhysicalMaterial({color:0x121a18, metalness:0.0, roughness:0.05, transparent:true, opacity:0.38, envMapIntensity:1.0, clearcoat:1, clearcoatRoughness:0.03, side:THREE.DoubleSide}),
+    glass: new THREE.MeshPhysicalMaterial({color:0x0b1317, metalness:0.0, roughness:0.02, transparent:true, opacity:0.52, envMapIntensity:2.4, clearcoat:1, clearcoatRoughness:0.02, side:THREE.DoubleSide}),
     chrome: new THREE.MeshStandardMaterial({color:0xc8d6e6, metalness:1, roughness:0.12, envMapIntensity:1.6}),
-    rubber: new THREE.MeshStandardMaterial({color:0x0a0b0d, metalness:0, roughness:0.88}),
-    rim: new THREE.MeshStandardMaterial({color:0xb4bcc6, metalness:1, roughness:0.28, envMapIntensity:1.1}),
+    rubber: new THREE.MeshStandardMaterial({color:0x0b0c0f, metalness:0, roughness:0.95, envMapIntensity:0.5}),
+    rim: new THREE.MeshStandardMaterial({color:0xc3ccd6, metalness:1, roughness:0.21, envMapIntensity:1.5}),
+    rimDark: new THREE.MeshStandardMaterial({color:0x272d35, metalness:0.92, roughness:0.44, envMapIntensity:0.8}),
     steel: new THREE.MeshStandardMaterial({color:0x8d97a3, metalness:0.95, roughness:0.4}),
     iron: new THREE.MeshStandardMaterial({color:0x4c545e, metalness:0.8, roughness:0.6}),
     alu: new THREE.MeshStandardMaterial({color:0xb9c3cf, metalness:0.9, roughness:0.35}),
@@ -142,6 +144,42 @@ export function makeMaterials(paintHex) {
     blue: new THREE.MeshStandardMaterial({color:0x1d4fd6, metalness:0.4, roughness:0.45}),
     lens: new THREE.MeshPhysicalMaterial({color:0xe6f4ff, metalness:0, roughness:0.02, transparent:true, opacity:0.55, envMapIntensity:2.6})
   };
+}
+
+
+/* A wheel that reads as a wheel: tread band, rounded sidewall shoulders, a dished alloy
+   face with spokes and a brake disc behind it. Axis is +z. */
+export function makeWheel(wr, ww, mats, withBrake = true){
+  const g = new THREE.Group();
+  const hw = ww/2;
+  const tread = new THREE.Mesh(new THREE.CylinderGeometry(wr*0.985, wr*0.985, ww*0.82, 44, 1, true), mats.rubber);
+  tread.rotation.x = Math.PI/2; tread.castShadow = true; g.add(tread);
+  [-1, 1].forEach(s => {
+    const sh = new THREE.Mesh(new THREE.TorusGeometry(wr*0.90, ww*0.19, 12, 44), mats.rubber);
+    sh.position.z = s*hw*0.80; sh.castShadow = true; g.add(sh);
+  });
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(wr*0.66, wr*0.66, ww*0.92, 36, 1, true), mats.rimDark);
+  barrel.rotation.x = Math.PI/2; g.add(barrel);
+  const face = new THREE.Mesh(new THREE.CylinderGeometry(wr*0.655, wr*0.655, ww*0.05, 36), mats.rimDark);
+  face.rotation.x = Math.PI/2; face.position.z = hw*0.52; g.add(face);
+  for (let i=0;i<5;i++){
+    const sp = new THREE.Group();
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(wr*0.60, wr*0.115, ww*0.10), mats.rim);
+    bar.position.x = wr*0.30; bar.castShadow = true;
+    sp.add(bar); sp.rotation.z = i*Math.PI*2/5;
+    g.add(sp);
+  }
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(wr*0.645, ww*0.055, 8, 40), mats.rim);
+  lip.position.z = hw*0.50; g.add(lip);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(wr*0.155, wr*0.155, ww*0.16, 20), mats.chrome);
+  hub.rotation.x = Math.PI/2; hub.position.z = hw*0.56; g.add(hub);
+  if (withBrake){
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(wr*0.56, wr*0.56, 0.028, 28), mats.iron);
+    disc.rotation.x = Math.PI/2; disc.position.z = -hw*0.10; g.add(disc);
+    const cal = new THREE.Mesh(new THREE.BoxGeometry(wr*0.20, wr*0.34, 0.07), mats.red);
+    cal.position.set(-wr*0.20, wr*0.44, -hw*0.05); g.add(cal);
+  }
+  return g;
 }
 
 /* ---------- geometry helpers ---------- */
@@ -256,7 +294,7 @@ export function fitBodyMesh(src, spec, mats){
   if (!sawWheels) frontIsLow = true;
 
   // split wheel nodes from body meshes
-  const wheelNodes = [], bodyMeshes = [];
+  const wheelNodes = [], wheelInfo = [], bodyMeshes = [];
   root.traverse(o => {
     if (/^wheel/i.test(o.name || '') && o.children.length) wheelNodes.push(o);
   });
@@ -316,6 +354,12 @@ export function fitBodyMesh(src, spec, mats){
     }
   }
 
+  // real glass instead of the donor's flat dark panels
+  bodyMeshes.forEach(o => {
+    const m = o.material;
+    if (m && m.name && /glass|window|glazing|windshield/i.test(m.name)) o.material = mats.glass;
+  });
+
   // exterior panels in the model's colour
   const tally = new Map();
   let namedPaint = null;
@@ -356,6 +400,13 @@ export function fitBodyMesh(src, spec, mats){
     o.castShadow = true; o.receiveShadow = true;
   });
 
+  // where the axles ended up, before the whole thing is rotated into place
+  wheelNodes.forEach(w => {
+    const p = new THREE.Vector3();
+    w.getWorldPosition(p);
+    wheelInfo.push({ z: p.z, side: (p.x < 0 ? -1 : 1) });
+  });
+
   const wrap = new THREE.Group();
   wrap.add(root);
   wrap.rotation.y = Math.PI / 2;
@@ -364,6 +415,20 @@ export function fitBodyMesh(src, spec, mats){
   wrap.position.y -= bbW.min.y;
   wrap.position.x -= (bbW.min.x + bbW.max.x) / 2;
   wrap.position.z -= (bbW.min.z + bbW.max.z) / 2;
+
+  // The donor's wheels are scaled non-uniformly with the shell, so they come out as ellipses.
+  // Hide them and drop in round wheels at this model's real radius, width and track.
+  if (wheelInfo.length){
+    const radius = spec.wr || 0.33, width = spec.ww || 0.24;
+    const halfTrack = spec.W / 2 - width * 0.55;
+    wheelNodes.forEach(w => { w.visible = false; });
+    wheelInfo.forEach(wi => {
+      const wheel = makeWheel(radius, width, mats, true);
+      // root z becomes wrap x, root x becomes wrap -z
+      wheel.position.set(wi.z, radius, -wi.side * halfTrack);
+      wrap.add(wheel);
+    });
+  }
   return { root: wrap, bodyColor };
 }
 
@@ -556,6 +621,27 @@ export function buildCar(spec, mats){
     suspGrp.add(tube(helixPts, 0.012, mats.steel, 90));
     suspGrp.add(box(0.10,0.06,0.10, mats.iron, sx*wx, wr+0.50, sz*(halfW-0.22)));
   });
+  /* ----- cabin: seats, dash, steering wheel (what you see once the shell comes off) ----- */
+  const cabinGrp = new THREE.Group();
+  const seatMat = mats.plastic, trimMat = mats.paintDark;
+  const seatBase = (x, z) => {
+    const b = box(0.52, 0.13, 0.50, seatMat, x, y0+0.42, z); cabinGrp.add(b);
+    const back = box(0.13, 0.60, 0.48, seatMat, x-0.30, y0+0.74, z);
+    back.rotation.z = 0.14; cabinGrp.add(back);
+    const head = box(0.10, 0.16, 0.26, seatMat, x-0.34, y0+1.10, z); cabinGrp.add(head);
+  };
+  seatBase(belt*0.55,  W*0.19); seatBase(belt*0.55, -W*0.19);
+  cabinGrp.add(box(0.56, 0.14, W*0.66, seatMat, -belt*0.72, y0+0.40, 0));
+  const rearBack = box(0.13, 0.54, W*0.66, seatMat, -belt*0.72-0.32, y0+0.70, 0);
+  rearBack.rotation.z = 0.12; cabinGrp.add(rearBack);
+  cabinGrp.add(box(0.30, 0.26, W*0.86, trimMat, belt*0.86, y0+0.66, 0));
+  cabinGrp.add(box(0.26, 0.10, W*0.80, mats.plastic, belt*0.86, y0+0.80, 0));
+  cabinGrp.add(box(0.62, 0.15, 0.22, trimMat, belt*0.42, y0+0.34, 0));
+  const sw = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 8, 28), mats.plastic);
+  sw.position.set(belt*0.70, y0+0.78, W*0.21); sw.rotation.y = Math.PI/2; cabinGrp.add(sw);
+  cabinGrp.add(cyl(0.035,0.035,0.30, mats.steel, belt*0.70, y0+0.78, W*0.21).rotateZ(Math.PI/2));
+  addPart('interior', cabinGrp, [0,0.9,0]);
+
   addPart('wheels', wheelsGrp, [0,0,2.4]);
   addPart('brakes', brakeGrp, [0,0.3,1.9]);
   addPart('susp', suspGrp, [0,1.2,1.2]);
