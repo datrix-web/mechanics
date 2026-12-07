@@ -657,6 +657,8 @@ export function buildCar(spec, mats){
       for (let k=crown.length-1;k>=0;k--) pts.push([-crown[k][0], crown[k][1]]);
       for (let k=right.length-1;k>=0;k--) pts.push([-right[k][0], right[k][1]]);
       pts.push([-wb*0.45, yb-0.004], [wb*0.45, yb-0.004]);
+      // wound the other way, so the loft's normals face out and the roof is lit like the body
+      pts.reverse();
       return {x, pts, yb, yt, wt};
     };
     const gsecs = [];
