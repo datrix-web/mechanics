@@ -200,3 +200,17 @@ LESSONS.append({
 
 from lessons_extra import EXTRA
 LESSONS.extend(EXTRA)
+
+from lessons_deep import DEEP
+for _l in LESSONS:
+    _ex = DEEP.get(_l["slug"])
+    if not _ex:
+        continue
+    _bl = _l["blocks"]
+    if _ex[-1][0] == "key" and _bl and _bl[-1][0] == "key":
+        _bl.pop()
+    if _bl and _bl[-1][0] == "key":
+        _bl[-1:-1] = _ex
+    else:
+        _bl.extend(_ex)
+
