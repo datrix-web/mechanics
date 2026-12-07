@@ -180,10 +180,9 @@ export function buildFamily(src, spec, opts = {}){
       else if (/caliper/i.test(n)) o.material = opts.mats.red;
     });
   });
-  // ride height: lift the body only if the shell itself is under the ground line the tyres define
+  // the tyres already define the ground line (their centres sit at rW), so the body keeps its own
+  // ride height instead of being dropped onto the floor or lifted off its wheels
   wrap.updateMatrixWorld(true);
-  const ground = new THREE.Box3().setFromObject(wrap);
-  if (ground.min.y < -0.005) wrap.position.y -= ground.min.y;
   wrap.updateMatrixWorld(true);
 
   const parts = {};
