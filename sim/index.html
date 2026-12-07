@@ -300,6 +300,40 @@ function fitCarBox(box, ctr, back, wFrac, hFrac){
   return D;
 }
 
+// the box of what is actually on screen: hidden internals and the ground shadow are left out,
+// or the fit would be sized by parts the viewer cannot see
+function visibleCarBox(){
+  const b = new THREE.Box3();
+  if (!current || !current.car) return b;
+  current.car.updateMatrixWorld(true);
+  const tmp = new THREE.Box3();
+  current.car.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    let v = o, vis = true;
+    while (v){ if (v.visible === false){ vis = false; break; } v = v.parent; }
+    if (!vis || o.userData.under) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+    b.union(tmp);
+  });
+  return b;
+}
+
+// the default shot, measured off the car that is actually loaded, so the frame is the same
+// whatever the model's own proportions are
+function refitDefault(){
+  const b = visibleCarBox();
+  if (b.isEmpty() || !current) return null;
+  const ctr = b.getCenter(new THREE.Vector3());
+  const back = new THREE.Vector3(0.74, 0.20, 0.64).normalize();
+  defaultFrame = { box: b, ctr, back };
+  const D = fitCarBox(b, ctr, back, 0.75, 0.92);
+  controls.target.copy(ctr);
+  controls.maxDistance = Math.max(D * 3, 17);
+  controls.update();
+  return D;
+}
+
 let selectedPartLabel = null;
 let pendingPart = null;   // a part a lesson asked for, applied as soon as the body is built
 let partCenters = {};
@@ -530,6 +564,7 @@ function load(spec){
       if (pendingPart){ const _k = pendingPart; pendingPart = null; isolate(_k); }   // the body took its time: open the lesson's part now
       document.body.dataset.mesh = 'ok';
       document.body.dataset.fam = _donor;
+      if (!camManual && !selected) refitDefault();   // frame the car that actually arrived
       if (_src) showSource(_src);
       const _ld2 = document.getElementById('bodyload'); if (_ld2) _ld2.classList.remove('show');
     }).catch(err => { console.warn('family base failed', err); document.body.dataset.mesh = 'fail'; });
@@ -615,9 +650,9 @@ if (controls.addEventListener) controls.addEventListener('start', () => { camMan
     // most of the height, so nothing is clipped at the bottom edge whatever the canvas shape is
     const box = new THREE.Box3(new THREE.Vector3(-_L / 2, 0, -_W / 2), new THREE.Vector3(_L / 2, _H, _W / 2));
     const ctr = box.getCenter(new THREE.Vector3());
-    const back = new THREE.Vector3(0.66, 0.34, 0.67).normalize();
+    const back = new THREE.Vector3(0.74, 0.20, 0.64).normalize();
     defaultFrame = { box, ctr, back };
-    const D = fitCarBox(box, ctr, back, 0.75, 0.86);
+    const D = fitCarBox(box, ctr, back, 0.75, 0.92);
     controls.target.copy(ctr);
     controls.maxDistance = Math.max(D * 3, 17);
   }
@@ -1015,7 +1050,7 @@ function resize(){
   camera.aspect = w/h; camera.updateProjectionMatrix();
   // keep the default shot framed the same on any canvas shape, unless the user has moved the camera
   if (defaultFrame && !camManual && !selected){
-    fitCarBox(defaultFrame.box, defaultFrame.ctr, defaultFrame.back, 0.75, 0.86);
+    fitCarBox(defaultFrame.box, defaultFrame.ctr, defaultFrame.back, 0.75, 0.92);
     controls.update();
   }
 }
@@ -1097,7 +1132,8 @@ window.__pick = (x, y) => {          // debug hook: what is actually under a scr
 };
 window.__hide = (keys) => { keys.forEach(k => { const p = current.parts[k]; if (p) p.obj.visible = false; }); return keys; };
 window.__exp = (v) => { renderer.toneMappingExposure = v; return v; };
-window.__frame = () => { if (!defaultFrame) return null; const D = fitCarBox(defaultFrame.box, defaultFrame.ctr, defaultFrame.back, 0.75, 0.86); controls.target.copy(defaultFrame.ctr); controls.update(); return D; };
+window.__frame = () => refitDefault();
+window.__carBox = () => { const b = visibleCarBox(); return b.isEmpty() ? null : {min:b.min.toArray().map(v=>+v.toFixed(2)), max:b.max.toArray().map(v=>+v.toFixed(2)), size:b.getSize(new THREE.Vector3()).toArray().map(v=>+v.toFixed(2))}; };
 window.__extent = () => {
   // how much of the canvas the car's own box covers right now, in fractions of width and height
   if (!current || !current.car) return null;
