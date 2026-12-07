@@ -76,7 +76,7 @@ def _rows(level, known, by_slug):
     out = []
     for l in level["lessons"]:
         slug = l["slug"]
-        off = bool(l.get("new"))
+        off = slug not in known
         if off:
             title, sub = l["title"], l["sub"]
             pre = "متطلب سابق: " + "، ".join(by_slug.get(p, p) for p in l["pre"]) if l["pre"] else ""

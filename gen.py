@@ -7,7 +7,9 @@ BASE = Path(__file__).parent
 SITE = "ENG:Datrix"
 SITE_URL = "https://datrix-web.github.io/mechanics"
 
-from content import SECTIONS, LESSONS, SITE_DESC, HOME
+from content import SECTIONS, LESSONS as _BASE_LESSONS, SITE_DESC, HOME
+from curriculum_lessons import NEW_LESSONS
+LESSONS = _BASE_LESSONS + [l for l in NEW_LESSONS if l['slug'] not in {x['slug'] for x in _BASE_LESSONS}]
 import cars as carmod
 
 SEC_BY_ID = {s["id"]: s for s in SECTIONS}
