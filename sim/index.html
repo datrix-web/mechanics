@@ -164,9 +164,20 @@ function ensureUnderDetail(car){
   const alongX = sz.x >= sz.z;
   const L = alongX ? sz.x : sz.z;
   const W = alongX ? sz.z : sz.x;
-  // the box is in world space but the group hangs off the car, which is already up on the lift
-  const floorY = bb.min.y - car.position.y;
-  const panY = floorY + Math.max(0.20, sz.y * 0.26);
+  // the shell is a closed hull, so anything inside it is invisible: the layer has to sit just
+  // under the shell's own bottom, not inside it. Tyres touch the ground; ignore them and take the
+  // lowest of what is left, which is the rocker / floor edge.
+  const groundY = bb.min.y;
+  let shellBottom = groundY + sz.y * 0.2;
+  const tmp = new THREE.Box3();
+  car.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    tmp.setFromObject(o);
+    if (tmp.isEmpty()) return;
+    if (tmp.min.y > groundY + 0.06 && tmp.min.y < shellBottom) shellBottom = tmp.min.y;
+  });
+  const floorY = shellBottom - car.position.y;
+  const panY = floorY - 0.035;
   const P = (a, y, b) => alongX ? new THREE.Vector3(a, y, b) : new THREE.Vector3(b, y, a);
   const g = new THREE.Group();
   const box = (geo, mat, a, y, b) => {
@@ -676,5 +687,11 @@ resize();
 tick();
 window.__fam = () => current;
 window.__cam = () => [camera.position.toArray().map(v=>+v.toFixed(2)), controls.target.toArray().map(v=>+v.toFixed(2)), current ? +current.car.position.y.toFixed(2) : null];   // debug hook: inspect the built car from the console
+window.__under = () => {
+  const u = current && current.car && current.car.userData.under;
+  if (!u) return null;
+  const b = new THREE.Box3().setFromObject(u);
+  return {children: u.children.length, visible: u.visible, min: [b.min.x, b.min.y, b.min.z], max: [b.max.x, b.max.y, b.max.z]};
+};
 </script>
 </body></html>
