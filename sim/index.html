@@ -523,6 +523,7 @@ function hidePanel(){
   liftRig.visible = false;
   bayLight.visible = false;
   setFloorRough(false);   // the studio floor goes back to its own finish when the panel closes
+  groundDark.visible = false;
   controls.maxPolarAngle = Math.PI * 0.495;
 }
 
@@ -570,7 +571,7 @@ function setShellFade(on){
         if (renderer) renderer.localClippingEnabled = true;
       }
     }
-    ['body', 'roof', 'doors', 'trunk', 'glass'].forEach(key => {
+    ['body', 'doors', 'trunk', 'glass'].forEach(key => {
       const p = current.parts[key]; if (!p) return;
       p.obj.traverse(o => {
         if (!o.isMesh || !o.material) return;
@@ -609,6 +610,13 @@ function setFloorRough(on){
   floorMat.envMapIntensity = on ? 0.10 : floorEnv;
   if (floorCol) floorMat.color.copy(on ? new THREE.Color(0x05080c) : floorCol);
 }
+const groundDark = new THREE.Mesh(new THREE.CircleGeometry(17, 48),
+  new THREE.MeshBasicMaterial({ color: 0x070b11, transparent: false }));
+groundDark.rotation.x = -Math.PI / 2;
+groundDark.position.y = 0.0015;
+groundDark.renderOrder = -1;
+groundDark.visible = false;
+scene.add(groundDark);
 function isolateInner(k){
   const info = PART_INFO[k]; if (!info || !current) return;
   // some licensed bodies do not carry every part; never leave the page on a dead link
@@ -626,6 +634,7 @@ function isolateInner(k){
   // a sealed shell hides the bay from every outside angle, so the engine view fades the body instead
   setShellFade(k === 'engine');
   setFloorRough(k === 'engine');
+  groundDark.visible = (k === 'engine');
   bayLight.visible = false;
   if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   liftRig.visible = false;
