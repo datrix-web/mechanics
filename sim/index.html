@@ -100,11 +100,12 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=41';
-import { loadFamily, buildFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=2';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=3';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
 const { renderer, scene, camera, controls, contact } = createViewer(canvas);
+initFamily(renderer);
 Object.assign(PART_INFO, {
   wheel_fl:{ar:'عجل أمامي شمال',en:'Front left wheel',d:'الطار والجنط والقرص. قطر الطار وقاعدة العجل هما أول حاجة تحدد ثبات العربية.'},
   wheel_fr:{ar:'عجل أمامي يمين',en:'Front right wheel',d:'نفس الفرق الأمامي على الناحية التانية؛ لو قطر العجل مختلف يمين وشمال العربية بتحدف.'},
@@ -200,7 +201,7 @@ function load(spec){
   buildPartList();
   // family shells are EXT_meshopt_compression + KHR_texture_basisu: the loader needs the meshopt
   // and KTX2 decoders vendored before this can run, so it stays off until they are in place
-  const FAM_ON = new URLSearchParams(location.search).get('fam') === '1';
+  const FAM_ON = new URLSearchParams(location.search).get('fam') !== '0';
   const _fam = (spec && spec.body) ? (FAMILY_FOR_BODY[spec.body] || FAMILY_FOR_BODY.sedan) : null;
   if (FAM_ON && meshMode && _fam && new URLSearchParams(location.search).get('mesh') !== '0'){
     const mats3 = makeMaterials(spec.paint || 0xc9cdd3);

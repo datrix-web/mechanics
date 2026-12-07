@@ -5,9 +5,22 @@
 // boot, glass, interior, underbody. Nothing here is a stand-in primitive.
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
+import { KTX2Loader } from './vendor/KTX2Loader.js';
 
 const _loader = new GLTFLoader();
 const _cache = {};
+let _ready = false;
+
+/* the family shells are EXT_meshopt_compression + KHR_texture_basisu, so the loader needs both
+   decoders before it can open them. Call once with the renderer. */
+export function initFamily(renderer){
+  if (_ready) return;
+  _loader.setMeshoptDecoder(MeshoptDecoder);
+  const ktx2 = new KTX2Loader().setTranscoderPath('./assets/vendor/basis/').detectSupport(renderer);
+  _loader.setKTX2Loader(ktx2);
+  _ready = true;
+}
 
 export const FAMILY_FOR_BODY = {
   sedan: 'family-sedan', hatch: 'hatchback', suv: 'suv',
