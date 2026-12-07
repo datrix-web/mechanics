@@ -221,8 +221,12 @@ export function fitShellToProfile(car, wrap, spec, sil){
       v3.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(M);
       const t = Math.min(1, Math.max(0, (v3.x - minX) / span));
       const yS = Math.max(1e-3, atBin(topS, v3.x) - minY);
-      const ky = (topT(t) - y0) / yS;
-      const kz = halfT(t) / Math.max(1e-4, atBin(halfS, v3.x));
+      // the correction is clamped: the trace says where the bonnet and the boot sit, but the
+      // shell's own cabin stays where it was modelled, because the reference photo is a three
+      // quarter and its station positions along the length are not reliable enough to move a
+      // windscreen by
+      const ky = Math.min(1.12, Math.max(0.88, (topT(t) - y0) / yS));
+      const kz = Math.min(1.10, Math.max(0.90, halfT(t) / Math.max(1e-4, atBin(halfS, v3.x))));
       const h = 0.01;
       const kx = (xmap(v3.x + h) - xmap(v3.x - h)) / (2 * h);
       if (hasN){
