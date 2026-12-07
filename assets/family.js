@@ -419,6 +419,24 @@ export function buildFamily(src, spec, opts = {}){
   // the tyres already define the ground line (their centres sit at rW), so the body keeps its own
   // ride height instead of being dropped onto the floor or lifted off its wheels
   wrap.updateMatrixWorld(true);
+  // ...then correct the last millimetres: the lowest point of the tyre meshes themselves, measured
+  // after every rotation and scale, is put exactly on the ground plane. Not the car's box, which
+  // can include something hanging under it, and not the scene origin.
+  {
+    const tyre = new THREE.Box3();
+    let seen = false;
+    Object.keys(wheelNodes).forEach(kk => {
+      wheelNodes[kk].traverse(o => {
+        if (!o.isMesh || !o.geometry) return;
+        tyre.expandByObject(o); seen = true;
+      });
+    });
+    if (!seen) tyre.setFromObject(wrap);
+    if (!tyre.isEmpty() && Math.abs(tyre.min.y) > 1e-4){
+      wrap.position.y -= tyre.min.y;
+      wrap.updateMatrixWorld(true);
+    }
+  }
   wrap.updateMatrixWorld(true);
 
   const parts = {};
