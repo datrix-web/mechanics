@@ -274,7 +274,7 @@ JS = r"""<script>
 (function(){
 var FAULTS = __FAULTS__, POINTS = __POINTS__, PARTS = __PARTS__, QUESTIONS = __QUESTIONS__;
 var S = {fault:null, level:1, checks:0, wrong:0, solved:false, started:0, disconnected:{}, replaced:{}};
-var LVLNAME = {1:'المستوى 1 · عطل واضح', 2:'المستوى 2 · محتاج قياس', 3:'المستوى 3 · متقطع'};
+var LVLNAME = {1:'1 · عطل واضح', 2:'2 · محتاج قياس', 3:'3 · متقطع'};
 function el(id){return document.getElementById(id);}
 function pickFault(level){
   var pool = FAULTS.filter(function(f){return f.level===level;});
