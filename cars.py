@@ -104,6 +104,8 @@ def model_page(mk, m, head, nav, footer, root="../"):
 <h1>{esc(mk['ar'])} {esc(m['ar'])}</h1>
 <p class="sub">{esc(BODY_AR.get(m['body'], m['body']))} · موديل {m['year']} · {esc(m['eng'])} · {fmt(m['hp'])} حصان · {esc(m['gear'])}</p>
 <div class="tags"><span>{esc(m['drive'])}</span><span>{esc(m['fuel'])}</span><span>{fmt(m['weight'])} كجم</span></div>
+<div class="callout" style="margin-top:18px"><b class="t">شكل المجسم: تقريبي</b>
+الجسم المعروض في المجسم هو جسم عائلة مرخّص CC0 1.0 متحجّم على أبعاد {esc(mk['ar'])} {esc(m['ar'])} الحقيقية (طول وعرض وارتفاع وقاعدة عجلات ومسار). <strong>هو مش جسم المصنع ولا نسخة مطابقة لخطوط الموديل ده.</strong> الأرقام في الصفحة حقيقية، والشكل تقريب.</div>
 
 <div class="cards" style="margin-top:26px;grid-template-columns:repeat(4,1fr)">
 <div class="card"><h3>{fmt(m['hp'])}</h3><p>حصان عند {fmt(m['hpRpm'])} لفة</p></div>
