@@ -188,6 +188,32 @@ export function makeWheel(wr, ww, mats, withBrake = true){
 
 /* ---------- geometry helpers ---------- */
 const V3 = (x,y,z)=>new THREE.Vector3(x,y,z);
+/* Cut a set of faces out of the body shell and float them a few millimetres proud of it.
+   This is how the glass, the bonnet, the boot lid and the roof become separate parts that can be
+   highlighted, isolated and pulled out, while they keep the exact shape of the measured body. */
+function sliceFaces(srcGeo, pred, offset){
+  const g = srcGeo.index ? srcGeo.toNonIndexed() : srcGeo.clone();
+  const pos = g.attributes.position, nor = g.attributes.normal;
+  const out = [];
+  for (let i=0;i<pos.count;i+=3){
+    const ax=pos.getX(i),  ay=pos.getY(i),  az=pos.getZ(i);
+    const bx=pos.getX(i+1),by=pos.getY(i+1),bz=pos.getZ(i+1);
+    const cx=pos.getX(i+2),cy=pos.getY(i+2),cz=pos.getZ(i+2);
+    const mx=(ax+bx+cx)/3, my=(ay+by+cy)/3, mz=(az+bz+cz)/3;
+    const nx=(nor.getX(i)+nor.getX(i+1)+nor.getX(i+2))/3;
+    const ny=(nor.getY(i)+nor.getY(i+1)+nor.getY(i+2))/3;
+    const nz=(nor.getZ(i)+nor.getZ(i+1)+nor.getZ(i+2))/3;
+    if (!pred(mx,my,mz,nx,ny,nz)) continue;
+    const ln = Math.hypot(nx,ny,nz) || 1;
+    const dx = nx/ln*offset, dy = ny/ln*offset, dz = nz/ln*offset;
+    out.push(ax+dx,ay+dy,az+dz, bx+dx,by+dy,bz+dz, cx+dx,cy+dy,cz+dz);
+  }
+  const ng = new THREE.BufferGeometry();
+  ng.setAttribute('position', new THREE.Float32BufferAttribute(out,3));
+  ng.computeVertexNormals();
+  return ng;
+}
+
 function mesh(geo, mat, x=0,y=0,z=0){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; return m; }
 function box(w,h,d,mat,x,y,z){ return mesh(new THREE.BoxGeometry(w,h,d), mat, x,y,z); }
 function cyl(rt,rb,h,mat,x,y,z,seg=24){ return mesh(new THREE.CylinderGeometry(rt,rb,h,seg), mat, x,y,z); }
@@ -501,7 +527,7 @@ export function buildCar(spec, mats){
     // the shell follows the measured outline everywhere it stays below the beltline: bonnet,
     // cowl, boot and both bumper heights; through the cabin it is clipped at the belt
     topKeys = [];
-    for (let i=0;i<=40;i++){ const t = i/40; topKeys.push([t, Math.min(silY(t), belt)]); }
+    for (let i=0;i<=40;i++){ const t = i/40; topKeys.push([t, silY(t)]); }
   } else {
     topKeys = isPickup
       ? [[0, y0+0.18],[0.05, y0+0.30],[0.12, belt*0.92],[0.26, belt],[0.44, belt*0.99],[0.50, belt*0.72],[0.98, belt*0.72],[1, y0+0.26]]
@@ -573,7 +599,22 @@ export function buildCar(spec, mats){
   const roofKeys = [[0, belt-0.02],[0.10, roof-0.03],[0.22, roof],[0.78, roof],[0.90, roof-0.04],[1, belt-0.02]];
   // real roof line: windscreen rake, roof peak position and rear glass rake come from the profile
   const roofAtU = (u) => sil ? Math.min(roof, silY(c0 + u*(c1-c0))) : lerpKeys(roofKeys, u);
+  const roofAt = (u) => roofAtU(u);
   const cabW = W*0.33;
+  const xa = -halfL + (c0+0.055*(c1-c0))*L, xb = -halfL + (c0+0.60*(c1-c0))*L, xc = -halfL + (c1-0.04*(c1-c0))*L;
+
+  if (sil && !isPickup){
+    /* ----- measured body: the shell already carries the real roof and pillars, so the glass,
+       the bonnet, the boot lid and the roof are cut straight out of it ----- */
+    const xC0 = -halfL + c0*L, xC1 = -halfL + c1*L, xMid = (xC0+xC1)/2;
+    const glassGeo = sliceFaces(bodyGeo, (x,y,z,nx,ny,nz) =>
+      y > belt+0.03 && Math.abs(ny) < 0.62 && x > xC0-0.03 && x < xC1+0.03 && Math.abs(x-xMid) > 0.05, 0.006);
+    addPart('glass', mesh(glassGeo, mats.glass), [0, 1.5, 0]);
+    const roofGeo = sliceFaces(bodyGeo, (x,y,z,nx,ny,nz) =>
+      ny > 0.60 && y > belt && x >= xC0-0.02 && x <= xC1+0.02, 0.004);
+    const roofGrp0 = new THREE.Group(); roofGrp0.add(mesh(roofGeo, mats.paint));
+    addPart('roof', roofGrp0, [0, 1.75, 0]);
+  } else {
   const gsecs = [];
   const GN = 26;
   for (let i=0;i<GN;i++){
@@ -597,14 +638,13 @@ export function buildCar(spec, mats){
     const p = box(0.085, Math.abs(y2-y1), 0.055, mats.paintDark, x, (y1+y2)/2, z);
     roofGrp.add(p);
   };
-  const xa = -halfL + (c0+0.055*(c1-c0))*L, xb = -halfL + (c0+0.60*(c1-c0))*L, xc = -halfL + (c1-0.04*(c1-c0))*L;
-  const roofAt = (u) => roofAtU(u);
   [-1,1].forEach(s=>{
     pil(xa, belt-0.05, roofAt(0.055)-0.035, s*cabW*0.80);
     pil(xb, belt-0.05, roofAt(0.60)-0.035, s*cabW*0.82);
     pil(xc, belt-0.05, roofAt(0.96)-0.035, s*cabW*0.80);
   });
   addPart('roof', roofGrp, [0, 1.75, 0]);
+  }
 
   /* ----- doors ----- */
   const doors = new THREE.Group();
@@ -634,11 +674,22 @@ export function buildCar(spec, mats){
     }
     return loft(secs, mat);
   }
-  const hood = topPanel(0.035, 0.285, 0.93, mats.paint);
-  addPart('hood', hood, [0, 1.5, 0]);
-  if (T.parts.includes('trunk')){
-    const trunk = topPanel(0.845, 0.975, 0.93, mats.paint);
-    addPart('trunk', trunk, [0, 1.4, 0]);
+  if (sil && !isPickup){
+    const hoodGeo = sliceFaces(bodyGeo, (x,y,z,nx,ny,nz) =>
+      ny > 0.50 && x > -halfL+0.02*L && x < -halfL+0.31*L, 0.005);
+    addPart('hood', mesh(hoodGeo, mats.paint), [0, 1.5, 0]);
+    if (T.parts.includes('trunk')){
+      const trunkGeo = sliceFaces(bodyGeo, (x,y,z,nx,ny,nz) =>
+        ny > 0.45 && x > halfL-0.18*L && x < halfL-0.02*L, 0.005);
+      addPart('trunk', mesh(trunkGeo, mats.paint), [0, 1.4, 0]);
+    }
+  } else {
+    const hood = topPanel(0.035, 0.285, 0.93, mats.paint);
+    addPart('hood', hood, [0, 1.5, 0]);
+    if (T.parts.includes('trunk')){
+      const trunk = topPanel(0.845, 0.975, 0.93, mats.paint);
+      addPart('trunk', trunk, [0, 1.4, 0]);
+    }
   }
 
   /* ----- wheels ----- */
