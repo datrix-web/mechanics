@@ -148,3 +148,7 @@ Callouts: برمجة وتكيف / قايمة الوظائف / قيم التصح�
 | remap | HOW TO TUNE A CAR! - Basics to FULL Dyno Session! | Jimmy Oakes | https://www.youtube.com/watch?v=tKkCdmNdAZM |
 | body-electrics | How to Fix Electrical Problems in Your Car (Ground Fault) | Scotty Kilmer | https://www.youtube.com/watch?v=BcGT1bNrsAM |
 | suspension-steering | Car Suspension Explained | Oliver Pickard | https://www.youtube.com/watch?v=VDA9nu21aKc |
+
+## Status change (7 December, 07:00)
+
+Mahmoud asked for explanation videos from YouTube instead of our own builds, so every lesson now embeds one verified YouTube video and the six self-built photo videos below are retired: their mp4 files stay in `media/` but no page links them. The licence tables above remain as the record of what was used and how, in case they are ever brought back. The 22 YouTube embeds in use are listed in the table above that section.
