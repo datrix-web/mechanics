@@ -265,7 +265,7 @@ export function buildFamily(src, spec, opts = {}){
   // the bay needs its own range: one grey for everything made the block and the intake read as a
   // single pale mass under the bay lamp
   const M_IRON = mat(0x1b2026, 0.15, 0.88);
-  const M_CAMCOVER = mat(0x8e979e, 0.55, 0.42);
+  const M_CAMCOVER = mat(0x606a73, 0.5, 0.45);
   const M_BATT = mat(0x1a1e23, 0.1, 0.8);
   const M_BATTTOP = mat(0x9ba4ab, 0.4, 0.55);
   const M_FLUID = new THREE.MeshStandardMaterial({ color: 0xc08a2e, metalness: 0.1, roughness: 0.35, transparent: true, opacity: 0.85 });
