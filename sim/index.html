@@ -40,6 +40,8 @@
  border:1px solid rgba(90,190,220,.35);padding:6px 12px;border-radius:9px}
 .plink:hover{background:rgba(90,190,220,.12)}
 .plabels{position:absolute;pointer-events:none;display:none}
+.creditline{font-size:11.5px;line-height:1.8;color:#6f7c8c;direction:ltr;text-align:end;margin-top:4px}
+.creditline a{color:#7f93ad}
 .canvasbox{position:relative;display:block;line-height:0}
 .tapshint{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;background:rgba(6,12,20,.9);border:1px solid rgba(25,198,255,.35);color:#bfe4f2;font-size:12px;padding:6px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
 .plabels span{position:absolute;transform:translate(-50%,-50%);background:rgba(6,10,14,.86);
@@ -75,8 +77,10 @@
   .simbot button{flex:1 1 0;padding:10px 8px;font-size:12.5px}
   #shapebadge{font-size:11.5px;line-height:1.7}
   .legend{display:none}
-  .pc{position:fixed;left:0;right:0;bottom:0;top:auto;inset-inline:0;width:auto;
-      border-radius:18px 18px 0 0;max-height:56vh;overflow:auto;z-index:70;padding:18px 20px 26px}
+  .pc{position:relative;inset:auto;width:auto;display:none;opacity:1;transform:none;pointer-events:auto;
+      border-radius:14px;margin:10px 10px 0;padding:14px 16px 16px;max-height:none;overflow:visible;box-shadow:none}
+  .pc.show{display:block}
+  .pc p{font-size:13px}
   .pc h4{font-size:18px}
   .plist{gap:7px;margin-top:12px}
   .plist button{font-size:12px;padding:7px 10px}
@@ -145,13 +149,14 @@
 
 <footer><div class="wrap foot">
 <a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
-<div>© 2026 ENG:Datrix</div></div></footer>
+<div>© 2026 ENG:Datrix</div>
+<div class="creditline" id="creditline" hidden></div></div></footer>
 
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=69';
 import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=75';
-import { pickSource } from '../assets/car-source.js?v=9';
+import { pickSource } from '../assets/car-source.js?v=10';
 import { MODELS } from '../assets/models.js?v=b6e49413';
 
 const canvas = document.getElementById('c3d');
@@ -328,18 +333,32 @@ function visibleCarBox(){
 function refitDefault(){
   const b = visibleCarBox();
   if (b.isEmpty() || !current) return null;
-  // frame the car by its published size: the model carries a few meshes that sit outside its own
-  // body (a stray well above the roof), and letting those into the box shrinks the car in frame
+  // Frame the car that is actually on screen, measured off its own meshes and never clamped to a
+  // catalogue envelope: clamping to the published size is what pushed the shell past the edges of a
+  // phone's canvas. The loop projects the real corners through the live camera and stops when the
+  // car fills about five sixths of the width and three quarters of the height.
   const env = defaultFrame && defaultFrame.env;
-  if (env){
-    b.min.x = Math.max(b.min.x, -env.W / 2); b.max.x = Math.min(b.max.x, env.W / 2);
-    b.min.y = Math.max(b.min.y, 0);          b.max.y = Math.min(b.max.y, env.H);
-    b.min.z = Math.max(b.min.z, -env.L / 2); b.max.z = Math.min(b.max.z, env.L / 2);
-  }
   const ctr = b.getCenter(new THREE.Vector3());
-  const back = new THREE.Vector3(0.74, 0.20, 0.64).normalize();
+  const back = new THREE.Vector3(0.74, 0.26, 0.64).normalize();
   defaultFrame = { box: b, ctr, back, env };
-  const D = fitCarBox(b, ctr, back, 0.62, 0.72);
+  const cv = renderer.domElement;
+  camera.aspect = Math.max(0.42, (cv.clientWidth || 1) / Math.max(1, cv.clientHeight || 1));
+  camera.updateProjectionMatrix();
+  const corners = [];
+  [b.min.x, b.max.x].forEach(x => [b.min.y, b.max.y].forEach(y => [b.min.z, b.max.z].forEach(z => corners.push(new THREE.Vector3(x, y, z)))));
+  const WANT_X = 0.84, WANT_Y = 0.76;
+  let D = Math.max(b.getSize(new THREE.Vector3()).length() * 1.6, 1.5);
+  for (let i = 0; i < 14; i++){
+    camera.position.copy(ctr).addScaledVector(back, D);
+    camera.lookAt(ctr); camera.updateMatrixWorld(true);
+    let mx = 0, my = 0;
+    corners.forEach(c => { const q = c.clone().project(camera); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); });
+    const k = Math.max(mx / WANT_X, my / WANT_Y);
+    if (Math.abs(k - 1) < 0.01) break;
+    D = Math.max(D * k, 1.5);
+  }
+  camera.position.copy(ctr).addScaledVector(back, D);
+  camera.lookAt(ctr); camera.updateMatrixWorld(true);
   controls.target.copy(ctr);
   controls.maxDistance = Math.max(D * 3, 17);
   controls.update();
@@ -531,11 +550,16 @@ function load(spec){
     el.innerHTML = '<b>\u0627\u0644\u0634\u0643\u0644:</b> ' + esc(src.whatAr) +
       ' \u0628\u062d\u062c\u0645\u0647\u0627 \u0627\u0644\u062d\u0642\u064a\u0642\u064a ' + dims +
       ' (\u0637\u0648\u0644 \u00d7 \u0639\u0631\u0636 \u0628\u0627\u0644\u0645\u0631\u0627\u064a\u0627 \u00d7 \u0627\u0631\u062a\u0641\u0627\u0639)' +
-      ' \u2014 \u0645\u0634 \u0645\u0648\u062f\u064a\u0644 \u0644\u0644\u0639\u0631\u0628\u064a\u0629 \u062f\u064a \u0648\u0644\u0627 \u0646\u0633\u062e\u0629 \u0645\u0646 \u062e\u0637\u0648\u0637\u0647\u0627.' +
-      '<span dir="ltr" style="display:block;margin-top:3px">' + esc(src.credit) +
-      ' \u00b7 ' + src.triangles.toLocaleString('en-US') + ' triangles' +
-      ' \u00b7 <a href="' + src.licenceUrl + '" target="_blank" rel="noopener">licence</a>' +
-      ' \u00b7 <a href="' + src.sourceUrl + '" target="_blank" rel="noopener">source</a></span>';
+      ' \u2014 \u0645\u0634 \u0645\u0648\u062f\u064a\u0644 \u0644\u0644\u0639\u0631\u0628\u064a\u0629 \u062f\u064a \u0648\u0644\u0627 \u0646\u0633\u062e\u0629 \u0645\u0646 \u062e\u0637\u0648\u0637\u0647\u0627.';
+    // the licence credit is a small, quiet line in the page footer, not a block under the car
+    const cr = document.getElementById('creditline');
+    if (cr){
+      cr.innerHTML = esc(src.credit) +
+        ' \u00b7 ' + src.triangles.toLocaleString('en-US') + ' triangles' +
+        ' \u00b7 <a href="' + src.licenceUrl + '" target="_blank" rel="noopener">licence</a>' +
+        ' \u00b7 <a href="' + src.sourceUrl + '" target="_blank" rel="noopener">source</a>';
+      cr.hidden = false;
+    }
   }
 
 
@@ -1066,7 +1090,7 @@ function resize(){
   camera.aspect = w/h; camera.updateProjectionMatrix();
   // keep the default shot framed the same on any canvas shape, unless the user has moved the camera
   if (defaultFrame && !camManual && !selected){
-    fitCarBox(defaultFrame.box, defaultFrame.ctr, defaultFrame.back, 0.62, 0.72);
+    refitDefault();
     controls.update();
   }
 }
@@ -1076,7 +1100,7 @@ window.addEventListener('resize', resize);
 if (window.ResizeObserver){
   new ResizeObserver(() => {
     if (defaultFrame && !camManual && !selected){
-      fitCarBox(defaultFrame.box, defaultFrame.ctr, defaultFrame.back, 0.62, 0.72);
+      refitDefault();
       controls.update();
     }
   }).observe(canvas);
