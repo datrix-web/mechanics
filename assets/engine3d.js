@@ -677,7 +677,14 @@ export function mountAll() {
   document.querySelectorAll('[data-engine]').forEach((el) => {
     if (el.getAttribute('data-mounted')) return;
     el.setAttribute('data-mounted', '1');
-    mount(el);
+    try {
+      mount(el);
+    } catch (e) {
+      // surface the failure on the page instead of an empty box
+      el.innerHTML = '<pre style="color:#ff9a9a;font:12px/1.5 monospace;padding:14px;white-space:pre-wrap">ENG3D ERROR: '
+        + String(e && e.message ? e.message : e) + '</pre>';
+      console.error('[eng3d]', e);
+    }
   });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountAll);
