@@ -130,7 +130,7 @@ function wheelOf(o){
   return null;
 }
 
-export function fitShellToProfile(car, wrap, spec, sil){
+export function fitShellToProfile(car, wrap, spec, sil, opts = {}){
   if (!Array.isArray(sil) || sil.length < 5) return false;
   const L = spec.L, W = spec.W, H = spec.H, wb = spec.wb;
   const y0 = (spec.clear != null ? spec.clear : 0.14);
@@ -200,11 +200,41 @@ export function fitShellToProfile(car, wrap, spec, sil){
   if (xF == null || xR == null) return false;
   if (xF < xR){ const t2 = xF; xF = xR; xR = t2; }        // front is +x in car space
 
-  // piecewise linear along the length: rear bumper, rear axle, front axle, nose
+  /* The cabin has to come from the trace as well, not just the outline: the shell's windscreen
+     base and backlight base are found from its own roofline and mapped onto the traced ones, so
+     the greenhouse sits where the measured car puts it instead of where the donor modelled it.
+     The whole length is one piecewise linear map through six anchors: tail, rear axle, backlight
+     base, windscreen base, front axle, nose. */
+  const roofMax = Math.max.apply(null, topS);
+  const iTop = topS.indexOf(roofMax);
+  const thr = roofMax - 0.30 * (roofMax - minY);
+  let iS = iTop, iB = iTop;
+  while (iS < NB - 1 && topS[iS] > thr) iS++;      // forward of the roof peak: windscreen base
+  while (iB > 0 && topS[iB] > thr) iB--;           // behind it: backlight base
+  const xS = minX + (iS + 0.5) / NB * span;
+  const xB = minX + (iB + 0.5) / NB * span;
+  const c0 = (opts.cabT && opts.cabT[0]) || 0.32, c1 = (opts.cabT && opts.cabT[1]) || 0.79;
+  const tgtS = Math.min(L/2 - 0.02, Math.max(wb/2 + 0.02, L/2 - c0 * L));
+  const tgtB = Math.min(-wb/2 + 0.02, Math.max(-L/2 + 0.02, L/2 - c1 * L));
+  const rawAnchors = [
+    [maxX,  L/2], [xF, wb/2], [xS, tgtS], [xB, tgtB], [xR, -wb/2], [minX, -L/2]
+  ].filter(a => isFinite(a[0]) && isFinite(a[1])).sort((p1, p2) => p2[0] - p1[0]);
+  const anchors = [];
+  rawAnchors.forEach(a => {
+    const last = anchors[anchors.length - 1];
+    if (!last || (a[1] < last[1] - 0.05 && a[0] < last[0] - 0.05)) anchors.push(a);
+  });
   const xmap = (x) => {
-    if (x >= xF) return wb/2 + (x - xF) / Math.max(1e-4, maxX - xF) * (L/2 - wb/2);
-    if (x <= xR) return -wb/2 - (xR - x) / Math.max(1e-4, xR - minX) * (L/2 - wb/2);
-    return -wb/2 + (x - xR) / Math.max(1e-4, xF - xR) * wb;
+    if (!anchors.length) return x;
+    if (x >= anchors[0][0]) return anchors[0][1] + (x - anchors[0][0]) * 0.5;
+    for (let i = 1; i < anchors.length; i++){
+      if (x >= anchors[i][0]){
+        const s1 = anchors[i-1][0], t1 = anchors[i-1][1], s0 = anchors[i][0], t0 = anchors[i][1];
+        const k = (x - s0) / Math.max(1e-4, s1 - s0);
+        return t0 + (t1 - t0) * k;
+      }
+    }
+    return anchors[anchors.length-1][1];
   };
 
   const fitDiag = { topSamp: [0.05,0.2,0.35,0.5,0.65,0.8,0.95].map(t => +topS[Math.min(NB-1, Math.round(t*NB))].toFixed(3)) };
@@ -225,7 +255,7 @@ export function fitShellToProfile(car, wrap, spec, sil){
       // shell's own cabin stays where it was modelled, because the reference photo is a three
       // quarter and its station positions along the length are not reliable enough to move a
       // windscreen by
-      const ky = Math.min(1.12, Math.max(0.88, (topT(t) - y0) / yS));
+      const ky = Math.min(1.25, Math.max(0.80, (topT(t) - y0) / yS));
       const kz = Math.min(1.10, Math.max(0.90, halfT(t) / Math.max(1e-4, atBin(halfS, v3.x))));
       const h = 0.01;
       const kx = (xmap(v3.x + h) - xmap(v3.x - h)) / (2 * h);
@@ -381,7 +411,7 @@ export function buildFamily(src, spec, opts = {}){
   wrap.updateMatrixWorld(true);
 
   // a traced model deforms the shell onto its measured profile; everything else keeps the shell
-  if (opts.fit) { try { fitShellToProfile(car, wrap, spec, opts.fit.sil || spec.sil); } catch(e){ console.warn('fit failed', e); } }
+  if (opts.fit) { try { fitShellToProfile(car, wrap, spec, opts.fit.sil || spec.sil, { cabT: opts.fit.cabT || spec.cabT }); } catch(e){ console.warn('fit failed', e); } }
 
   const parts = {};
   try { window.__fam = { root, wrap, car }; } catch(e){}

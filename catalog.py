@@ -100,7 +100,7 @@ for _mk in MAKES:
 # CC BY-SA 2.0), normalised to the car's own height and length. The rest are drawn from the
 # model's proportions: nose, hood line, windshield rake, roof run, rear glass, boot cut, tail height.
 SIL = {
- "toyota-corolla-2019": [[0.0,0.304],[0.05,0.46],[0.1,0.54],[0.15,0.583],[0.2,0.623],[0.25,0.678],[0.3,0.764],[0.35,0.844],[0.4,0.906],[0.45,0.946],[0.5,0.967],[0.55,0.978],[0.6,0.986],[0.65,0.982],[0.7,0.975],[0.75,0.953],[0.8,0.902],[0.85,0.844],[0.9,0.786],[0.95,0.775],[1.0,0.482]],
+ "toyota-corolla-2019": [[0.0,0.301],[0.05,0.435],[0.1,0.525],[0.15,0.576],[0.2,0.612],[0.25,0.594],[0.3,0.612],[0.35,0.685],[0.4,0.783],[0.45,0.938],[0.5,0.964],[0.55,0.978],[0.6,0.982],[0.65,0.982],[0.7,0.975],[0.75,0.957],[0.8,0.909],[0.85,0.851],[0.9,0.79],[0.95,0.779],[1.0,0.449]],
  "hyundai-elantra-2021": [[0,0.28],[0.05,0.34],[0.12,0.40],[0.20,0.45],[0.27,0.52],[0.33,0.72],
    [0.38,0.95],[0.43,1.00],[0.55,1.00],[0.62,0.97],[0.70,0.86],[0.78,0.72],[0.86,0.64],
    [0.93,0.58],[1,0.44]],
@@ -116,7 +116,7 @@ SIL = {
 # the roof line stops falling and the boot lid begins. Read off the same profile as SIL. The shell
 # stops at the beltline between these two, and the greenhouse is lofted on top of it.
 CABT = {
- "toyota-corolla-2019": [0.20, 0.85],
+ "toyota-corolla-2019": [0.32, 0.79],
  "hyundai-elantra-2021": [0.33, 0.87],
  "hyundai-accent-2019": [0.34, 0.88],
  "nissan-sunny-2020": [0.35, 0.90],
