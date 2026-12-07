@@ -99,6 +99,9 @@ def render_blocks(blocks):
             h = "".join(f"<th>{c}</th>" for c in rows[0])
             body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows[1:])
             out.append(f"<table><thead><tr>{h}</tr></thead><tbody>{body}</tbody></table>")
+        elif k == "asm3d":
+            cap = f"<figcaption>{esc(b[2])}</figcaption>" if len(b) > 2 and b[2] else ""
+            out.append(f'<figure class="asm3d" data-spec="{b[1]}">{cap}</figure>')
         elif k == "svg":
             from diagrams import DIAGRAMS
             svg = DIAGRAMS[b[1]]
@@ -209,7 +212,10 @@ def render_lesson(les, idx):
 <div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/{sim_part}" style="color:var(--acc3)">{sim_label} ←</a></div>
 </aside>
 </div></main>"""
-    return head(f'{les["title"]} — {SITE}', les["sub"], root, sec["id"]) + nav(sec["id"], root) + body + footer(root)
+    asm_js = ""
+    if any(b[0] == "asm3d" for b in les["blocks"]):
+        asm_js = '<script type="module" src="../assets/assembly3d.js?v=1"></script>'
+    return head(f'{les["title"]} — {SITE}', les["sub"], root, sec["id"]) + nav(sec["id"], root) + body + asm_js + footer(root)
 
 def render_section(sec):
     root = "../"
