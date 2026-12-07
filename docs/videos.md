@@ -121,3 +121,30 @@ Reuses the licensed photographs already recorded above; no new downloads:
 
 Callouts: برمجة وتكيف / قايمة الوظائف / قيم التصحيح (on the fuel-trim line of a live-data screen) /
 نسخة قبل الكتابة / الوظيفة مش مدعومة. Captions are Arabic only.
+
+### Verified YouTube embeds (checked through YouTube's oEmbed endpoint)
+
+| lesson | video | channel | url |
+|---|---|---|---|
+| scanners-guide | Cheap vs Expensive OBD2 Scanners – One Stood Out! | Project Farm | https://www.youtube.com/watch?v=UR9RLgfV-qM |
+| smart-charging | Ford BMS Battery Monitoring System: How it Works and How to Properly Charge Your Battery! | FordTechMakuloco | https://www.youtube.com/watch?v=I_KmO-KaR4A |
+| brakes | How a typical brake system works in a car | Clint Hightower | https://www.youtube.com/watch?v=awd4bLKcUIs |
+| engine-cycle | How Car Engines Work | A 3D Mechanical Exploration | The Engineers Post | https://www.youtube.com/watch?v=pQGhi36hYMQ |
+| engine-parts | Engine Basics: Piston, Connecting Rod, and Crankshaft | Peter Jones | https://www.youtube.com/watch?v=8TvqTj2D-aE |
+| transmission | Torque Converter Operation and Components - AUSV 2520 | WeberAuto | https://www.youtube.com/watch?v=uXgSttKLsHs |
+| cooling | Engine cooling system / how does it work? (3D animation) | CARinfo3d (En) | https://www.youtube.com/watch?v=k0ovUHEOtyE |
+| no-start | Car Won't Start - The 8 MOST Common Reasons - No Start Diagnostics, Fix and Repairs | TorqueCars | https://www.youtube.com/watch?v=W6jGYP-vPXM |
+| check-engine | How to Scan a Car for Trouble Codes (Check Engine Light Fix) | 2CarPros | https://www.youtube.com/watch?v=LBCpCWEFnTg |
+| suspension-noise | How To Find Suspension Noises 101 | EricTheCarGuy | https://www.youtube.com/watch?v=scFbb43fwqk |
+| oil-leaks | Finding an Oil Leak Using a Fluorescent Dye and Black Light | Dave's AutoDIY | https://www.youtube.com/watch?v=9nAmIaq6tDo |
+| ac-not-cooling | How to use AC Gauges in Your Car (AC Problems) | Scotty Kilmer | https://www.youtube.com/watch?v=80jSH8VQZms |
+| live-data | How to use the innova 5210 OBD2 scanner (read/clear codes, live data, drive cycle) | MBRI Garage | https://www.youtube.com/watch?v=4VYOX-mUiq8 |
+| battery-charging | How Alternators Work - Automotive Electricity Generator | The Engineering Mindset | https://www.youtube.com/watch?v=jdSKlg80DjU |
+| ignition | How An Ignition Coil Works | Chuck Harder | https://www.youtube.com/watch?v=Ey5WOsHJx6U |
+| sensors | All Engine Sensors and Actuators Explained | MAP, TPS, APS, CMP, CKP, O2S | Automotive Diagnosis: Cars Repair and Training Guides | https://www.youtube.com/watch?v=C9Y7lYdb678 |
+| ecu | ECU all you ever wanted to know about it - Part I - The Basics | D3Sshooter | https://www.youtube.com/watch?v=NvLJOWrP-Ws |
+| can-obd | CAN Bus Explained - A Simple Intro [v2.0 \| 2021] | CSS Electronics | https://www.youtube.com/watch?v=oYps7vT708E |
+| turbo | Turbos: How They Work | Science Garage | Donut | https://www.youtube.com/watch?v=lrCwmpjR77U |
+| remap | HOW TO TUNE A CAR! - Basics to FULL Dyno Session! | Jimmy Oakes | https://www.youtube.com/watch?v=tKkCdmNdAZM |
+| body-electrics | How to Fix Electrical Problems in Your Car (Ground Fault) | Scotty Kilmer | https://www.youtube.com/watch?v=BcGT1bNrsAM |
+| suspension-steering | Car Suspension Explained | Oliver Pickard | https://www.youtube.com/watch?v=VDA9nu21aKc |
