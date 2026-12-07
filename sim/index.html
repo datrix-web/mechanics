@@ -540,6 +540,13 @@ function isolate(k){
 }
 function isolateInner(k){
   const info = PART_INFO[k]; if (!info || !current) return;
+  // some licensed bodies do not carry every part; never leave the page on a dead link
+  if (!current.parts[k]){
+    const alt = ['body', 'engine', 'brakes', 'interior', 'steering'].find(x => current.parts[x]);
+    window.__missingPart = k;
+    if (!alt) return;
+    k = alt;
+  }
   if (selected === k && document.getElementById('pc').classList.contains('show')) return;
   // never hide the rest of the car: a floating part in empty space tells nobody anything
   Object.values(current.parts).forEach(p => { p.obj.visible = true; });
