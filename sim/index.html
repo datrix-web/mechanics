@@ -144,8 +144,8 @@ const liftRig = new THREE.Group();
   });
 }
 // the underside is in the car's own shadow: this is the inspection lamp you would hold under it
-const underLight = new THREE.PointLight(0xdceaf5, 3.4, 9.0, 1.5);
-underLight.position.set(0, 1.45, 0);
+const underLight = new THREE.PointLight(0xdceaf5, 1.35, 8.0, 1.6);
+underLight.position.set(0, 1.30, 0);
 liftRig.add(underLight);
 liftRig.visible = false;
 scene.add(liftRig);
