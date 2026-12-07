@@ -620,9 +620,10 @@ export function buildCar(spec, mats){
     bodyGrp.add(lip);
   });
   // bumpers + sills
-  const bmpMat = sil ? mats.paint : mats.paintDark;
-  bodyGrp.add(box(0.13, 0.19, W*0.80, bmpMat, -halfL+0.045, y0+0.14, 0));
-  bodyGrp.add(box(0.13, 0.19, W*0.80, bmpMat,  halfL-0.045, y0+0.14, 0));
+  if (!sil){
+    bodyGrp.add(box(0.13, 0.19, W*0.80, mats.paintDark, -halfL+0.045, y0+0.14, 0));
+    bodyGrp.add(box(0.13, 0.19, W*0.80, mats.paintDark,  halfL-0.045, y0+0.14, 0));
+  }
   bodyGrp.add(box(L*0.36, 0.05, W*0.56, mats.paintDark, 0, y0+0.015, 0));
   addPart('body', bodyGrp, [0, 1.9, 0]);
 
@@ -648,7 +649,7 @@ export function buildCar(spec, mats){
       const yt = Math.max(yb + 0.03, silY(t));
       const h = yt - yb;
       const wb = bodyHalfAt(x) * 0.93;
-      const wt = bodyHalfAt(x) * 0.72 * (0.93 + 0.07*Math.sin(Math.PI*u));
+      const wt = bodyHalfAt(x) * 0.66 * (0.93 + 0.07*Math.sin(Math.PI*u));
       const right = [[wb, yb], [wb*0.995, yb+0.34*h], [wt*1.03, yb+0.72*h], [wt*0.99, yt-0.018*h]];
       const crown = [[wt*0.82, yt-0.003*h], [wt*0.42, yt], [0, yt]];
       const pts = [];
@@ -668,7 +669,7 @@ export function buildCar(spec, mats){
        winding flips the normals in places, and a normal test then punched holes in the roof */
     const isRoofFace = (x, y) => {
       const t = (x+halfL)/L, yb = deckTop(t), yt = Math.max(yb+0.03, silY(t));
-      return y > yb + 0.95*(yt-yb);   // the crown facets start at 0.982 of the height
+      return y > yb + 0.86*(yt-yb);   // roof rail: the top of the greenhouse is paint, not glass
     };
     const glassGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) =>
       Math.abs(nx) < 0.70 && y > deckTop((x+halfL)/L) - 0.02 && !isRoofFace(x,y), 0.006);
@@ -730,8 +731,9 @@ export function buildCar(spec, mats){
     doors.add(box(0.14,0.026,0.016, mats.chrome, hx1, hy, s2*seamZ(hx1, hy)*1.004));
     doors.add(box(0.14,0.026,0.016, mats.chrome, hx2, hy, s2*seamZ(hx2, hy)*1.004));
     const mx = xa + 0.04, my = belt - 0.055, mz = seamZ(mx, my);
-    doors.add(box(0.030,0.026,0.055, mats.paintDark, mx, my+0.005, s2*(mz+0.028)));
-    doors.add(box(0.070,0.050,0.040, mats.paintDark, mx, my+0.02, s2*(mz+0.070)));
+    const mBase = sil ? halfWAt(mx, beltAt((mx+halfL)/L)) : mz;
+    doors.add(box(0.030,0.026,0.045, mats.paintDark, mx, my+0.01, s2*(mBase+0.02)));
+    doors.add(box(0.075,0.050,0.045, mats.paintDark, mx, my+0.03, s2*(mBase+0.055)));
   });
   addPart('doors', doors, [0,0,1.7]);
 
