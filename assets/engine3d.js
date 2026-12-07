@@ -411,7 +411,7 @@ export function mount(host) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(W(), H());
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.3;
+  renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -428,10 +428,10 @@ export function mount(host) {
     t.mapping = THREE.EquirectangularReflectionMapping;
     scene.environment = pmrem.fromTexture(t, 0.02);
   }, undefined, fallbackEnv);
-  scene.environmentIntensity = 1.0;
+  scene.environmentIntensity = 1.25;
 
   const camera = new THREE.PerspectiveCamera(38, W() / H(), 0.5, 900);
-  camera.position.set(72, 46, 78);
+  camera.position.set(46, 30, 52);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
@@ -565,7 +565,7 @@ export function mount(host) {
     if (b.isEmpty()) return;
     const c = b.getCenter(new THREE.Vector3());
     const sph = b.getBoundingSphere(new THREE.Sphere());
-    const dist = Math.max(34, (sph.radius / Math.sin((camera.fov * Math.PI / 180) / 2)) * 0.92);
+    const dist = Math.max(34, (sph.radius / Math.sin((camera.fov * Math.PI / 180) / 2)) * 0.62);
     const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
     if (dir.lengthSq() < 0.01) dir.set(0.85, 0.5, 0.95);
     dir.normalize();
