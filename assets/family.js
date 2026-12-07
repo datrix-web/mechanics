@@ -254,6 +254,11 @@ export function buildFamily(src, spec, opts = {}){
       if (!o.isMesh || !o.geometry) return;
       const b = new THREE.Box3().setFromObject(o);
       if (b.isEmpty()) return;
+      const keepNames = [opts.source.materials && opts.source.materials.glass,
+                         opts.source.materials && opts.source.materials.headlamp,
+                         opts.source.materials && opts.source.materials.taillamp].filter(Boolean);
+      const om = Array.isArray(o.material) ? o.material : [o.material];
+      if (om.some(x => x && keepNames.indexOf(x.name) >= 0)) return;   // glass and lamps are bodywork
       if (b.min.x < bBox.min.x - m || b.max.x > bBox.max.x + m ||
           b.min.y < bBox.min.y - my || b.max.y > bBox.max.y + my ||
           b.min.z < bBox.min.z - m || b.max.z > bBox.max.z + m) loose.push(o);
@@ -292,7 +297,7 @@ export function buildFamily(src, spec, opts = {}){
     wrap.traverse(o => {
       if (!o.isMesh) return;
       let p = o, hit = false;
-      while (p && p !== wrap){ if (/interior|furniture|dashboard|seat|carpet/i.test(p.name || '')){ hit = true; break; } p = p.parent; }
+      while (p && p !== wrap){ if (/interior|furniture|dashboard|seat|carpet|steering|belt|speaker/i.test(p.name || '')){ hit = true; break; } p = p.parent; }
       if (hit) gone.push(o);
     });
     gone.forEach(o => { if (o.parent) o.parent.remove(o); });
