@@ -1274,3 +1274,44 @@ def suspension_points():
 
 
 DIAGRAMS["suspension_points"] = suspension_points()
+
+# ---------- 27. AC pressures in four quadrants ----------
+def ac_pressures():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="ضغوط التكييف الأربعة: الواطي والعالي وأربع حالات وسبب كل حالة">', defs("ac")]
+    # axes
+    o.append('<path d="M380 62 V352" stroke="rgba(120,180,255,.45)" stroke-width="2"/>')
+    o.append('<path d="M120 212 H640" stroke="rgba(120,180,255,.45)" stroke-width="2"/>')
+    o.append('<path d="M380 62 V48" class="ln-d" marker-end="url(#awac)"/>')
+    o.append('<path d="M120 212 H108" class="ln-d" marker-end="url(#awac)"/>')
+    quads = [
+        (128, 68, "الواطي واطي · العالي واطي", "نقص فريون", "ابحث عن التسريب قبل أي شحن", "box-g"),
+        (388, 68, "الواطي عالي · العالي عالي", "شحن زيادة أو مكثف مسدود", "أو مروحة ضعيفة — اغسل المكثف الأول", "box-w"),
+        (128, 224, "الواطي واطي · العالي عالي", "صمام التمدد أو المجفف مسدود", "الدايرة بتضغط ومش بتعدّي", "box-a"),
+        (388, 224, "الضغوط بتتحرك والكمبروسر بيفصل", "حساس الضغط بيفصل على الحماية", "اقرا الضغط الحقيقي مش الكهربائي", "box"),
+    ]
+    for x, y, t1, t2, t3, cls in quads:
+        o.append(f'<rect x="{x}" y="{y}" width="244" height="132" rx="10" class="{cls}"/>')
+        o.append(txt(x + 122, y + 30, t1, cls="svg-sm"))
+        o.append(txt(x + 122, y + 64, t2, cls="svg-lbl", size="12"))
+        o.append(txt(x + 122, y + 92, t3, cls="svg-sm"))
+    o.append('<rect x="650" y="62" width="228" height="150" rx="10" class="box"/>')
+    o.append(txt(764, 88, "حرارة الهوا من الفتحة", cls="svg-lbl", size="12"))
+    o.append(txt(764, 116, "جو 30–35° ← 4–8° من الفتحة", cls="svg-sm"))
+    o.append(txt(764, 140, "جو 35–42° ← 8–12°", cls="svg-sm"))
+    o.append(txt(764, 164, "فرق أقل من 8 درجات عن الجو", cls="svg-sm"))
+    o.append(txt(764, 188, "= الدايرة فيها مشكلة، كمّل للضغوط", cls="svg-sm"))
+    o.append('<rect x="650" y="224" width="228" height="132" rx="10" class="box-w"/>')
+    o.append(txt(764, 250, "القياس الصح", cls="svg-lbl", size="12"))
+    o.append(txt(764, 276, "1500 لفة · مروحة أعلى سرعة", cls="svg-sm"))
+    o.append(txt(764, 298, "أبواب مفتوحة · بعد 5 دقايق", cls="svg-sm"))
+    o.append(txt(764, 320, "الفريون مش بيتاكل: نقص = تسريب", cls="svg-sm"))
+    o.append(txt(450, 374, "المحور الرأسي: الضغط الواطي · المحور الأفقي: الضغط العالي", cls="svg-sm"))
+    o.append('<rect x="30" y="392" width="840" height="44" rx="10" class="box-g"/>')
+    o.append(txt(450, 420, "الضغوط الأربعة بتقول السبب قبل أي شحن: الاتنين واطي = نقص، الاتنين عالي = حمل حراري، وواطي مع عالي = انسداد.", cls="svg-sm"))
+    o.append(txt(450, 458, "الشحن من غير إصلاح بيضيع في أسبوعين، وصبغة UV أو كاشف إلكتروني بيحدد الوصلة في دقايق.", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["ac_pressures"] = ac_pressures()
