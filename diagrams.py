@@ -316,4 +316,65 @@ def charge_circuit():
 
 
 DIAGRAMS["start_circuit"] = start_circuit()
+# ---------- 8. fuse and relay ----------
+def fuse_relay():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 420" role="img" aria-label="دائرة تعليمية: فيوز في خط القدرة وكتاوت بيشيل الحمل الكبير" style="direction:ltr">', defs("fr")]
+    # battery
+    o.append('<rect x="30" y="230" width="150" height="92" rx="10" class="box"/>')
+    o.append(txt(105, 266, "بطارية", cls="svg-lbl"))
+    o.append(txt(105, 288, "12 فولت", cls="svg-sm"))
+    o.append('<circle cx="48" cy="230" r="5" fill="#ffb648"/>')
+    o.append('<circle cx="162" cy="230" r="5" fill="rgba(120,180,255,.8)"/>')
+    # main feed with the fuse
+    o.append('<path d="M162 230 V140 H250" class="ln-w" stroke-width="5"/>')
+    o.append('<rect x="250" y="118" width="110" height="44" rx="8" class="box-w"/>')
+    o.append(txt(305, 146, "فيوز 15 أمبير", cls="svg-lbl"))
+    o.append('<path d="M360 140 H430" class="ln-w" stroke-width="5"/>')
+    # relay body
+    o.append('<rect x="430" y="104" width="210" height="176" rx="12" class="box"/>')
+    o.append(txt(535, 84, "كتاوت", cls="svg-lbl"))
+    # coil
+    o.append('<rect x="452" y="170" width="52" height="72" rx="6" class="box-g"/>')
+    o.append(txt(478, 212, "ملف", cls="svg-sm"))
+    o.append(txt(440, 164, "85", cls="svg-sm", anchor="end"))
+    o.append(txt(440, 258, "86", cls="svg-sm", anchor="end"))
+    # contact: feed in at 30, out at 87
+    o.append('<path d="M430 140 H560" class="ln-w" stroke-width="4"/>')
+    o.append('<circle cx="560" cy="140" r="4" fill="#ffb648"/>')
+    o.append('<path d="M560 140 L602 176" stroke="#ffb648" stroke-width="3"/>')
+    o.append('<circle cx="560" cy="212" r="4" fill="#ffb648"/>')
+    o.append(txt(576, 132, "30", cls="svg-sm", anchor="start"))
+    o.append(txt(576, 228, "87", cls="svg-sm", anchor="start"))
+    o.append(txt(620, 160, "كونتاكت", cls="svg-sm", anchor="start"))
+    # coil return to earth
+    o.append('<path d="M478 242 V300" class="ln-d"/>')
+    o.append('<path d="M456 300 H500" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M464 310 H492" stroke="#8ea4c1" stroke-width="3"/>')
+    # control switch feeding the coil
+    o.append('<rect x="250" y="196" width="110" height="48" rx="8" class="box-a"/>')
+    o.append(txt(305, 226, "مفتاح صغير", cls="svg-lbl"))
+    o.append('<path d="M305 196 V166" class="ln-a"/>')
+    o.append('<path d="M305 166 H452" class="ln-a"/>')
+    o.append('<path d="M360 220 H452" class="ln-a"/>')
+    # load and earth on the contact side
+    o.append('<path d="M560 212 V340 H700" class="ln-w" stroke-width="4"/>')
+    o.append('<rect x="700" y="316" width="110" height="48" rx="8" class="box"/>')
+    o.append(txt(755, 346, "الحمل", cls="svg-lbl"))
+    o.append('<path d="M810 340 H850" class="ln"/>')
+    o.append('<path d="M834 340 V362" class="ln"/>')
+    o.append('<path d="M812 362 H856" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M820 372 H848" stroke="#8ea4c1" stroke-width="3"/>')
+    # test points
+    o.append('<circle cx="400" cy="140" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append(txt(392, 96, "12 فولت دائمًا", cls="svg-sm"))
+    o.append('<circle cx="560" cy="270" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append(txt(620, 300, "0 فولت والمفتاح مقفول · 12 فولت وهو مفتوح", cls="svg-sm", anchor="start"))
+    o.append(txt(30, 412, "الفيوز بيحمي السلك مش الجهاز: الفيوز الأكبر من المكتوب بيسمح بتيار يسيح السلك قبل ما يقطع.", cls="svg-sm", anchor="start"))
+    o.append(txt(30, 434, "الكتاوت بيخلّي المفتاح يشيل تيار صغير (ملف) ويسلّم الحمل الكبير للكونتاكت.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
 DIAGRAMS["charge_circuit"] = charge_circuit()
+DIAGRAMS["fuse_relay"] = fuse_relay()
