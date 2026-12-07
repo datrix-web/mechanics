@@ -201,7 +201,9 @@ function load(spec){
   buildPartList();
   // family shells are EXT_meshopt_compression + KHR_texture_basisu: the loader needs the meshopt
   // and KTX2 decoders vendored before this can run, so it stays off until they are in place
-  const FAM_ON = new URLSearchParams(location.search).get('fam') !== '0';
+  // family shells load and decode now, but the fit still mangles the donor geometry, so they stay
+  // off the default path until that is fixed; ?fam=1 shows the work in progress
+  const FAM_ON = new URLSearchParams(location.search).get('fam') === '1';
   const _fam = (spec && spec.body) ? (FAMILY_FOR_BODY[spec.body] || FAMILY_FOR_BODY.sedan) : null;
   if (FAM_ON && meshMode && _fam && new URLSearchParams(location.search).get('mesh') !== '0'){
     const mats3 = makeMaterials(spec.paint || 0xc9cdd3);
