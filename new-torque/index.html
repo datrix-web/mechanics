@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>العزم وربط المسامير: ليه الشد الزيادة بيكسر — ENG:Datrix</title>
+<meta name="description" content="النيوتن متر، مسامير اللي بتتفك وبتترمي، ترتيب الربط على مراحل، والفرق بين عزم الشد وعزم الزاوية.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="العزم وربط المسامير: ليه الشد الزيادة بيكسر — ENG:Datrix">
+<meta property="og:description" content="النيوتن متر، مسامير اللي بتتفك وبتترمي، ترتيب الربط على مراحل، والفرق بين عزم الشد وعزم الزاوية.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../path/">ابدأ من الصفر</a><a href="../cars/">العربيات</a><a href="../mechanics/" class="on">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap lesson">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../mechanics/">الميكانيكا</a> / <span>العزم وربط المسامير: ليه الشد الزيادة بيكسر</span></div>
+<div class="lesson-grid">
+<article>
+<h1>العزم وربط المسامير: ليه الشد الزيادة بيكسر</h1>
+<p class="sub">النيوتن متر، مسامير اللي بتتفك وبتترمي، ترتيب الربط على مراحل، والفرق بين عزم الشد وعزم الزاوية.</p>
+<div class="tags"><span>أساسي</span><span>12 دقيقة قراءة</span></div>
+
+
+<div class="prose"><h2 id="idea">الفكرة في سطر</h2>
+<p>المسمار بيتمدد لما تشده. التمدد ده هو اللي بيمسك القطعة، مش السن. لو شديت أكتر من اللازم، المسمار بيعدي مرحلة المرونة وبيبقى مشدود بزيادة لحد ما يقطع أو السن يسلّم. ولو شديت أقل، القطعة بتتحرك والجوان بيضرب.</p>
+<h2 id="units">الوحدات اللي هتشوفها</h2>
+<table><thead><tr><th>الوحدة</th><th>معناها</th><th>فين بتشوفها</th></tr></thead><tbody><tr><td>نيوتن متر (Nm)</td><td>الوحدة المتريّة للعزم</td><td>أغلب الكتالوجات الحديثة والموقع ده</td></tr><tr><td>كيلوجرام متر (kgm)</td><td>1 kgm = 9.81 Nm تقريبًا</td><td>كتالوجات أقدم، والميكانيكية بتقول كجم</td></tr><tr><td>باوند قدم (lb-ft)</td><td>1 lb-ft = 1.36 Nm</td><td>عربيات أمريكية</td></tr><tr><td>باوند بوصة (lb-in)</td><td>1 lb-in = 0.113 Nm</td><td>مسامير صغيرة جدًا، غطا كام</td></tr></tbody></table>
+<p>التحويل بيتم في دماغك مرة واحدة، لكن الغلط الشائع إن حد يخلط بين lb-ft و lb-in ويشد مسمار غطا كام بعزم عجل. لو المفتاح بالباوند بوصة والرقم بالباوند قدم، الفرق 12 مرة.</p>
+<h2 id="stretch">مسامير تتفك وبتترمي</h2>
+<p>بعض المسامير بتتصمم عشان تتمدد مرة واحدة وبتتسمى <strong>torque-to-yield</strong>. دي بتبان من الكتالوج لما يقول «استبدل المسمار» أو لما يعطي عزم + زاوية (مثال: 30 نيوتن متر + 90 درجة). المسمار ده بعد الفك فقد شكله الأصلي، ولو ركّبته تاني هيقطع جوه البلوك أو راس السلندر.</p>
+<ul><li>مسامير راس السلندر في أغلب المحركات الحديثة: تتفك وبتترمي.</li><li>مسامير الكرنك (رود بولت) في محركات كتير: تتفك وبتترمي.</li><li>مسامير الكاليبر والفرامل: في الغالب بتترجع، لكن الـthread-lock مطلوب.</li><li>مسامير العجل: بترجع عادي، بعزم وترتيب متقاطع.</li></ul>
+<h2 id="sequence">الترتيب على مراحل</h2>
+<p>القطع اللي ليها أكتر من مسمار (غطا الكام، راس السلندر، جنوط العجل) ليها ترتيب ومراحل. الشد مرة واحدة على مسمار واحد بيخلي الجوان يتزحلق من الناحية التانية. القاعدة: <strong>من النص للبرة، ومتقاطع، وعلى مراحل</strong> (مثال: 30% ثم 60% ثم 100% من العزم النهائي).</p>
+<table><thead><tr><th>القطعة</th><th>العزم الشائع</th><th>الترتيب</th></tr></thead><tbody><tr><td>صامولة عجل</td><td>100-120 نيوتن متر</td><td>متقاطع (نجمة) على مرحلتين</td></tr><tr><td>غطا الكام</td><td>8-12 نيوتن متر</td><td>من النص للبرة على 3 مراحل</td></tr><tr><td>راس سلندر</td><td>حسب الموديل + زاوية</td><td>من النص للبرة، مراحل، ومسامير جديدة</td></tr><tr><td>طبة تصريف الزيت</td><td>20-35 نيوتن متر</td><td>جوان جديد كل مرة</td></tr><tr><td>حساس الأكسجين</td><td>40-55 نيوتن متر</td><td>مفيش شحم على السن، ومفتاح خاص</td></tr></tbody></table>
+<div class="callout warn"><b class="t">خد بالك</b>الشحم أو الزيت على سن المسمار بيقلل الاحتكاك، فالمفتاح بيقرا عزم أقل من الحقيقي وإنت بتشد أكتر. اربط نضيف وجاف إلا لو الكتالوج بيقول غير كده. والشحم على سن حساس الأكسجين ممكن يقتله.</div>
+<div class="callout key"><b class="t">الخلاصة</b>عزم من الكتالوج، مفتاح معاير، ترتيب من النص للبرة على مراحل، ومسامير تتفك وبتترمي تترمي فعلًا.</div></div>
+<div class="pager"><a href="../new-car-systems/"><span>الدرس السابق</span><b>منظومات العربية كلها في صفحة واحدة</b></a><a class="next" href="../new-oil-service/"><span>الدرس التالي</span><b>تغيير الزيت والفلتر: الخطوات والعزم والتصريف</b></a></div>
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b><a href="#idea">الفكرة في سطر</a><a href="#units">الوحدات اللي هتشوفها</a><a href="#stretch">مسامير تتفك وبتترمي</a><a href="#sequence">الترتيب على مراحل</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات: ستة أجسام مرخّصة CC0 1.0 من tevy.dev، واحد لكل عائلة (سيدان، هاتشباك، SUV، بيك أب، كوبيه، فان). كل موديل بياخد جسم عيلته ومتحجّم على طوله وعرضه وارتفاعه وقاعدة عجلاته الحقيقية، فهو مش سكان مصنع ولا نسخة مطابقة للموديل.</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js?v=5" defer></script>
+<script src="../assets/motion.js" defer></script>
+</body></html>
