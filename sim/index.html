@@ -148,8 +148,8 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=67';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=31';
-import { MODELS } from '../assets/models.js?v=8c57d7d9';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=34';
+import { MODELS } from '../assets/models.js?v=b6e49413';
 
 const canvas = document.getElementById('c3d');
 canvas.addEventListener('pointerdown', () => { const h = document.getElementById('tapshint'); if (h) h.style.display = 'none'; }, { once: true });
@@ -465,7 +465,7 @@ function load(spec){
     const _specFit = FIT_ON ? Object.assign({}, _spec, { clear: _spec.clear || T.clear || 0.14 }) : _spec;
     loadFamily(_fam).then(base => {
       if (current !== built) return;
-      const fb = buildFamily(base, _specFit, { mats: mats3, fit: FIT_ON ? { sil: T.sil } : null });
+      const fb = buildFamily(base, _specFit, { mats: mats3, fit: FIT_ON ? { sil: T.sil, cabT: T.cabT } : null });
       scene.remove(built.car);
       current = fb;
       scene.add(fb.car);

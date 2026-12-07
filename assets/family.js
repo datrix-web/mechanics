@@ -200,12 +200,43 @@ export function fitShellToProfile(car, wrap, spec, sil){
   if (xF == null || xR == null) return false;
   if (xF < xR){ const t2 = xF; xF = xR; xR = t2; }        // front is +x in car space
 
-  // piecewise linear along the length: rear bumper, rear axle, front axle, nose
-  const xmap = (x) => {
+  /* The cabin comes from the trace, not from the donor. The shell's own greenhouse span is read
+     off its glass meshes (the forward edge of the windscreen and the rear edge of the backlight),
+     and the body is sheared smoothly along x so that span lands on the traced one. The shear is
+     zero at both axle stations and at both bumpers, so the wheelbase, the arch openings and the
+     overall length stay exactly where the published figures put them. */
+  let gMinX = Infinity, gMaxX = -Infinity;
+  meshes.forEach(o => {
+    const nm = o.name || '', par = (o.parent && o.parent.name) || '';
+    if (!/glass/i.test(nm) && !/glass/i.test(par)) return;
+    const p = o.geometry.attributes.position, M = o.matrixWorld;
+    for (let i = 0; i < p.count; i++){
+      v3.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(M);
+      if (v3.x < gMinX) gMinX = v3.x;
+      if (v3.x > gMaxX) gMaxX = v3.x;
+    }
+  });
+  const c0 = (opts.cabT && opts.cabT[0]) || 0.32, c1 = (opts.cabT && opts.cabT[1]) || 0.79;
+  const sm01 = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / Math.max(1e-6, b - a))); return u*u*(3-2*u); };
+  let xS = xF, xB = xR, dS = 0, dB = 0;
+  if (isFinite(gMinX) && isFinite(gMaxX) && gMaxX - gMinX > 0.6){
+    xS = Math.min(gMaxX, xF - 0.05);
+    xB = Math.max(gMinX, xR + 0.05);
+    dS = Math.min(0.45, Math.max(-0.45, (L/2 - c0 * L) - xS));
+    dB = Math.min(0.45, Math.max(-0.45, (L/2 - c1 * L) - xB));
+  }
+  const dxOf = (x) => {
+    if (!dS && !dB) return 0;
+    if (x >= xS) return dS * (1 - sm01(xS, xF, x));
+    if (x <= xB) return dB * (1 - sm01(xB, xR, x));
+    return dB + (dS - dB) * sm01(xB, xS, x);
+  };
+  const xbase = (x) => {
     if (x >= xF) return wb/2 + (x - xF) / Math.max(1e-4, maxX - xF) * (L/2 - wb/2);
     if (x <= xR) return -wb/2 - (xR - x) / Math.max(1e-4, xR - minX) * (L/2 - wb/2);
     return -wb/2 + (x - xR) / Math.max(1e-4, xF - xR) * wb;
   };
+  const xmap = (x) => xbase(x + dxOf(x));
 
   const fitDiag = { topSamp: [0.05,0.2,0.35,0.5,0.65,0.8,0.95].map(t => +topS[Math.min(NB-1, Math.round(t*NB))].toFixed(3)) };
   const Mi = new THREE.Matrix4(), NM = new THREE.Matrix3();
@@ -219,7 +250,8 @@ export function fitShellToProfile(car, wrap, spec, sil){
     const hasN = !!(nrm && nrm.count === p.count);
     for (let i = 0; i < p.count; i++){
       v3.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(M);
-      const t = Math.min(1, Math.max(0, (v3.x - minX) / span));
+      const xNew = xmap(v3.x);
+      const t = Math.min(1, Math.max(0, (xNew + L/2) / L));
       const yS = Math.max(1e-3, atBin(topS, v3.x) - minY);
       // the correction is clamped: the trace says where the bonnet and the boot sit, but the
       // shell's own cabin stays where it was modelled, because the reference photo is a three
@@ -235,7 +267,7 @@ export function fitShellToProfile(car, wrap, spec, sil){
         if (n3.lengthSq() > 1e-9) n3.normalize();
         nrm.setXYZ(i, n3.x, n3.y, n3.z);
       }
-      v3.set(xmap(v3.x), y0 + (v3.y - minY) * ky, v3.z * kz).applyMatrix4(Mi);
+      v3.set(xNew, y0 + (v3.y - minY) * ky, v3.z * kz).applyMatrix4(Mi);
       p.setXYZ(i, v3.x, v3.y, v3.z);
     }
     p.needsUpdate = true;
@@ -269,7 +301,17 @@ export function fitShellToProfile(car, wrap, spec, sil){
   wrap.position.z -= (bbAll.min.z + bbAll.max.z) / 2;
   wrap.position.y -= bbAll.min.y;
   wrap.updateMatrixWorld(true);
-  try { window.__fit = Object.assign({ minX, maxX, minY, maxY, xF, xR, L, wb }, fitDiag); } catch(e){}
+  let topAfter = -Infinity;
+  body.forEach(o => {
+    const p = o.geometry.attributes.position, M = o.matrixWorld;
+    for (let i = 0; i < p.count; i++){
+      v3.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(M);
+      if (v3.y > topAfter) topAfter = v3.y;
+    }
+  });
+  try { window.__fit = Object.assign({ minX, maxX, minY, maxY, xF, xR, L, wb,
+    cabin: { xS: +xS.toFixed(3), xB: +xB.toFixed(3), dS: +dS.toFixed(3), dB: +dB.toFixed(3) },
+    roofAfter: +topAfter.toFixed(3), targetH: H }, fitDiag); } catch(e){}
   return true;
 }
 
@@ -404,6 +446,10 @@ export function buildFamily(src, spec, opts = {}){
     parts[k] = { obj: grp, dir: toRoot(d), home: new THREE.Vector3(0, 0, 0) };
     grp.traverse(o => { o.castShadow = true; o.receiveShadow = true; o.userData.part = k; });
   });
+
+  // the donor's underbody and chassis panels hang below the sills once the shell is fitted, and
+  // they read as grey strips under the car; they are not visible in a real side view either
+  if (opts.fit && parts.underbody) parts.underbody.obj.visible = false;
 
   const paintMat = opts.mats && opts.mats.paint;
   if (paintMat) {
