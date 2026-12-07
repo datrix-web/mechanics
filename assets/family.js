@@ -262,6 +262,13 @@ export function buildFamily(src, spec, opts = {}){
   const M_RUBBER = mat(0x14171b, 0.1, 0.9);
   const M_TANK = mat(0x2f3841, 0.4, 0.75);
   const M_COPPER = mat(0x8a5a3a, 0.8, 0.4);
+  // the bay needs its own range: one grey for everything made the block and the intake read as a
+  // single pale mass under the bay lamp
+  const M_IRON = mat(0x1b2026, 0.15, 0.88);
+  const M_CAMCOVER = mat(0x8e979e, 0.55, 0.42);
+  const M_BATT = mat(0x1a1e23, 0.1, 0.8);
+  const M_BATTTOP = mat(0x9ba4ab, 0.4, 0.55);
+  const M_FLUID = new THREE.MeshStandardMaterial({ color: 0xc08a2e, metalness: 0.1, roughness: 0.35, transparent: true, opacity: 0.85 });
 
   const under = new THREE.Group();
   const put = (geo, m, a, y, b, rotY, rotZ) => {
@@ -334,19 +341,20 @@ export function buildFamily(src, spec, opts = {}){
   };
   const bayX = CL * 0.28;
   const bayY = sb + CH * 0.30;
-  putB(new THREE.BoxGeometry(CL * 0.17, CH * 0.24, WID * 0.34), M_DARK, bayX, bayY, 0);                 // block
-  putB(new THREE.BoxGeometry(CL * 0.16, 0.06, WID * 0.30), M_ALLOY, bayX, bayY + CH * 0.15, 0);          // head cover
+  putB(new THREE.BoxGeometry(CL * 0.17, CH * 0.24, WID * 0.34), M_IRON, bayX, bayY, 0);                  // block
+  putB(new THREE.BoxGeometry(CL * 0.16, 0.06, WID * 0.30), M_CAMCOVER, bayX, bayY + CH * 0.15, 0);        // cam cover
   for (let i = 0; i < 4; i++) {                                                                          // intake runners
-    putB(new THREE.CylinderGeometry(0.022, 0.022, WID * 0.13, 8), M_ALLOY,
+    putB(new THREE.CylinderGeometry(0.022, 0.022, WID * 0.13, 8), M_RUBBER,
          bayX + (i - 1.5) * CL * 0.035, bayY + CH * 0.10, -WID * 0.20);
   }
-  putB(new THREE.BoxGeometry(CL * 0.13, 0.07, WID * 0.12), M_ALLOY, bayX, bayY + CH * 0.11, -WID * 0.27); // plenum
-  putB(new THREE.BoxGeometry(CL * 0.14, 0.08, WID * 0.10), M_STEEL, bayX, bayY + CH * 0.02, WID * 0.20);  // exhaust manifold side
-  putB(new THREE.BoxGeometry(0.20, 0.16, 0.16), M_DARK, bayX - CL * 0.16, bayY + CH * 0.02, WID * 0.22);  // battery
+  putB(new THREE.BoxGeometry(CL * 0.13, 0.07, WID * 0.12), M_CAMCOVER, bayX, bayY + CH * 0.11, -WID * 0.27); // plenum
+  putB(new THREE.BoxGeometry(CL * 0.14, 0.08, WID * 0.10), M_COPPER, bayX, bayY + CH * 0.02, WID * 0.20);  // exhaust manifold side
+  putB(new THREE.BoxGeometry(0.20, 0.16, 0.16), M_BATT, bayX - CL * 0.16, bayY + CH * 0.02, WID * 0.22);  // battery
+  putB(new THREE.BoxGeometry(0.19, 0.02, 0.15), M_BATTTOP, bayX - CL * 0.16, bayY + CH * 0.02 + 0.09, WID * 0.22); // battery top
   putB(new THREE.CylinderGeometry(0.05, 0.05, 0.10, 10), M_ALLOY, bayX - CL * 0.16, bayY + CH * 0.12, WID * 0.22);
-  putB(new THREE.BoxGeometry(0.12, 0.10, 0.12), M_DARK, bayX - CL * 0.20, bayY + CH * 0.08, -WID * 0.24); // reservoir
-  putB(new THREE.BoxGeometry(CL * 0.10, 0.12, WID * 0.18), M_DARK, bayX + CL * 0.14, bayY + CH * 0.06, WID * 0.02); // airbox
-  putB(new THREE.CylinderGeometry(CH * 0.09, CH * 0.09, 0.03, 14), M_ALLOY, bayX + CL * 0.09, bayY, 0, Math.PI / 2); // crank pulley
+  putB(new THREE.BoxGeometry(0.12, 0.10, 0.12), M_FLUID, bayX - CL * 0.20, bayY + CH * 0.08, -WID * 0.24); // reservoir
+  putB(new THREE.BoxGeometry(CL * 0.10, 0.12, WID * 0.18), M_RUBBER, bayX + CL * 0.14, bayY + CH * 0.06, WID * 0.02); // airbox
+  putB(new THREE.CylinderGeometry(CH * 0.09, CH * 0.09, 0.03, 14), M_STEEL, bayX + CL * 0.09, bayY, 0, Math.PI / 2); // crank pulley
   car.add(bay);
   bay.traverse(o => { o.userData.part = 'engine'; });
   parts.engine = { obj: bay, dir: toRoot([0.55, 0.6, 0]), home: new THREE.Vector3(0, 0, 0) };

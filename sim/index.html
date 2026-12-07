@@ -145,7 +145,7 @@ const liftRig = new THREE.Group();
 }
 // the underside is in the car's own shadow: this is the inspection lamp you would hold under it
 const underLight = new THREE.PointLight(0xeef4fb, 0.75, 7.0, 1.6);
-const bayLight = new THREE.PointLight(0xfff2dc, 0.7, 3.0);
+const bayLight = new THREE.PointLight(0xfff2dc, 0.34, 4.2);
 bayLight.visible = false;
 scene.add(bayLight);
 underLight.position.set(0, 1.30, 0);
@@ -600,7 +600,7 @@ function isolateInner(k){
     const eb = new THREE.Box3().setFromObject(current.parts.engine.obj);
     if (!eb.isEmpty()){
       const ec = eb.getCenter(new THREE.Vector3());
-      bayLight.position.set(ec.x, eb.max.y + 0.55, ec.z);
+      bayLight.position.set(ec.x, eb.max.y + 0.85, ec.z);
       bayLight.visible = true;
     }
   } else bayLight.visible = false;
