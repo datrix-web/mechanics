@@ -188,7 +188,10 @@ function showSpec(m){
     (m.L/1000).toFixed(2) + '×' + (m.W/1000).toFixed(2) + '×' + (m.H/1000).toFixed(2) + ' م · ' +
     m.hp + ' حصان · ' + m.weight + ' كجم</span><a href="../cars/' + m.slug + '/">المواصفات كاملة ←</a>';
 }
-Object.entries(TYPES).forEach(([k, t], i) => {
+// the classic coupe donor still has broken body panels, so it stays out of the selector until
+// that model is fixed; nothing is offered that cannot be shown properly
+const HIDDEN_TYPES = ['coupe'];
+Object.entries(TYPES).filter(([k]) => HIDDEN_TYPES.indexOf(k) < 0).forEach(([k, t], i) => {
   const b = document.createElement('button');
   b.className = 'chip' + (i === 0 ? ' on' : '');
   b.textContent = t.ar;
@@ -466,7 +469,7 @@ const _mp = new URLSearchParams(location.search).get('model');
 const _m0 = _mp ? MODELS.find(x => x.slug === _mp) : null;
 const _bp = new URLSearchParams(location.search).get('body');
 if (_m0){ mksel.value = _m0.slug; showSpec(_m0); load(specFor(_m0)); }
-else if (_bp && TYPES[_bp]){ clearChips(); const b=[...document.querySelectorAll('#types .chip')].find(c=>c.textContent===TYPES[_bp].ar); if(b) b.classList.add('on'); load(_bp); }
+else if (_bp && TYPES[_bp] && HIDDEN_TYPES.indexOf(_bp) < 0){ clearChips(); const b=[...document.querySelectorAll('#types .chip')].find(c=>c.textContent===TYPES[_bp].ar); if(b) b.classList.add('on'); load(_bp); }
 else { load('sedan'); }
 resize();
 tick();
