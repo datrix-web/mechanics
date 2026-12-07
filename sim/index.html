@@ -512,7 +512,7 @@ function isolateInner(k){
     // stand off to the side of the raised car, below sill height: the sight line passes under the sills
     // and the floor pan plus the exhaust are what you see, not the bonnet
     const sideX = carSize.x < carSize.z ? 1 : 0;
-    const reach = (sideX ? carSize.x : carSize.z) * 0.5 + carSize.length() * 0.62;
+    const reach = carSize.length() * 1.15;   // far enough that the whole car stays in frame
     camera.position.set(best.x + reach * sideX, 1.05, best.z + reach * (1 - sideX));
   }
   controls.update();   // hand the new position to the orbit controls, or the next frame snaps it back
