@@ -666,7 +666,7 @@ export function buildCar(spec, mats){
        winding flips the normals in places, and a normal test then punched holes in the roof */
     const isRoofFace = (x, y) => {
       const t = (x+halfL)/L, yb = deckTop(t), yt = Math.max(yb+0.03, silY(t));
-      return y > yb + 0.80*(yt-yb);
+      return y > yb + 0.95*(yt-yb);   // the crown facets start at 0.982 of the height
     };
     const glassGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) =>
       Math.abs(nx) < 0.70 && y > deckTop((x+halfL)/L) - 0.02 && !isRoofFace(x,y), 0.006);
@@ -677,8 +677,8 @@ export function buildCar(spec, mats){
     [0.045, 0.50, 0.955].forEach(u=>{
       const s2 = ghSec(u);
       [-1,1].forEach(sd=>{
-        roofGrp0.add(box(0.075, Math.max(0.05, s2.yt-s2.yb-0.02), 0.05, mats.paintDark,
-          s2.x, (s2.yb+s2.yt)/2, sd*s2.wt*0.99));
+        roofGrp0.add(box(0.055, Math.max(0.05, s2.yt-s2.yb-0.03), 0.035, mats.paintDark,
+          s2.x, (s2.yb+s2.yt)/2, sd*s2.wt*0.94));
       });
     });
     addPart('roof', roofGrp0, [0, 1.75, 0]);
