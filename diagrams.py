@@ -1479,3 +1479,43 @@ def remap_limits():
 
 
 DIAGRAMS["remap_limits"] = remap_limits()
+
+# ---------- 32. transmission: fluid condition and diagnosis order ----------
+def trans_fluid_order():
+    o = ['<svg viewBox="0 0 900 420" role="img" aria-label="حالة سائل الفتيس وترتيب التشخيص قبل الفك" style="direction:ltr">', defs("tf")]
+    o.append(txt(450, 34, "لون السائل بيقول حاجة قبل ما تفك أي حاجة", cls="svg-lbl", size="13"))
+    sw = [("#c0392b", "أحمر شفاف", "سليم"),
+          ("#8a5a2b", "بني فاتح", "عمر متقدم — غيّره"),
+          ("#452812", "بني غامق", "حرارة أو كلتشات"),
+          ("#101318", "أسود برايش", "تلف ميكانيكي"),
+          ("#d18a9e", "وردي/حليبي", "ماء من الردياتير")]
+    for k, (col, t1, t2) in enumerate(sw):
+        x = 60 + k * 160
+        o.append(f'<rect x="{x}" y="52" width="40" height="64" rx="8" fill="{col}" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>')
+        if k == 3:
+            for dx, dy in [(8, 12), (22, 26), (12, 44), (26, 52), (18, 8)]:
+                o.append(f'<circle cx="{x+dx}" cy="{52+dy}" r="2" fill="rgba(200,210,225,.75)"/>')
+        o.append(txt(x + 20, 138, t1, cls="svg-sm", size="10.5"))
+        o.append(txt(x + 20, 158, t2, cls="svg-sm", size="9.5"))
+
+    steps = [("١ · السائل والحرارة", "لون ومستوى وحرارة التشغيل"),
+             ("٢ · ضغط الخط", "سلانسيه وحمل — قارنه بجدول الموديل"),
+             ("٣ · الأكواد والبرمجة", "اقرا أكواد الفتيس قبل أي حكم"),
+             ("٤ · الفك آخر حاجة", "بعد التلاتة دول بس")]
+    for k, (t1, t2) in enumerate(steps):
+        x = 30 + k * 212
+        o.append(f'<rect x="{x}" y="196" width="186" height="86" rx="12" class="box"/>')
+        o.append(txt(x + 93, 226, t1, cls="svg-lbl", size="12"))
+        o.append(txt(x + 93, 254, t2, cls="svg-sm", size="10"))
+        if k < 3:
+            o.append(f'<path d="M{x+190} 239 H{x+210}" class="ln" stroke="#19c6ff" stroke-width="2" marker-end="url(#artf)"/>')
+
+    o.append('<rect x="30" y="302" width="840" height="44" rx="10" class="box-w"/>')
+    o.append(txt(450, 330, "زيت محروق جدًا + زحلقة: تغيير الزيت لوحده بيزوّد الزحلقة، لأنه بيكشف الكلتشات التالفة. التغيير جزء من الإصلاح، مش بديل عنه.", cls="svg-sm"))
+    o.append('<rect x="30" y="356" width="840" height="44" rx="10" class="box-g"/>')
+    o.append(txt(450, 384, "الضغط هو الحقيقة: كل اللي الفتيس بيعمله بيتنفذ بضغط زيت. ضغط أقل من المطلوب = زحلقة مهما غيّرت قطع.", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["trans_fluid_order"] = trans_fluid_order()

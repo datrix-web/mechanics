@@ -7,6 +7,14 @@ BASE = Path(__file__).parent
 SITE = "ENG:Datrix"
 SITE_URL = "https://datrix-web.github.io/mechanics"
 
+# ── Credit block ─────────────────────────────────────────────────────────────
+# Credit line + WhatsApp button at the end of every lesson.
+# DATRIX_WHATSAPP is the link form (E.164, digits only, no plus).
+# DATRIX_PHONE is the local form shown to readers.
+DATRIX_WHATSAPP = "201091870978"
+DATRIX_PHONE = "01091870978"
+DATRIX_WA_TEXT = "السلام عليكم، شفت موقع ENG:Datrix وعايز أعرف أكتر عن موقع أو نظام لورشة صيانة."
+
 from content import SECTIONS, LESSONS as _BASE_LESSONS, SITE_DESC, HOME
 from section_intro import SECTION_INTRO, FOOT
 from curriculum_lessons import NEW_LESSONS
@@ -174,6 +182,28 @@ PART_FOR_LESSON = {
  "dealer-tools":"interior", "ac-not-cooling":"interior"
 }
 
+def credit_html():
+    """Quiet credit line + WhatsApp button at the end of each lesson.
+
+    Renders nothing when DATRIX_WHATSAPP is empty, so a placeholder can never
+    reach the live site.
+    """
+    num = re.sub(r"[^0-9]", "", DATRIX_WHATSAPP)
+    if not num:
+        return ""
+    import urllib.parse
+    wa = f"https://wa.me/{num}?text=" + urllib.parse.quote(DATRIX_WA_TEXT)
+    return (
+        '<div class="credit">'
+        '<p>الموقع من شغل <b>ENG:Datrix</b> — مواقع وأنظمة لورش الصيانة'
+        f' · <span class="credit-num" dir="ltr">{esc(DATRIX_PHONE)}</span></p>'
+        f'<a class="credit-wa" href="{wa}" target="_blank" rel="noopener">'
+        '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">'
+        '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/>'
+        '</svg>كلمنا على واتساب</a></div>'
+    )
+
+
 def render_lesson(les, idx):
     root = "../"
     sec = SEC_BY_ID[les["section"]]
@@ -191,6 +221,7 @@ def render_lesson(les, idx):
     if next_l:
         pager += f'<a class="next" href="../{next_l["slug"]}/"><span>الدرس التالي</span><b>{esc(next_l["title"])}</b></a>'
     pager += "</div>"
+    credit = credit_html()
     video_html = video_html_for(les, root)
     _pp = PART_FOR_LESSON.get(les["slug"])
     sim_part = ("?part=" + _pp) if _pp else ""
@@ -211,6 +242,7 @@ def render_lesson(les, idx):
 {video_html}
 <div class="prose">{render_blocks(les["blocks"])}</div>
 {pager}
+{credit}
 </article>
 <aside class="side">
 <div class="toc"><b>في الدرس</b>{toc}</div>
