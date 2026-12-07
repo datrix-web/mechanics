@@ -8,6 +8,12 @@ Rules kept here:
 """
 
 VIDEOS = {
+ "scanners-guide": {
+  "id": "UR9RLgfV-qM",
+  "title": "Cheap vs Expensive OBD2 Scanners – One Stood Out!",
+  "channel": "Project Farm",
+  "why": "اختبار حقيقي لسكانرات من الرخيص للغالي على نفس العربية: كل جهاز بيعمل إيه وفين بيقف — الفرق العملي بين قارئ أكواد وجهاز فحص كامل.",
+ },
  "smart-charging": {
   "id": "I_KmO-KaR4A",
   "title": "Ford BMS Battery Monitoring System: How it Works and How to Properly Charge Your Battery!",
