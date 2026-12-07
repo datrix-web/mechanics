@@ -117,9 +117,19 @@ export function buildFamily(src, spec, opts = {}){
   const root = src.clone(true);
   const DROP = SHELL_DROP.concat((opts.source && opts.source.drop) || []);
   DROP.forEach(nm => { const n = root.getObjectByName(nm); if (n && n.parent) n.parent.remove(n); });
-  // some donors arrive Z-up from an FBX pipeline; a source can ask to be stood upright first
-  if (opts.source && opts.source.rotX) root.rotation.x = opts.source.rotX;
-  root.updateMatrixWorld(true);
+  // Work out the donor's up axis from the body itself, never from a per-file setting: the longest
+  // axis is the car's length, the shortest its height, the third its width. The donor is then turned
+  // so height runs on y and length on z, which is what the length-along-x step below expects.
+  const _axesNode = (opts.source && opts.source.bodyNode) ? root.getObjectByName(opts.source.bodyNode) : null;
+  {
+    const bbA = new THREE.Box3().setFromObject(_axesNode || root);
+    const sA = bbA.getSize(new THREE.Vector3());
+    const order = [['x', sA.x], ['y', sA.y], ['z', sA.z]].sort((a, b) => b[1] - a[1]);
+    const shortAxis = order[2][0];
+    if (shortAxis === 'z') root.rotation.x = -Math.PI / 2;        // Z-up: height on z
+    else if (shortAxis === 'x') root.rotation.z = Math.PI / 2;    // X-up: stand it on y
+    root.updateMatrixWorld(true);
+  }
 
   // a donor can carry stray geometry outside the car (a shadow catcher, an origin cube). When the
   // source names its body node, the size and the ground line are taken from the car itself.
