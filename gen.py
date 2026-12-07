@@ -224,7 +224,7 @@ def render_lesson(les, idx):
         if has_asm:
             asm_js += '<script type="module" src="../assets/assembly3d.js?v=3"></script>'
         if has_eng:
-            asm_js += '<script type="module" src="../assets/engine3d.js?v=5"></script>'
+            asm_js += '<script type="module" src="../assets/engine3d.js?v=6"></script>'
     return head(f'{les["title"]} — {SITE}', les["sub"], root, sec["id"]) + nav(sec["id"], root) + body + asm_js + footer(root)
 
 def render_section(sec):

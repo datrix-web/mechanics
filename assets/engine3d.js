@@ -9,23 +9,6 @@ import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
-const M = {
-  iron:   new THREE.MeshPhysicalMaterial({ color: 0x4b5661, metalness: 0.88, roughness: 0.58, roughnessMap: BRUSH, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
-  alu:    new THREE.MeshPhysicalMaterial({ color: 0x9aa6b2, metalness: 1.0, roughness: 0.34, roughnessMap: BRUSH, anisotropy: 0.85, anisotropyRotation: 0, clearcoat: 0.4, clearcoatRoughness: 0.35 }),
-  aluCast:new THREE.MeshPhysicalMaterial({ color: 0x8b96a3, metalness: 0.95, roughness: 0.55, roughnessMap: BRUSH, anisotropy: 0.5 }),
-  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb8c2cc, metalness: 1.0, roughness: 0.2, roughnessMap: BRUSH, anisotropy: 0.9, clearcoat: 0.6 }),
-  chrome: new THREE.MeshPhysicalMaterial({ color: 0xd8dee6, metalness: 1.0, roughness: 0.08 }),
-  piston: new THREE.MeshPhysicalMaterial({ color: 0xc6ccd4, metalness: 1.0, roughness: 0.26, roughnessMap: BRUSH, anisotropy: 0.7 }),
-  ring:   new THREE.MeshPhysicalMaterial({ color: 0x2b3038, metalness: 1.0, roughness: 0.3 }),
-  copper: new THREE.MeshPhysicalMaterial({ color: 0xb87333, metalness: 1.0, roughness: 0.28 }),
-  bolt:   new THREE.MeshPhysicalMaterial({ color: 0x6d7883, metalness: 1.0, roughness: 0.35 }),
-  gasket: new THREE.MeshStandardMaterial({ color: 0x2c4a3f, metalness: 0.2, roughness: 0.9 }),
-  rubber: new THREE.MeshStandardMaterial({ color: 0x15181c, metalness: 0.0, roughness: 0.95 }),
-  plastic:new THREE.MeshStandardMaterial({ color: 0x1d232b, metalness: 0.1, roughness: 0.75 }),
-  hot:    new THREE.MeshStandardMaterial({ color: 0x7a4a2c, metalness: 0.7, roughness: 0.75 }),
-  oil:    new THREE.MeshStandardMaterial({ color: 0x8a6b2f, metalness: 0.1, roughness: 0.2, transparent: true, opacity: 0.55 }),
-};
-
 // procedural brushed-metal streaks: no external texture needed
 function brushedTexture() {
   const c = document.createElement('canvas');
@@ -45,6 +28,23 @@ function brushedTexture() {
   return t;
 }
 const BRUSH = brushedTexture();
+const M = {
+  iron:   new THREE.MeshPhysicalMaterial({ color: 0x4b5661, metalness: 0.88, roughness: 0.58, roughnessMap: BRUSH, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
+  alu:    new THREE.MeshPhysicalMaterial({ color: 0x9aa6b2, metalness: 1.0, roughness: 0.34, roughnessMap: BRUSH, anisotropy: 0.85, anisotropyRotation: 0, clearcoat: 0.4, clearcoatRoughness: 0.35 }),
+  aluCast:new THREE.MeshPhysicalMaterial({ color: 0x8b96a3, metalness: 0.95, roughness: 0.55, roughnessMap: BRUSH, anisotropy: 0.5 }),
+  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb8c2cc, metalness: 1.0, roughness: 0.2, roughnessMap: BRUSH, anisotropy: 0.9, clearcoat: 0.6 }),
+  chrome: new THREE.MeshPhysicalMaterial({ color: 0xd8dee6, metalness: 1.0, roughness: 0.08 }),
+  piston: new THREE.MeshPhysicalMaterial({ color: 0xc6ccd4, metalness: 1.0, roughness: 0.26, roughnessMap: BRUSH, anisotropy: 0.7 }),
+  ring:   new THREE.MeshPhysicalMaterial({ color: 0x2b3038, metalness: 1.0, roughness: 0.3 }),
+  copper: new THREE.MeshPhysicalMaterial({ color: 0xb87333, metalness: 1.0, roughness: 0.28 }),
+  bolt:   new THREE.MeshPhysicalMaterial({ color: 0x6d7883, metalness: 1.0, roughness: 0.35 }),
+  gasket: new THREE.MeshStandardMaterial({ color: 0x2c4a3f, metalness: 0.2, roughness: 0.9 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x15181c, metalness: 0.0, roughness: 0.95 }),
+  plastic:new THREE.MeshStandardMaterial({ color: 0x1d232b, metalness: 0.1, roughness: 0.75 }),
+  hot:    new THREE.MeshStandardMaterial({ color: 0x7a4a2c, metalness: 0.7, roughness: 0.75 }),
+  oil:    new THREE.MeshStandardMaterial({ color: 0x8a6b2f, metalness: 0.1, roughness: 0.2, transparent: true, opacity: 0.55 }),
+};
+
 const BORE = 3.95, SPACING = 9.2, PIN_Y = -9.0, DECK = 11.0;
 const X = [-13.8, -4.6, 4.6, 13.8];          // bore centres
 const PHASE = [0, Math.PI, Math.PI, 0];      // crank throw phase per cylinder (1-3-4-2)
