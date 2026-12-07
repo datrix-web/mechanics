@@ -1604,3 +1604,42 @@ def piston_chain():
 
 
 DIAGRAMS["piston_chain"] = piston_chain()
+
+# ---------- 35. what an agent-level tool adds ----------
+def dealer_tool_matrix():
+    o = ['<svg viewBox="0 0 900 420" role="img" aria-label="مقارنة تغطية السكانر العام وأجهزة ما بعد البيع وجهاز الوكيل" style="direction:ltr">', defs("dt")]
+    cols = [(700, "جهاز الوكيل"), (470, "ما بعد البيع"), (240, "سكانر عام")]
+    for x, t in cols:
+        o.append(txt(x, 46, t, cls="svg-lbl", size="12.5"))
+    o.append('<path d="M40 60 H860" stroke="rgba(120,180,255,.22)" stroke-width="1.2"/>')
+
+    rows = [("قراءة أكواد المحرك", 2, 2, 2),
+            ("بيانات حية أساسية", 2, 2, 2),
+            ("كل الوحدات: ABS وإيرباج وبودي", 0, 1, 2),
+            ("معايرة: دركسيون، رادار، كاميرا", 0, 1, 2),
+            ("برمجة وترميز وحدات", 0, 1, 2),
+            ("تشخيص موجّه بمخطط المصنّع", 0, 0, 2)]
+    for k, (label, a, b, c) in enumerate(rows):
+        y = 96 + k * 42
+        if k % 2 == 0:
+            o.append(f'<rect x="40" y="{y-26}" width="820" height="36" rx="8" fill="rgba(120,180,255,.045)"/>')
+        o.append(txt(858, y, label, cls="svg-sm", size="10.5", anchor="end"))
+        for x, v in ((240, a), (470, b), (700, c)):
+            if v == 2:
+                o.append(f'<circle cx="{x}" cy="{y-4}" r="8" fill="rgba(53,217,155,.85)"/>')
+                o.append(f'<path d="M{x-4} {y-4} l3 3 l5 -6" stroke="#04140d" stroke-width="1.8" fill="none" stroke-linecap="round"/>')
+            elif v == 1:
+                o.append(f'<circle cx="{x}" cy="{y-4}" r="8" fill="rgba(255,182,72,.8)"/>')
+                o.append(f'<path d="M{x-4} {y-4} h8" stroke="#1a1005" stroke-width="1.8" stroke-linecap="round"/>')
+            else:
+                o.append(f'<circle cx="{x}" cy="{y-4}" r="8" fill="none" stroke="rgba(140,160,185,.45)" stroke-width="1.4"/>')
+                o.append(f'<path d="M{x-4} {y-4} h8" stroke="rgba(140,160,185,.6)" stroke-width="1.6" stroke-linecap="round"/>')
+
+    o.append('<rect x="40" y="352" width="820" height="52" rx="10" class="box-g"/>')
+    o.append(txt(450, 374, "أخضر = بيعملها · برتقالي = بتختلف من ماركة لماركة وجهاز لجهاز · رمادي = مش متاحة.", cls="svg-sm"))
+    o.append(txt(450, 394, "الميزة الحقيقية للوكيل: المخطط الرسمي والخطوات والبرمجة — مش قراءة الأكواد.", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["dealer_tool_matrix"] = dealer_tool_matrix()
