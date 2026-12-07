@@ -321,6 +321,20 @@ export const STEPS = [
 
 // ---------------------------------------------------------------- viewer
 const MAXSTEP = STEPS.length - 1;
+// where each step parks once removed: a direction and a travel distance per step
+const STEPDIR = {
+  1: [0, -1, 0.18],    // crankshaft drops out of the bottom
+  2: [0, -0.45, -1],   // main caps come out towards the viewer
+  3: [1, 0.5, 0],      // rods, pistons and rings park in a row to the side
+  4: [0, -1, 0],       // sump drops further down
+  5: [0, 1, 0],        // head lifts
+  6: [0, 1, 0.12],     // valves, springs, cams above the head
+  7: [0, 1, 0.2],      // cam cover on top
+  8: [-1, 0, 0],       // timing set off the front
+  9: [0.25, 0.15, 1],  // manifolds, pump, injectors, sensors to the other side
+  10: [-1, 0, 0],      // flywheel off the back
+};
+const STEPTRAVEL = { 1: 26, 2: 17, 3: 31, 4: 36, 5: 26, 6: 33, 7: 40, 8: 27, 9: 24, 10: 35 };
 
 function css(el, o) { Object.assign(el.style, o); return el; }
 
@@ -445,11 +459,13 @@ export function mount(host) {
       const e = m.userData.explode;
       let d;
       if (m.userData.group === 'fastener') {
-        d = v.set(0, 1, 0).applyQuaternion(m.userData.home).multiplyScalar(4.5 * f);
+        d = v.set(0, 1, 0).applyQuaternion(m.userData.home).multiplyScalar(5.5 * f);
       } else {
-        const len = Math.hypot(e.x, e.y, e.z);
-        // clamp travel so a removed part parks beside the engine instead of flying off
-        d = len < 0.01 ? v.set(0, 0, 0) : v.set(e.x, e.y, e.z).multiplyScalar((Math.min(len, 30) / len) * f);
+        // one direction and one travel distance per assembly step, so the teardown
+        // spreads into a readable exploded diagram instead of a stack
+        const sd = STEPDIR[m.userData.step] || [0, 0, 0];
+        const tv = STEPTRAVEL[m.userData.step] || 0;
+        d = v.set(sd[0], sd[1], sd[2]).normalize().multiplyScalar(tv * f);
       }
       m.position.copy(m.userData.base).add(d);
       m.visible = true;
