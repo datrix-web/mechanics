@@ -806,6 +806,18 @@ if (_pp){
 resize();
 tick();
 window.__fam = () => current;
+window.__scene = () => scene;                       // debug hook: inspect scene lights and helpers
+window.__shell = () => {                             // debug hook: per-mesh bboxes of the body shell
+  const out = [];
+  ['body', 'roof', 'doors', 'trunk', 'glass'].forEach(k => {
+    const p = current.parts[k]; if (!p) return;
+    p.obj.traverse(o => { if (!o.isMesh) return;
+      const b = new THREE.Box3().setFromObject(o);
+      out.push({ k, min: b.min.toArray().map(v => +v.toFixed(2)), max: b.max.toArray().map(v => +v.toFixed(2)), vis: o.visible });
+    });
+  });
+  return out;
+};
 window.__cam = () => [camera.position.toArray().map(v=>+v.toFixed(2)), controls.target.toArray().map(v=>+v.toFixed(2)), current ? +current.car.position.y.toFixed(2) : null];   // debug hook: inspect the built car from the console
 window.__parts = () => Object.fromEntries(Object.entries(current.parts).map(([k, p]) => {
   const b = new THREE.Box3().setFromObject(p.obj);
