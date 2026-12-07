@@ -237,6 +237,9 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-siz
 @keyframes shine{0%,60%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 @media(max-width:760px){.bgfx .orb{filter:blur(40px);opacity:.4}.bgfx .scan{display:none}}
 @media(prefers-reduced-motion:reduce){.bgfx .orb,.bgfx .mesh,.bgfx .scan,.shine:after{animation:none!important}.reveal{opacity:1;transform:none;transition:none}}
+/* phones: the hero backdrop is painted once instead of running three blurred gradients, a masked
+   grid and a scan band as infinite animations - same look, no per-frame compositing on a weak GPU */
+@media(max-width:760px){.bgfx .orb,.bgfx .mesh,.bgfx .scan{animation:none!important}}
 
 .card.off{opacity:.62;cursor:default}
 .card.off:hover{transform:none;box-shadow:none;border-color:var(--line)}
