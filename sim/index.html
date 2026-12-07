@@ -508,13 +508,7 @@ function isolateInner(k){
   // the orbit controls stop just above the horizon by default; the lift view has to look up
   controls.maxPolarAngle = lowPart ? Math.PI * 0.68 : Math.PI * 0.495;
   camera.position.copy(best).add(dir.multiplyScalar(dist));
-  if (lowPart){
-    // stand off to the side of the raised car, below sill height: the sight line passes under the sills
-    // and the floor pan plus the exhaust are what you see, not the bonnet
-    const sideX = carSize.x < carSize.z ? 1 : 0;
-    const reach = (sideX ? carSize.x : carSize.z) * 0.5 + carSize.length() * 0.62;
-    camera.position.set(best.x + reach * sideX, 1.05, best.z + reach * (1 - sideX));
-  }
+  if (lowPart) camera.position.y = Math.max(0.45, best.y - 1.15);   // below the sill, looking up at the floor pan
   controls.update();   // hand the new position to the orbit controls, or the next frame snaps it back
   highlightPart(p);
   // anchor the chip on the part surface nearest the camera, so a wide part's label sits on the door you can see
