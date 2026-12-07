@@ -116,6 +116,11 @@ const SHELL_DROP = ['washer_jets'];
 export function buildFamily(src, spec, opts = {}){
   const root = src.clone(true);
   const DROP = SHELL_DROP.concat((opts.source && opts.source.drop) || []);
+  // The donor's own wheels say where the ground is: the author sat the car on them, so their lowest
+  // point is the contact patch even when the wheels themselves are not used. Their box is measured
+  // here, before the drop, and carried through the same rotation and scale as the body.
+  const _ghost = (opts.source && opts.source.wheelNode) ? root.getObjectByName(opts.source.wheelNode) : null;
+  const _ghostBox = _ghost ? new THREE.Box3().setFromObject(_ghost) : null;
   DROP.forEach(nm => { const n = root.getObjectByName(nm); if (n && n.parent) n.parent.remove(n); });
   // Work out the donor's up axis from the body itself, never from a per-file setting: the longest
   // axis is the car's length, the shortest its height, the third its width. The donor is then turned
@@ -168,8 +173,18 @@ export function buildFamily(src, spec, opts = {}){
   wrap.add(root);
   wrap.scale.set(sx, sy, sz);
   wrap.rotation.y = lenOnZ ? -Math.PI / 2 : 0;
+  // a donor whose front faces the other way carries yaw:PI in car-source.js; the front axle check
+  // below cannot see it once the wheels are the sim's own, so the turn is stated per file
+  if (opts.source && opts.source.yaw) wrap.rotation.y += opts.source.yaw;
   car.add(wrap);
   wrap.updateMatrixWorld(true);
+
+  // ground line taken from the donor's own wheels, in the frame the body now sits in
+  let _ghostGround = null;
+  if (_ghostBox && !_ghostBox.isEmpty()){
+    const gb = _ghostBox.clone().applyMatrix4(wrap.matrixWorld);
+    _ghostGround = -gb.min.y;
+  }
 
   // A donor can ship all four wheels merged into one node parked at the origin (an FBX export
   // artefact). Such a source asks for the sim's own wheels: four wheels built here, in the car's
@@ -179,16 +194,21 @@ export function buildFamily(src, spec, opts = {}){
     const R = opts.source.tyreR || 0.32, TW = opts.source.tyreW || 0.205;
     const wbS = opts.source.wheelbase || 2.7, trS = opts.source.track || 1.54;
     const rubber = (opts.mats && opts.mats.rubber)
-      || new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.96, metalness: 0.02 });
+      || new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.98, metalness: 0.0 });
     const rim = (opts.mats && opts.mats.rim)
-      || new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.32, metalness: 0.85 });
+      || new THREE.MeshStandardMaterial({ color: 0xb6bbc1, roughness: 0.38, metalness: 0.55 });
+    const hub = new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.7, metalness: 0.4 });
     [['wheel_fl', 1, 1], ['wheel_fr', 1, -1], ['wheel_rl', -1, 1], ['wheel_rr', -1, -1]].forEach(([k, fx, fz]) => {
       const g = new THREE.Group(); g.name = k; g.userData.simWheel = true;
       const tyre = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TW, 30), rubber);
       tyre.rotation.x = Math.PI / 2;
-      const alloy = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.63, R * 0.63, TW * 1.04, 26), rim);
+      // alloy face sits just inside the tyre's outer wall so the sidewall shows as a black ring,
+      // and a dark centre cap gives the face a depth the flat disc never had
+      const alloy = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.62, R * 0.62, TW * 0.86, 26), rim);
       alloy.rotation.x = Math.PI / 2;
-      g.add(tyre, alloy);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.2, R * 0.2, TW * 0.9, 16), hub);
+      cap.rotation.x = Math.PI / 2;
+      g.add(tyre, alloy, cap);
       g.position.set(fx * wbS / 2, R, fz * trS / 2);
       car.add(g);
       wheelNodes[k] = g; wheelSize[k] = { r: R, w: TW };
@@ -208,12 +228,31 @@ export function buildFamily(src, spec, opts = {}){
 
   // centre the body on x/z and leave y alone: the wheels set the ground line. A donor whose wheels
   // are one merged node has no wheel nodes to read, so its own lowest point becomes the ground.
+  // A donor can carry stray geometry outside the car itself (a mirrored duplicate, an origin cube).
+  // Left in, it inflates the measured box and hangs below the ground line, so when the source names
+  // its body node every mesh whose box is not inside the body's own box is removed before anything
+  // is measured. The box is the body's, never the whole scene graph.
+  if (_bodyNode){
+    const bBox = new THREE.Box3().setFromObject(_bodyNode);
+    const m = 0.12, loose = [];
+    wrap.traverse(o => {
+      if (!o.isMesh || !o.geometry) return;
+      const b = new THREE.Box3().setFromObject(o);
+      if (b.isEmpty()) return;
+      if (b.min.x < bBox.min.x - m || b.max.x > bBox.max.x + m ||
+          b.min.y < bBox.min.y - m || b.max.y > bBox.max.y + m ||
+          b.min.z < bBox.min.z - m || b.max.z > bBox.max.z + m) loose.push(o);
+    });
+    loose.forEach(o => { if (o.parent) o.parent.remove(o); });
+    root.userData.strayDropped = loose.length;
+  }
   let bb = new THREE.Box3().setFromObject(wrap);
   let _groundY = 0;
   if (!Object.keys(wheelNodes).length){
     const gb = _bodyNode ? new THREE.Box3().setFromObject(_bodyNode) : bb;
     _groundY = -gb.min.y;
   }
+  if (_ghostGround !== null) _groundY = _ghostGround;
   wrap.position.set(-(bb.min.x + bb.max.x) / 2, _groundY, -(bb.min.z + bb.max.z) / 2);
   wrap.updateMatrixWorld(true);
 

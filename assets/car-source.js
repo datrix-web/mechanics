@@ -43,9 +43,13 @@ export const SOURCES = {
     wheelbase: 2.70,
     // this file is FBX-born and Z-up, and its wheels are one merged node, so it is stood upright
     // and scaled uniformly by length instead of being fitted wheel node by wheel node
-    rotX: -Math.PI / 2,
     uniform: true,
     bodyNode: 'corolla_e180_body',
+    // the front of this file points at -x once it is stood upright, and the sim builds its own
+    // wheels on the front axle at +x, so the body is turned half a turn to face the same way
+    yaw: Math.PI,
+    // the author's own wheels are dropped, but their box still sets the ground line
+    wheelNode: 'corolla_e180_wheels',
     wheels: 'sim',
     tyreR: 0.316,
     tyreW: 0.205,
