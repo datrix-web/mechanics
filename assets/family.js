@@ -191,6 +191,7 @@ export function buildFamily(src, spec, opts = {}){
   wrap.updateMatrixWorld(true);
 
   const parts = {};
+  try { window.__fam = { root, wrap, car }; } catch(e){}
   const carDirs = { body: [0, 0.62, 0], glass: [0, 1.15, 0], doors: [0, 0.12, 0.95], hood: [0.55, 0.8, 0],
                     trunk: [-0.55, 0.75, 0], brakes: [0, 0.05, 0.7], interior: [0, 0.45, 0],
                     steering: [0.5, 0.3, 0], underbody: [0, -0.16, 0] };
