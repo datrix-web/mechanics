@@ -32,6 +32,10 @@ STYLE = """<style>
 .chk p.i{color:#8fa2b6;font-size:13px;margin:0 0 8px}
 .chk ul{margin:0;padding-inline-start:18px;color:#c3d0de;font-size:14px;line-height:1.9}
 .reset{background:none;border:1px solid #24384f;color:#8fa2b6;border-radius:9px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.authbox{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #1b2a3d;border-radius:14px;background:#080d15;padding:12px 14px;margin:16px 0}
+.authbox .who{color:#9fb3c8;font-size:13px;line-height:1.8}
+.authbox .who b{color:#e8f0f8}
+.authbox .err{color:#ffb4b4;font-size:12.5px;flex-basis:100%}
 .note-honest{border:1px solid #2b3a2a;background:#0c130c;border-radius:12px;padding:12px 14px;color:#9fb3a4;font-size:13px;line-height:1.8;margin:12px 0}
 </style>"""
 
@@ -66,6 +70,8 @@ SCRIPT = """<script>
  var r=document.getElementById('resetPath');
  if(r) r.addEventListener('click',function(){ state={}; save(); paint(); });
  paint();
+ window.__engPathPaint=paint;
+ document.addEventListener('engdx-progress',paint);
 })();
 </script>"""
 
@@ -127,6 +133,7 @@ def page(head, nav, footer, root, lessons):
 </div>
 </div></section>
 <section><div class="wrap">
+<div class="authbox" id="authbox"></div>
 <div class="sec-head"><div><div class="kicker">المسار</div><h2>الخمس مستويات</h2><p>متمشيش لمستوى قبل اللي قبله. الدرس اللي لسه مش مكتوب مكتوب عليه «قريبًا» وبيوديك على أقرب درس جاهز.</p></div>
 <button class="reset" id="resetPath">تصفير التقدم</button></div>
 {''.join(blocks)}
@@ -135,4 +142,6 @@ def page(head, nav, footer, root, lessons):
 </main>"""
     title = "ابدأ من الصفر للاحتراف — مسار ENG:Datrix"
     desc = "مسار تعليمي من الصفر للاحتراف في ميكانيكا السيارات: خمس مستويات، متطلبات قبل كل درس، اختبار عملي في آخر كل مستوى، وتقدم بيتحفظ على جهازك من غير تسجيل."
-    return (head(title, desc, root, "path") + nav("path", root) + STYLE + body + footer(root) + SCRIPT)
+    mod = ('<script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script>'
+           '<script type="module" src="../assets/path-sync.js?v=1"></script>')
+    return (head(title, desc, root, "path") + nav("path", root) + STYLE + body + footer(root) + SCRIPT + mod)
