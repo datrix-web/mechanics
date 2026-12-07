@@ -48,7 +48,7 @@ def head(title, desc, root, active=None, extra=""):
 """
 
 def nav(active, root):
-    items = [("", "الرئيسية", "home"), ("cars/", "العربيات", "cars")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
+    items = [("", "الرئيسية", "home"), ("path/", "ابدأ من الصفر", "path"), ("cars/", "العربيات", "cars")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
     out = []
     for href, label, key in items:
         cls = ' class="on"' if key == active else ""
@@ -254,7 +254,7 @@ def render_home():
 <span class="eyebrow"><i></i>منصة عربية · ميكانيكا وكهرباء وكنترول وتيوننج</span>
 <h1 class="big">{HOME["h1"]}</h1>
 <p class="lede">{HOME["lede"]}</p>
-<div class="hero-actions"><a class="btn pri" href="sim/">شوف العربية 3D وهي بتتفك ←</a><a class="btn gho" href="mechanics/">ابدأ من الميكانيكا</a></div>
+<div class="hero-actions"><a class="btn pri" href="path/">ابدأ من الصفر للاحتراف ←</a><a class="btn gho" href="sim/">شوف العربية 3D وهي بتتفك</a></div>
 <div class="stats">
 <div class="stat"><b>{len(LESSONS)}</b><span>درس مكتوب · وفيديو شرح لكل درس</span></div>
 <div class="stat"><b>3D</b><span>مجسم تفاعلي بيتفك قطعة قطعة</span></div>
@@ -295,6 +295,10 @@ def main():
         d.mkdir(exist_ok=True)
         (d / "index.html").write_text(render_section(s), encoding="utf-8")
     (BASE / "index.html").write_text(render_home(), encoding="utf-8")
+    # the zero-to-professional path
+    import pathpage as _pp
+    _pd = BASE / "path"; _pd.mkdir(exist_ok=True)
+    (_pd / "index.html").write_text(_pp.page(head, nav, footer, "../", LESSONS), encoding="utf-8")
     # catalog
     import json as _json
     from catalog import ALL_MODELS as _AM
@@ -343,7 +347,7 @@ def main():
     urls = ([f"{SITE_URL}/"] + [f"{SITE_URL}/{l['slug']}/" for l in LESSONS]
             + [f"{SITE_URL}/{s['id']}/" for s in SECTIONS]
             + [f"{SITE_URL}/cars/", f"{SITE_URL}/cars/all/", f"{SITE_URL}/cars/specs/"] + [f"{SITE_URL}/cars/{m['slug']}/" for _mk, m in carmod.ALL_MODELS]
-            + [f"{SITE_URL}/sim/"])
+            + [f"{SITE_URL}/sim/", f"{SITE_URL}/path/"])
     seen = set(); urls = [u for u in urls if not (u in seen or seen.add(u))]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     (BASE / "sitemap.xml").write_text(sm, encoding="utf-8")
