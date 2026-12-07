@@ -96,12 +96,11 @@ for _mk in MAKES:
         _mk["ar"] = "بي واي دي"
 
 # Side silhouette per model: (u from front 0..1, top height as a fraction of H).
-# Traced from the model's own proportions: nose, hood line, windshield rake,
-# roof run, rear glass, boot/hatch cut, tail height.
+# Corolla: traced pixel by pixel off a real side-on photo of the E170 sedan (Wikimedia Commons,
+# CC BY-SA 2.0), normalised to the car's own height and length. The rest are drawn from the
+# model's proportions: nose, hood line, windshield rake, roof run, rear glass, boot cut, tail height.
 SIL = {
- "toyota-corolla-2019": [[0,0.30],[0.03,0.34],[0.08,0.40],[0.14,0.44],[0.22,0.47],[0.28,0.60],
-   [0.33,0.74],[0.38,0.93],[0.42,0.99],[0.55,1.00],[0.62,0.99],[0.70,0.92],[0.78,0.80],
-   [0.84,0.72],[0.90,0.70],[0.96,0.52],[1,0.42]],
+ "toyota-corolla-2019": [[[0.0,0.304],[0.05,0.46],[0.1,0.54],[0.15,0.583],[0.2,0.623],[0.25,0.678],[0.3,0.764],[0.35,0.844],[0.4,0.906],[0.45,0.946],[0.5,0.967],[0.55,0.978],[0.6,0.986],[0.65,0.982],[0.7,0.975],[0.75,0.953],[0.8,0.902],[0.85,0.844],[0.9,0.786],[0.95,0.775],[1.0,0.482]]],
  "hyundai-elantra-2021": [[0,0.28],[0.05,0.34],[0.12,0.40],[0.20,0.45],[0.27,0.52],[0.33,0.72],
    [0.38,0.95],[0.43,1.00],[0.55,1.00],[0.62,0.97],[0.70,0.86],[0.78,0.72],[0.86,0.64],
    [0.93,0.58],[1,0.44]],
