@@ -417,8 +417,10 @@ export function buildFamily(src, spec, opts = {}){
   putB(new THREE.CylinderGeometry(0.028, 0.028, WID * 0.14, 8), M_RUBBER, bayX + CL * 0.10, bayY + CH * 0.17, -WID * 0.10, 0);
   // radiator top hose and the two strut towers that frame the bay
   putB(new THREE.CylinderGeometry(0.022, 0.022, CL * 0.13, 8), M_RUBBER, bayX + CL * 0.13, bayY + CH * 0.16, WID * 0.13, Math.PI / 2);
-  putB(new THREE.BoxGeometry(0.09, CH * 0.34, 0.09), M_DARK, bayX + CL * 0.17, bayY + CH * 0.10, WID * 0.31);
-  putB(new THREE.BoxGeometry(0.09, CH * 0.34, 0.09), M_DARK, bayX + CL * 0.17, bayY + CH * 0.10, -WID * 0.31);
+  // the strut towers stay under the bonnet line: at their old height their tops came through the
+  // closed hood as two dark blocks right where the eye lands on the front of the car
+  putB(new THREE.BoxGeometry(0.09, CH * 0.22, 0.09), M_DARK, bayX + CL * 0.17, bayY + CH * 0.04, WID * 0.31);
+  putB(new THREE.BoxGeometry(0.09, CH * 0.22, 0.09), M_DARK, bayX + CL * 0.17, bayY + CH * 0.04, -WID * 0.31);
   // dipstick
   putB(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 6), M_COPPER, bayX - CL * 0.02, bayY + CH * 0.14, WID * 0.12, 0);
   car.add(bay);
