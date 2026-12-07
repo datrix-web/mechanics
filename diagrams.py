@@ -1865,7 +1865,7 @@ def service_grid():
     for r, (name, due) in enumerate(rows):
         y = 66 + r * 42
         o.append(f'<rect x="20" y="{y-22}" width="860" height="36" rx="8" fill="rgba(120,180,255,.045)"/>')
-        o.append(_t(280, y, name, "svg-sm", anchor="end"))
+        o.append(_t(150, y, name, "svg-sm"))
         for i, d in enumerate(due):
             cx = x0 + i * step + 59
             if d:
@@ -1883,4 +1883,258 @@ for _k, _f in [("ohm_law", ohm_law), ("six_steps", six_steps), ("misfire_swap", 
                ("scope_anatomy", scope_anatomy), ("torque_zones", torque_zones),
                ("lift_points", lift_points), ("fluid_colors", fluid_colors),
                ("service_grid", service_grid)]:
+    DIAGRAMS[_k] = _f()
+
+
+def tool_kit():
+    W, H = 900, 380
+    buy = ["طقم مفاتيح جوز 8-19 مم", "طقم بوكسات 1/4 و3/8", "مفتاح ديناميكي 20-200 نيوتن",
+           "كوريك أرضي وستاندين", "مصباح LED ومغناطيس للصواميل"]
+    skip = ["مفتاح إنجليزي للشد", "بوكس مقاس غلط «بيتكّي»", "مفك رخيص بيقشّر الراس",
+            "عدة بوصة لعربية متري", "كوريك العربية للشغل تحتها"]
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="العدة اللي تستحق تشتريها واللي مش محتاجها">', defs("tk")]
+    for col, (title, items, cls) in enumerate([("تشتريها", buy, "box-g"), ("تتجنبها", skip, "box-w")]):
+        x = 30 + col * 440
+        o.append(_b(x, 30, 400, 250, "box"))
+        o.append(_b(x, 30, 400, 46, cls, 10))
+        o.append(_t(x + 200, 60, title, "svg-lbl", size=15))
+        for i, it in enumerate(items):
+            y = 100 + i * 34
+            o.append(_t(x + 200, y, it, "svg-sm"))
+            _c = "rgba(53,217,155,.75)" if col == 0 else "rgba(200,120,80,.85)"
+            o.append(f'<circle cx="{x+20}" cy="{y-5}" r="4" fill="{_c}"/>')
+    o.append(_b(30, 296, 840, 40, "box-a"))
+    o.append(_t(450, 322, "أغلب العربيات فيها النظامين مع بعض: متري في المحرك والفتيس، وبوصة في أجزاء أمريكية — المفتاح الغلط بيقشّر الصامولة.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def safety_zones():
+    W, H = 900, 330
+    cards = [("البطارية", "افصل السالب الأول · وشّح النظارة · ممنوع شرارة قريبة"),
+             ("الوقود", "متشتغلش على دايرة بنزين مفتوحة جنب سخان أو شرارة"),
+             ("الحرارة", "متفتحش غطا الردياتير وهو سخن — افتح بعد ما يبرد"),
+             ("الكهربا", "افصل الكونتاكت واقطع الكهربا قبل أي فيشة أو ضفيرة"),
+             ("الرفع", "ستاند مش كوريك · والعربية مستوية على أرض صلبة"),
+             ("الطقم", "من غير خاتم وساعة وسلسلة · شعر طويل مرفوع")]
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="مخاطر الورشة الستة وقاعدة كل واحدة">', defs("sz")]
+    for i, (name, rule) in enumerate(cards):
+        col, row = i % 3, i // 3
+        x = 20 + col * 295
+        y = 24 + row * 130
+        o.append(_b(x, y, 270, 112, "box"))
+        o.append(_b(x, y, 270, 36, "box-w", 10))
+        o.append(_t(x + 135, y + 25, name, "svg-lbl", size=14))
+        words = rule.split(" · ")
+        for j, w in enumerate(words[:2]):
+            o.append(_t(x + 135, y + 66 + j * 22, w, "svg-sm"))
+    o.append(_b(20, 288, 860, 34, "box-g"))
+    o.append(_t(450, 311, "الحاجة اللي بتأذي قبل ما العربية تأذي: الشرارة والضغط والحرارة والوزن — مش العطل نفسه.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def system_map():
+    W, H = 900, 450
+    ins = ["MAF / MAP — هوا", "حساس الكرنك — سرعة", "O2 — خليط", "حرارة المية", "طلب السواق"]
+    outs = ["بخاخات — بنزين", "كويل وبوجيهات — شرارة", "ثرموستات ومراوح", "بوابة — هوا"]
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="خريطة منظومات العربية: مدخلات، كنترول، ومخرجات">', defs("sm")]
+    o.append(_b(30, 30, 250, 46, "box-a"))
+    o.append(_t(155, 59, "المدخلات (حساسات)", "svg-lbl", size=14))
+    for i, it in enumerate(ins):
+        y = 92 + i * 46
+        o.append(_b(30, y, 250, 38, "box", 8))
+        o.append(_t(155, y + 25, it, "svg-sm"))
+        o.append(_arr(f"M282 {y+19} H350", "sm"))
+    o.append(_b(352, 120, 196, 160, "box-a", 14))
+    o.append(_t(450, 175, "كنترول المحرك", "svg-lbl", size=16))
+    o.append(_t(450, 205, "يقرا · يقارن · يقرر", "svg-sm"))
+    o.append(_t(450, 230, "كل 10-100 مللي ثانية", "svg-sm"))
+    o.append(_b(620, 30, 250, 46, "box-g"))
+    o.append(_t(745, 59, "المخرجات (تنفيذ)", "svg-lbl", size=14))
+    for i, it in enumerate(outs):
+        y = 92 + i * 46
+        o.append(_b(620, y, 250, 38, "box", 8))
+        o.append(_t(745, y + 25, it, "svg-sm"))
+        o.append(_arr(f"M550 {170} H590 V{y+19} H618", "sm"))
+    o.append(_b(30, 344, 840, 40, "box"))
+    o.append(_t(450, 370, "كل منظومة ليها نفس الحلقة: حساس بيقيس، كنترول بيقرر، عضو تنفيذي بينفّذ — والعطل في أي طرف منها بيكسر الحلقة.", "svg-sm"))
+    o.append(_b(30, 394, 840, 34, "box-g"))
+    o.append(_t(450, 417, "الحساسات بتشتغل بجهد مرجعي 5 فولت وأرضي مشترك، فالأرضي الوحش بيخبّل أكتر من حساس واحد في نفس الوقت.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def oil_steps():
+    W, H = 900, 330
+    steps = [("١", "سخّن دقيقتين", "الزيت السخن بيطلع كل الوسخ"),
+             ("٢", "ارفع وأمّن بستاند", "والعربية مستوية"),
+             ("٣", "فرّغ من الطبة", "وانتبه لحرارة الزيت"),
+             ("٤", "غيّر الفلتر ودهّن الجوان", "العزم من الكتالوج"),
+             ("٥", "عبّي وقيس بالعيار", "بين العلامتين مش فوق")]
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="خطوات تغيير الزيت والفلتر">', defs("os")]
+    for i, (n, name, sub) in enumerate(steps):
+        x = 20 + i * 176
+        o.append(_b(x, 40, 160, 130, "box"))
+        o.append(_t(x + 80, 78, n, "svg-lbl", size=22))
+        o.append(_t(x + 80, 108, name, "svg-lbl", size=13))
+        o.append(_t(x + 80, 138, sub, "svg-sm"))
+        if i < 4:
+            o.append(_arr(f"M{x+162} 105 H{x+174}", "os"))
+    o.append(_b(20, 190, 420, 60, "box-w"))
+    o.append(_t(230, 214, "الطبة: جوان جديد وعزم بالكتالوج", "svg-lbl", size=13))
+    o.append(_t(230, 238, "زيادة الشد بتقشّر الطبة أو بتشرخ الكارتير", "svg-sm"))
+    o.append(_b(460, 190, 420, 60, "box-g"))
+    o.append(_t(670, 214, "الزيت الزيادة أخطر من الناقص", "svg-lbl", size=13))
+    o.append(_t(670, 238, "الزيادة بتتخض وتعمل رغوة والطرمبة تسحب هوا", "svg-sm"))
+    o.append(_b(20, 262, 860, 44, "box"))
+    o.append(_t(450, 290, "بعد التشغيل دقيقتين: قيس تاني، وبص تحت العربية على أي تنقيط. العيار مقروء والعربية على أرض مستوية ومطفية من 5 دقايق.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def filter_belt_check():
+    W, H = 900, 400
+    filters = [("فلتر الهوا", "سحب ضعيف وبنزين أكتر من غير كود"),
+               ("فلتر الزيت", "بايباس بيفتح = زيت غير مفلتر بيروح للمحرك"),
+               ("فلتر البنزين", "ضغط واطي تحت الحمل وتقطيع على السرعات"),
+               ("فلتر التكييف", "هوا قليل وريحة — مش عطل ميكانيكي")]
+    checks = [("تشققات طولية", "مطاط ناشف من الحرارة والعمر"),
+              ("لمعة على السطح", "السير بيزحف — شد ناقص أو بكرة"),
+              ("صوت صرير", "بكرة أو شد — مش السير نفسه دايمًا"),
+              ("سير الكاتينة", "مفيش فحص بالعين: يتغير بالمدة أو المسافة")]
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="الفلاتر الأربعة والسيور: إيه اللي تفحصه وإيه اللي بيحصل لو استنيت">', defs("fb")]
+    o.append(_b(20, 24, 420, 40, "box-a"))
+    o.append(_t(230, 50, "الفلاتر: عَرَض من غير كود", "svg-lbl", size=14))
+    for i, (n, s) in enumerate(filters):
+        y = 76 + i * 62
+        o.append(_b(20, y, 420, 54, "box", 8))
+        o.append(_t(230, y + 23, n, "svg-lbl", size=13))
+        o.append(_t(230, y + 44, s, "svg-sm"))
+    o.append(_b(460, 24, 420, 40, "box-a"))
+    o.append(_t(670, 50, "السيور: أربع علامات", "svg-lbl", size=14))
+    for i, (n, s) in enumerate(checks):
+        y = 76 + i * 62
+        o.append(_b(460, y, 420, 54, "box", 8))
+        o.append(_t(670, y + 23, n, "svg-lbl", size=13))
+        o.append(_t(670, y + 44, s, "svg-sm"))
+    o.append(_b(20, 330, 860, 56, "box-w"))
+    o.append(_t(450, 356, "سير الكاتينة المقطوع بيلوي الصبابات وبيبوّظ الراس — التوفير فيه أغلى إصلاح في العربية.", "svg-sm"))
+    o.append(_t(450, 378, "والفلتر المسدود مش بيدي كود: بيقلل الأداء ويزوّد الاستهلاك، وبعدها بيفضح نفسه في ضغط البنزين.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def tyre_wear():
+    W, H = 900, 400
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="أشكال تآكل الإطار ومعنى كل شكل">', defs("tw")]
+    o.append(_b(20, 24, 300, 340, "box"))
+    o.append(_t(170, 54, "عمق النقشة", "svg-lbl", size=14))
+    o.append(f'<path d="M70 90 H270" stroke="rgba(120,180,255,.25)" stroke-width="2"/>')
+    for i in range(6):
+        x = 80 + i * 32
+        o.append(f'<rect x="{x}" y="120" width="16" height="90" rx="4" fill="rgba(140,160,185,.5)"/>')
+    o.append(_t(170, 240, "الحد القانوني 1.6 مم", "svg-lbl", size=13))
+    o.append(_t(170, 266, "وبعد 3 مم أداء المية بيقل", "svg-sm"))
+    o.append(_t(170, 292, "المؤشر بين النقشة بيقولك", "svg-sm"))
+    o.append(_t(170, 316, "قيس بعملة أو مقياس مش بالعين", "svg-sm"))
+    wears = [("تآكل في النص", "ضغط زيادة — الإطار منتفخ في النص"),
+             ("تآكل على الطرفين", "ضغط ناقص — الإطار قاعد على جنبه"),
+             ("تآكل على جانب واحد", "زوايا أو مقصات — محتاج ضبط زوايا"),
+             ("بقع وأكل غير منتظم", "ترصيص أو بلي أو مساعد بايظ")]
+    for i, (n, s) in enumerate(wears):
+        y = 40 + i * 82
+        o.append(_b(340, y, 540, 70, "box", 10))
+        o.append(_t(610, y + 30, n, "svg-lbl", size=14))
+        o.append(_t(610, y + 54, s, "svg-sm"))
+    o.append(_b(20, 374, 860, 22, "box-g"))
+    o.append(_t(450, 391, "شكل الأكل هو اللي يقولك السبب — مش الإطار.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def engine_map():
+    W, H = 900, 400
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="خريطة تشغيل المحرك: اللفات والحمل والمناطق">', defs("em")]
+    o.append(_b(60, 40, 620, 280, "box", 12))
+    o.append(f'<rect x="70" y="50" width="290" height="130" rx="10" fill="rgba(53,217,155,.16)"/>')
+    o.append(_t(215, 120, "منطقة الاقتصاد", "svg-lbl", size=14))
+    o.append(_t(215, 146, "حمل خفيف ولفات متوسطة", "svg-sm"))
+    o.append(f'<rect x="370" y="50" width="300" height="130" rx="10" fill="rgba(255,182,72,.16)"/>')
+    o.append(_t(520, 120, "منطقة القدرة", "svg-lbl", size=14))
+    o.append(_t(520, 146, "حمل عالي — بنزين أكتر وحرارة أعلى", "svg-sm"))
+    o.append(f'<rect x="70" y="190" width="600" height="120" rx="10" fill="rgba(90,140,200,.14)"/>')
+    o.append(_t(370, 245, "الحد: لو طلبت أكتر من هنا، الكنترول بيقلل — أو بيحمي", "svg-lbl", size=13))
+    o.append(_t(370, 272, "الحماية: تقليل ضغط التيربو، تأخير التوقيت، أو قطع وقود", "svg-sm"))
+    o.append(_t(370, 330, "لفات المحرك ←", "svg-sm"))
+    o.append(f'<path d="M60 320 H690" class="ln-d"/>')
+    o.append(_t(40, 175, "الحمل ↑", "svg-sm", anchor="middle"))
+    o.append(_b(710, 40, 170, 130, "box-a"))
+    o.append(_t(795, 70, "اللي بيحدد", "svg-lbl", size=13))
+    o.append(_t(795, 96, "هوا داخلي", "svg-sm"))
+    o.append(_t(795, 118, "حرارة وضغط", "svg-sm"))
+    o.append(_t(795, 140, "طلب السواق", "svg-sm"))
+    o.append(_b(710, 190, 170, 120, "box"))
+    o.append(_t(795, 218, "الحمل =", "svg-lbl", size=13))
+    o.append(_t(795, 244, "الهوا الداخل", "svg-sm"))
+    o.append(_t(795, 266, "مقسوم على", "svg-sm"))
+    o.append(_t(795, 288, "أقصى هوا ممكن", "svg-sm"))
+    o.append(_b(60, 348, 820, 34, "box-g"))
+    o.append(_t(470, 371, "نفس الحساس بيقرا رقم مختلف في كل نقطة من الخريطة — عشان كده القراية من غير حمل ولفات مش معناها حاجة.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def trans_pressures():
+    W, H = 900, 400
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="ضغط خط الفتيس الأوتوماتيك مع دعسة البنزين، وترتيب الكلتشات">', defs("tp")]
+    o.append(_b(30, 30, 480, 300, "box", 12))
+    o.append(_t(270, 60, "ضغط الخط مع دعسة البنزين", "svg-lbl", size=14))
+    o.append(f'<path d="M70 290 H470 M70 290 V80" stroke="rgba(120,180,255,.3)" stroke-width="2"/>')
+    o.append(_t(270, 316, "دعسة البنزين ←", "svg-sm"))
+    o.append(_t(56, 185, "الضغط", "svg-sm", anchor="middle"))
+    o.append('<polyline fill="none" stroke="#ffd166" stroke-width="3" points="70,250 160,240 260,190 370,120 460,95"/>')
+    o.append('<polyline fill="none" stroke="#5ad1ff" stroke-width="2.4" stroke-dasharray="7 6" points="70,235 160,215 260,160 370,100 460,80"/>')
+    o.append(_t(400, 150, "زيت سخن", "svg-sm"))
+    o.append(_t(400, 200, "زيت بارد", "svg-sm"))
+    o.append(_b(540, 30, 340, 140, "box"))
+    o.append(_t(710, 58, "ليه الضغط بيتغير", "svg-lbl", size=14))
+    o.append(_t(710, 88, "الكنترول بيرفع الضغط مع الحمل", "svg-sm"))
+    o.append(_t(710, 112, "عشان الكلتشات تمسك من غير زحلقة", "svg-sm"))
+    o.append(_t(710, 136, "وفي السلانسيه بيقلل عشان النقلة تبقى ناعمة", "svg-sm"))
+    o.append(_b(540, 190, 340, 140, "box-g"))
+    o.append(_t(710, 218, "الزيت الحار بيغيّر كل حاجة", "svg-lbl", size=14))
+    o.append(_t(710, 248, "الضغط بيقل مع الحرارة — عشان كده", "svg-sm"))
+    o.append(_t(710, 272, "القياس بيتعمل والفتيس على حرارة شغله", "svg-sm"))
+    o.append(_t(710, 296, "والمستوى واللون مش رفاهية", "svg-sm"))
+    o.append(_b(30, 348, 850, 34, "box-w"))
+    o.append(_t(455, 371, "زيت ناقص أو ضغط واطي = زحلقة وحرارة وكلتشات بتحرق. وضغط عالي = نقلات عنيفة.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def tuning_limits():
+    W, H = 900, 340
+    bars = [("قدرة المحرك", 55, "زيادة معقولة ببرمجة", "بعد الحد: سبيكة وطرنبة بنزين"),
+            ("حرارة العادم (EGT)", 70, "خليط غني بيبرد العادم", "فوق 900° بتشوي الصباب والتيربو"),
+            ("عزم الفتيس", 45, "الفتيس بيتحمل لحد معين", "فوق كده: كلتشات وتروس بتتكسر")]
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="حدود التيوننج الآمن: القدرة وحرارة العادم وعزم الفتيس">', defs("tl")]
+    for i, (name, pct, safe, over) in enumerate(bars):
+        y = 30 + i * 96
+        o.append(_t(795, y + 26, name, "svg-lbl", size=14))
+        o.append(f'<rect x="150" y="{y+8}" width="480" height="26" rx="8" fill="rgba(120,180,255,.08)" stroke="#1b2a3d"/>')
+        o.append(f'<rect x="150" y="{y+8}" width="{480*pct//100}" height="26" rx="8" fill="rgba(53,217,155,.55)"/>')
+        o.append(f'<rect x="{150+480*pct//100}" y="{y+8}" width="{480*(100-pct)//100}" height="26" rx="8" fill="rgba(200,80,80,.45)"/>')
+        o.append(_t(150 + 480 * pct // 100 - 26, y + 26, "الحد", "svg-sm"))
+        o.append(_t(795, y + 56, safe, "svg-sm"))
+        o.append(_t(795, y + 76, over, "svg-sm"))
+    o.append(_b(20, 300, 860, 34, "box-g"))
+    o.append(_t(450, 323, "الرقم اللي بيكسر مش القدرة لوحدها: حرارة العادم وعزم الفتيس هما اللي بيحددوا إنت واقف فين.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+for _k, _f in [("tool_kit", tool_kit), ("safety_zones", safety_zones), ("system_map", system_map),
+               ("oil_steps", oil_steps), ("filter_belt_check", filter_belt_check), ("tyre_wear", tyre_wear),
+               ("engine_map", engine_map), ("trans_pressures", trans_pressures), ("tuning_limits", tuning_limits)]:
     DIAGRAMS[_k] = _f()
