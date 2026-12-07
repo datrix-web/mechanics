@@ -196,8 +196,8 @@ export function buildFamily(src, spec, opts = {}){
     const rubber = (opts.mats && opts.mats.rubber)
       || new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.98, metalness: 0.0 });
     const rim = (opts.mats && opts.mats.rim)
-      || new THREE.MeshStandardMaterial({ color: 0xb6bbc1, roughness: 0.38, metalness: 0.55 });
-    const hub = new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.7, metalness: 0.4 });
+      || new THREE.MeshStandardMaterial({ color: 0xd6dade, roughness: 0.42, metalness: 0.2 });
+    const hub = new THREE.MeshStandardMaterial({ color: 0x44494f, roughness: 0.65, metalness: 0.3 });
     [['wheel_fl', 1, 1], ['wheel_fr', 1, -1], ['wheel_rl', -1, 1], ['wheel_rr', -1, -1]].forEach(([k, fx, fz]) => {
       const g = new THREE.Group(); g.name = k; g.userData.simWheel = true;
       const tyre = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TW, 30), rubber);
