@@ -148,7 +148,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=68';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=72';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=73';
 import { pickSource } from '../assets/car-source.js?v=9';
 import { MODELS } from '../assets/models.js?v=b6e49413';
 
@@ -586,7 +586,20 @@ function load(spec){
     const box = new THREE.Box3(new THREE.Vector3(-_L / 2, 0, -_W / 2), new THREE.Vector3(_L / 2, _H, _W / 2));
     const ctr = box.getCenter(new THREE.Vector3());
     const back = new THREE.Vector3(0.62, 0.50, 0.72).normalize();
-    const D = fitDistance(box, ctr, back, 1.04);
+    // the car fills about three quarters of the canvas width at this angle. The distance is solved
+    // from the box projected onto the frame's own axes, so it holds on a phone as well as on a desk.
+    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), back).normalize();
+    const upA = new THREE.Vector3().crossVectors(back, right).normalize();
+    const tanV = Math.tan(camera.fov * Math.PI / 360);
+    const tanH = tanV * Math.max(0.42, camera.aspect || 1.6);
+    let dx = 0, dy = 0;
+    const o = new THREE.Vector3();
+    [box.min.x, box.max.x].forEach(x => [box.min.y, box.max.y].forEach(y => [box.min.z, box.max.z].forEach(z => {
+      o.set(x, y, z).sub(ctr);
+      dx = Math.max(dx, Math.abs(o.dot(right)));
+      dy = Math.max(dy, Math.abs(o.dot(upA)));
+    })));
+    const D = Math.max(dx / (0.375 * tanH), dy / (0.95 * tanV), 1);
     camera.position.copy(ctr).addScaledVector(back, D);
     controls.target.copy(ctr);
   }
