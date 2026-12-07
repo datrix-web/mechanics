@@ -585,14 +585,9 @@ function isolateInner(k){
   if (k === 'engine' && current.parts.hood) current.parts.hood.obj.visible = false;
   // a sealed shell hides the bay from every outside angle, so the engine view fades the body instead
   setShellFade(k === 'engine');
-  if (k === 'engine' && current.parts.engine){
-    const eb = new THREE.Box3().setFromObject(current.parts.engine.obj);
-    if (!eb.isEmpty()){
-      const ec = eb.getCenter(new THREE.Vector3());
-      bayLight.position.set(ec.x, eb.max.y + 0.85, ec.z);
-      bayLight.visible = true;
-    }
-  } else bayLight.visible = false;
+  // no extra lamp in the bay: it pooled a bright patch on the floor behind the car, and with the
+  // shell off the scene lights already read the block and the cam cover
+  bayLight.visible = false;
   if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   liftRig.visible = false;
   const p = current.parts[k];
