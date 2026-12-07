@@ -662,10 +662,16 @@ export function buildCar(spec, mats){
     const gsecs = [];
     for (let i=0;i<GN;i++) gsecs.push(ghSec(i/(GN-1)));
     const ghGeo = loft(gsecs, mats.paint, true, true).geometry;
+    /* glass and roof are split by where the face sits on the loft, not by its normal: the ring's
+       winding flips the normals in places, and a normal test then punched holes in the roof */
+    const isRoofFace = (x, y) => {
+      const t = (x+halfL)/L, yb = deckTop(t), yt = Math.max(yb+0.03, silY(t));
+      return y > yb + 0.80*(yt-yb);
+    };
     const glassGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) =>
-      Math.abs(ny) < 0.72 && Math.abs(nx) < 0.70 && y > deckTop((x+halfL)/L) - 0.02, 0.006);
+      Math.abs(nx) < 0.70 && y > deckTop((x+halfL)/L) - 0.02 && !isRoofFace(x,y), 0.006);
     addPart('glass', mesh(glassGeo, mats.glass), [0, 1.5, 0]);
-    const roofGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) => ny > 0.72 && Math.abs(nx) < 0.70, 0.004);
+    const roofGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) => Math.abs(nx) < 0.70 && isRoofFace(x,y), 0.004);
     const roofGrp0 = new THREE.Group(); roofGrp0.add(mesh(roofGeo, mats.paint));
     // pillars sit on the loft's own skin, not beside it
     [0.045, 0.50, 0.955].forEach(u=>{
