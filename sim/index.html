@@ -456,6 +456,9 @@ function highlightPart(p){
 }
 
 function isolate(k){
+  try { return isolateInner(k); } catch(e){ window.__isolateErr = String(e && e.stack || e); }
+}
+function isolateInner(k){
   const info = PART_INFO[k]; if (!info || !current) return;
   if (selected === k && document.getElementById('pc').classList.contains('show')) return;
   // never hide the rest of the car: a floating part in empty space tells nobody anything
