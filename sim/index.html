@@ -566,9 +566,7 @@ function setShellFade(on){
     if (current.parts.engine){
       const eb = new THREE.Box3().setFromObject(current.parts.engine.obj);
       if (!eb.isEmpty()){
-        const n = new THREE.Vector3(-0.6, -0.8, 0).normalize();
-        const c = 0.6 * (eb.max.x + 0.04) + 0.8 * (eb.max.y + 0.05);
-        shellClip = new THREE.Plane(new THREE.Vector3(-0.6, -0.8, 0), c);
+        shellClip = new THREE.Plane(new THREE.Vector3(0, -1, 0), eb.max.y + 0.02);
         if (renderer) renderer.localClippingEnabled = true;
       }
     }
@@ -585,7 +583,7 @@ function setShellFade(on){
           m.opacity = (key === 'glass') ? 0.10 : 0.115;
           m.depthWrite = false;
           m.side = THREE.DoubleSide;
-          clip(m);
+          if (key === 'body') clip(m);
         });
       });
     });
@@ -600,15 +598,16 @@ function setShellFade(on){
 }
 // the studio floor is glossy enough to mirror the key light: with the body ghosted that reflection
 // reads as a bright patch behind the car, so the floor is made matte for the engine view
-let floorMat = null, floorRough = null, floorEnv = null;
+let floorMat = null, floorRough = null, floorEnv = null, floorCol = null;
 function setFloorRough(on){
   if (!floorMat){
     scene.traverse(o => { if (!floorMat && o.isMesh && o.geometry && o.geometry.type === 'CircleGeometry' && o.material && o.material.isMeshStandardMaterial) floorMat = o.material; });
-    if (floorMat){ floorRough = floorMat.roughness; floorEnv = floorMat.envMapIntensity; }
+    if (floorMat){ floorRough = floorMat.roughness; floorEnv = floorMat.envMapIntensity; floorCol = floorMat.color.clone(); }
   }
   if (!floorMat) return;
-  floorMat.roughness = on ? 0.92 : floorRough;
-  floorMat.envMapIntensity = on ? 0.18 : floorEnv;
+  floorMat.roughness = on ? 0.88 : floorRough;
+  floorMat.envMapIntensity = on ? 0.10 : floorEnv;
+  if (floorCol) floorMat.color.copy(on ? new THREE.Color(0x05080c) : floorCol);
 }
 function isolateInner(k){
   const info = PART_INFO[k]; if (!info || !current) return;
