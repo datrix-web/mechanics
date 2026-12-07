@@ -568,7 +568,7 @@ function setShellFade(on){
           shellGhost.push([m, m.transparent, m.opacity, m.depthWrite, m.side]);
           m.userData.__ghost = true;
           m.transparent = true;
-          m.opacity = (key === 'glass') ? 0.18 : (key === 'interior' ? 0.10 : 0.17);
+          m.opacity = (key === 'glass') ? 0.12 : (key === 'interior' ? 0.06 : 0.10);
           m.depthWrite = false;
           m.side = THREE.FrontSide;
         });
@@ -591,9 +591,11 @@ function setFloorDull(on){
   if (!floorMat) return;
   if (on){ if (floorMat.userData.__dull) return; floorMat.userData.__dull = true;
     floorMat.userData.__rg = floorMat.roughness; floorMat.userData.__env = floorMat.envMapIntensity;
-    floorMat.roughness = 0.62; floorMat.envMapIntensity = 0.12;
+    floorMat.userData.__mt = floorMat.metalness;
+    floorMat.roughness = 0.92; floorMat.metalness = 0.15; floorMat.envMapIntensity = 0.05;
   } else if (floorMat.userData.__dull){ floorMat.userData.__dull = false;
     floorMat.roughness = floorMat.userData.__rg; floorMat.envMapIntensity = floorMat.userData.__env;
+    floorMat.metalness = floorMat.userData.__mt;
   }
 }
 function isolateInner(k){
