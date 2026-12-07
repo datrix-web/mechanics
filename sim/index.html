@@ -611,10 +611,11 @@ function setEngineLook(on){
         if (!o.isMesh || !o.material) return;
         (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
           if (m.userData.__eng) return;
-          engineLook.push([m, m.envMapIntensity, m.roughness]);
+          engineLook.push([m, m.envMapIntensity, m.roughness, m.color ? m.color.getHex() : null]);
           m.userData.__eng = true;
-          if (m.envMapIntensity != null) m.envMapIntensity = 0.22;
+          if (m.envMapIntensity != null) m.envMapIntensity = 0.20;
           if (m.roughness != null) m.roughness = Math.min(1, m.roughness + 0.12);
+          if (m.color) m.color.multiplyScalar(0.42);   // cast iron and steel, not pale grey
         });
       });
     });
@@ -625,10 +626,15 @@ function setEngineLook(on){
     engineLights.forEach(([l, i]) => {
       if (l.isAmbientLight) l.intensity = i * 0.45;
       else if (l.isHemisphereLight) l.intensity = i * 0.5;
-      else if (l.isDirectionalLight) l.intensity = i * 0.85;
+      else if (l.isDirectionalLight) l.intensity = i * 0.72;
     });
   } else {
-    engineLook.forEach(([m, e, r]) => { if (e != null) m.envMapIntensity = e; if (r != null) m.roughness = r; m.userData.__eng = false; });
+    engineLook.forEach(([m, e, r, c]) => {
+      if (e != null) m.envMapIntensity = e;
+      if (r != null) m.roughness = r;
+      if (c != null && m.color) m.color.setHex(c);
+      m.userData.__eng = false;
+    });
     engineLook.length = 0;
     if (engineLights) engineLights.forEach(([l, i]) => { l.intensity = i; });
   }
