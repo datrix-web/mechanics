@@ -147,7 +147,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=47';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=48';
 import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=28';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
@@ -408,6 +408,11 @@ function load(spec){
   lastSpec = spec;
   disposeCar();
   const T = (typeof spec === 'string') ? TYPES[spec] : spec;
+  // A model with a measured side profile gets its body built from that profile and nothing else:
+  // no donor shell and no family mesh on top of it. Two shells in the same place is what produced
+  // the bonnet blocks and the stray bar the owner kept flagging.
+  const USE_SIL = !!(typeof spec !== 'string' && spec && Array.isArray(spec.sil) && spec.sil.length > 4)
+                  && new URLSearchParams(location.search).get('sil') !== '0';
   const built = buildCar(spec, makeMaterials(T.paint || 0x1e5fa8));
   current = built;
   scene.add(built.car);
@@ -417,7 +422,7 @@ function load(spec){
   // a loading note; if the real shell never arrives, the stand-in comes back with a visible warning.
   const _wantMesh = meshMode && new URLSearchParams(location.search).get('mesh') !== '0';
   const _standInKeys = ['body','glass','roof','hood','trunk','doors'];
-  if (_wantMesh){
+  if (_wantMesh && !USE_SIL){
     _standInKeys.forEach(k => { if (built.parts[k]) built.parts[k].obj.visible = false; });
     const _ld = document.getElementById('bodyload');
     if (_ld) _ld.classList.add('show');
@@ -448,7 +453,7 @@ function load(spec){
     ? { body: spec, L: T.L, W: T.W, H: T.H, wb: T.wb, wr: T.wr, ww: T.ww, paint: T.paint }
     : spec;
   const _fam = (_spec && _spec.body) ? (FAMILY_FOR_BODY[_spec.body] || FAMILY_FOR_BODY.sedan) : null;
-  if (FAM_ON && meshMode && _fam && new URLSearchParams(location.search).get('mesh') !== '0'){
+  if (!USE_SIL && FAM_ON && meshMode && _fam && new URLSearchParams(location.search).get('mesh') !== '0'){
     const mats3 = makeMaterials(_spec.paint || 0xc9cdd3);
     loadFamily(_fam).then(base => {
       if (current !== built) return;
@@ -467,7 +472,7 @@ function load(spec){
     }).catch(err => { console.warn('family base failed', err); document.body.dataset.mesh = 'fail'; });
   }
   const _useMesh = meshMode && new URLSearchParams(location.search).get('mesh') !== '0';
-  if (_useMesh && typeof spec !== 'string' && spec && spec.body){
+  if (!USE_SIL && _useMesh && typeof spec !== 'string' && spec && spec.body){
     const mats2 = makeMaterials(spec.paint || 0xc9cdd3);
     loadBodyBase(spec.mesh || spec.body).then(base => {
       if (current !== built) return;
