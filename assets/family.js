@@ -308,7 +308,8 @@ export function buildFamily(src, spec, opts = {}){
         const isShell = mm.some(x => x && x.name && (x.name.indexOf(pn) === 0 || keep.indexOf(x.name) >= 0));
         if (!isShell){
           const b = new THREE.Box3().setFromObject(o);
-          if (!b.isEmpty() && b.min.y > 0.55) hit = true;
+          // by the middle of the part, not its lowest corner: a seat back starts at the floor pan
+          if (!b.isEmpty() && (b.min.y + b.max.y) / 2 > 0.5) hit = true;
         }
       }
       if (hit) gone.push(o);
