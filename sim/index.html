@@ -883,6 +883,24 @@ window.__parts = () => Object.fromEntries(Object.entries(current.parts).map(([k,
   return [k, { n: p.obj.children.length, vis: p.obj.visible,
                min: b.min.toArray().map(v => +v.toFixed(2)), max: b.max.toArray().map(v => +v.toFixed(2)) }];
 }));
+window.__pick = (x, y) => {          // debug hook: what is actually under a screen point
+  const r = new THREE.Raycaster();
+  const rect = renderer.domElement.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
+  r.setFromCamera(ndc, camera);
+  const hits = r.intersectObjects(scene.children, true).filter(h => h.object.isMesh);
+  return hits.slice(0, 5).map(h => {
+    const m = h.object.material;
+    const chain = []; let q = h.object;
+    for (let i = 0; i < 5 && q; i++){ chain.push(q.name || q.type); q = q.parent; }
+    return { n: h.object.name || '?', chain: chain.join('<'), c: m.color ? m.color.getHexString() : '?', t: m.type,
+             e: m.envMapIntensity, mt: m.metalness, rg: m.roughness != null ? +m.roughness.toFixed(2) : null,
+             em: m.emissive ? m.emissive.getHexString() : '-', ei: m.emissiveIntensity,
+             op: m.opacity != null ? +m.opacity.toFixed(3) : null, d: +h.distance.toFixed(2) };
+  });
+};
+window.__hide = (keys) => { keys.forEach(k => { const p = current.parts[k]; if (p) p.obj.visible = false; }); return keys; };
+window.__exp = (v) => { renderer.toneMappingExposure = v; return v; };
 window.__setcam = (p, t) => { camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); return [camera.position.toArray(), controls.target.toArray()]; };
 window.__under = () => {
   const u = current && current.car && current.car.userData.under;
