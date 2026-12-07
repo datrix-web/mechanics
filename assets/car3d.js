@@ -458,28 +458,8 @@ export function buildCar(spec, mats){
           : Object.assign({}, TYPES[spec.body] || TYPES.sedan, spec);
   const L=T.L, W=T.W, H=T.H, wb=T.wb, wr=T.wr, ww=T.ww, cl=T.clear;
   const y0 = cl;                       // body bottom
-  const belt = H*0.66;                 // beltline: real cars sit at about two thirds of roof height
+  const belt = H*0.60;                 // beltline
   const roof = H;
-  /* ----- real side silhouette -----
-     T.sil is the published side outline of this exact model, sampled along the length from the
-     front bumper (t=0) to the rear bumper (t=1), height as a fraction of the roof. It is what
-     separates a Corolla from an Accent: bonnet height and slope, cowl, roof peak and its
-     position, rear glass rake, boot height, bumper heights. Where a model has no measured
-     profile we fall back to the generic type curve. */
-  const sil = (Array.isArray(T.sil) && T.sil.length > 4) ? T.sil : null;
-  const silAt = (t) => {
-    if (!sil) return 0;
-    const u = Math.min(1, Math.max(0, t));
-    for (let i=1;i<sil.length;i++){
-      if (u <= sil[i][0]){
-        const [t0,h0] = sil[i-1], [t1,h1] = sil[i];
-        const k = (u - t0) / Math.max(1e-6, t1 - t0);
-        return h0 + (h1-h0)*k;
-      }
-    }
-    return sil[sil.length-1][1];
-  };
-  const silY = (t) => y0 + silAt(t) * (H - y0);
   const halfL = L/2, halfW = W/2;
   const car = new THREE.Group();
   const parts = {};
@@ -496,17 +476,9 @@ export function buildCar(spec, mats){
 
   /* ----- lower body (lofted) ----- */
   const isPickup = (T.parts || []).includes('chassis');
-  let topKeys;
-  if (sil && !isPickup){
-    // the shell follows the measured outline everywhere it stays below the beltline: bonnet,
-    // cowl, boot and both bumper heights; through the cabin it is clipped at the belt
-    topKeys = [];
-    for (let i=0;i<=40;i++){ const t = i/40; topKeys.push([t, Math.min(silY(t), belt)]); }
-  } else {
-    topKeys = isPickup
-      ? [[0, y0+0.18],[0.05, y0+0.30],[0.12, belt*0.92],[0.26, belt],[0.44, belt*0.99],[0.50, belt*0.72],[0.98, belt*0.72],[1, y0+0.26]]
-      : [[0, y0+0.16],[0.04, y0+0.30],[0.11, belt*0.88],[0.24, belt*0.99],[0.40, belt],[0.86, belt],[0.96, belt*0.96],[1, y0+0.26]];
-  }
+  const topKeys = isPickup
+    ? [[0, y0+0.18],[0.05, y0+0.30],[0.12, belt*0.92],[0.26, belt],[0.44, belt*0.99],[0.50, belt*0.72],[0.98, belt*0.72],[1, y0+0.26]]
+    : [[0, y0+0.16],[0.04, y0+0.30],[0.11, belt*0.88],[0.24, belt*0.99],[0.40, belt],[0.86, belt],[0.96, belt*0.96],[1, y0+0.26]];
   const widthKeys = [[0, W*0.40],[0.07, W*0.455],[0.18, W*0.50],[0.80, W*0.50],[0.94, W*0.475],[1, W*0.42]];
   /* ----- body shell: extruded side profile with real wheel arches ----- */
   const archR = wr + 0.055;
@@ -562,23 +534,15 @@ export function buildCar(spec, mats){
   addPart('body', bodyGrp, [0, 1.9, 0]);
 
   /* ----- greenhouse: glass loft + roof + pillars ----- */
-  let c0 = isPickup ? 0.30 : (T.cab ? T.cab[0] : 0.33), c1 = isPickup ? 0.66 : (T.cab ? T.cab[1] : 0.80);
-  if (sil && !isPickup){
-    // the cabin is exactly where the measured outline rises above the beltline
-    let a = null, b = null;
-    for (let i=0;i<=240;i++){ const t = i/240; if (silY(t) > belt + 0.035){ if (a === null) a = t; b = t; } }
-    if (a !== null && b - a > 0.12){ c0 = a; c1 = b; }
-  }
+  const c0 = isPickup ? 0.30 : (T.cab ? T.cab[0] : 0.33), c1 = isPickup ? 0.66 : (T.cab ? T.cab[1] : 0.80);
   const cabLen = (c1-c0)*L;
   const roofKeys = [[0, belt-0.02],[0.10, roof-0.03],[0.22, roof],[0.78, roof],[0.90, roof-0.04],[1, belt-0.02]];
-  // real roof line: windscreen rake, roof peak position and rear glass rake come from the profile
-  const roofAtU = (u) => sil ? Math.min(roof, silY(c0 + u*(c1-c0))) : lerpKeys(roofKeys, u);
   const cabW = W*0.33;
   const gsecs = [];
   const GN = 26;
   for (let i=0;i<GN;i++){
     const u = i/(GN-1), x = -halfL + (c0 + u*(c1-c0))*L;
-    const yt = roofAtU(u);
+    const yt = lerpKeys(roofKeys, u);
     const w = cabW * (0.86 + 0.14*Math.sin(Math.PI*u));
     gsecs.push({x, pts: squircle(w, belt-0.03, yt, 4.0)});
   }
@@ -588,7 +552,7 @@ export function buildCar(spec, mats){
   const rsecs = [];
   for (let i=0;i<GN;i++){
     const u = i/(GN-1), x = -halfL + (c0 + u*(c1-c0))*L;
-    const yt = roofAtU(u);
+    const yt = lerpKeys(roofKeys, u);
     const w = cabW * (0.86 + 0.14*Math.sin(Math.PI*u)) * 0.97;
     rsecs.push({x, pts: squircle(w, yt-0.03, yt+0.02, 4.6)});
   }
@@ -598,7 +562,7 @@ export function buildCar(spec, mats){
     roofGrp.add(p);
   };
   const xa = -halfL + (c0+0.055*(c1-c0))*L, xb = -halfL + (c0+0.60*(c1-c0))*L, xc = -halfL + (c1-0.04*(c1-c0))*L;
-  const roofAt = (u) => roofAtU(u);
+  const roofAt = (u) => lerpKeys(roofKeys, u);
   [-1,1].forEach(s=>{
     pil(xa, belt-0.05, roofAt(0.055)-0.035, s*cabW*0.80);
     pil(xb, belt-0.05, roofAt(0.60)-0.035, s*cabW*0.82);
