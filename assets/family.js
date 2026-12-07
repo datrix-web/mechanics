@@ -200,11 +200,13 @@ export function buildFamily(src, spec, opts = {}){
     const hub = new THREE.MeshStandardMaterial({ color: 0x44494f, roughness: 0.65, metalness: 0.3 });
     [['wheel_fl', 1, 1], ['wheel_fr', 1, -1], ['wheel_rl', -1, 1], ['wheel_rr', -1, -1]].forEach(([k, fx, fz]) => {
       const g = new THREE.Group(); g.name = k; g.userData.simWheel = true;
-      const tyre = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TW, 30), rubber);
+      // open-ended: a cylinder's end caps are solid discs, and a solid cap is what made every sim wheel
+      // read as one flat plate. With the caps gone the sidewall is a black ring and the alloy face shows.
+      const tyre = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TW, 32, 1, true), rubber);
       tyre.rotation.x = Math.PI / 2;
       // alloy face sits just inside the tyre's outer wall so the sidewall shows as a black ring,
       // and a dark centre cap gives the face a depth the flat disc never had
-      const alloy = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.62, R * 0.62, TW * 0.86, 26), rim);
+      const alloy = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.66, R * 0.66, TW * 0.94, 26), rim);
       alloy.rotation.x = Math.PI / 2;
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.2, R * 0.2, TW * 0.9, 16), hub);
       cap.rotation.x = Math.PI / 2;
