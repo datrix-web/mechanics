@@ -196,9 +196,9 @@ export function buildFamily(src, spec, opts = {}){
     node.traverse(o => {
       if (!o.isMesh || !o.material || !opts.mats) return;
       const n = (o.material.name || '');
-      if (/tire|tyre|rubber/i.test(n)) o.material = opts.mats.rubber;
-      else if (/rim|machined|alloy|wheel/i.test(n)) o.material = opts.mats.rim;
-      else if (/disc|brake/i.test(n)) o.material = opts.mats.iron;
+      // tyre and alloy were already decided by size above; this pass only catches the brake bits,
+      // because the donor names its tyre material after the wheel and used to win here
+      if (/disc|brake/i.test(n)) o.material = opts.mats.iron;
       else if (/caliper/i.test(n)) o.material = opts.mats.red;
     });
   });
