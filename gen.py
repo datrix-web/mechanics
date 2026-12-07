@@ -50,7 +50,7 @@ def head(title, desc, root, active=None, extra=""):
 """
 
 def nav(active, root):
-    items = [("", "الرئيسية", "home"), ("path/", "ابدأ من الصفر", "path"), ("challenge/", "تحدي الأعطال", "challenge"), ("cars/", "العربيات", "cars")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
+    items = [("", "الرئيسية", "home"), ("path/", "ابدأ من الصفر", "path"), ("challenge/", "تحدي الأعطال", "challenge"), ("cars/", "العربيات", "cars"), ("engines/", "المواتير", "engines")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
     out = []
     for href, label, key in items:
         cls = ' class="on"' if key == active else ""
@@ -353,6 +353,18 @@ def main():
     (BASE / "cars" / "index.html").write_text(
         head(f'كتالوج العربيات — {SITE}', 'ماركات وموديلات بأرقامها المنشورة، ومجسم 3D لكل موديل.', "../", "cars")
         + nav("cars", "../") + carmod.index_page(head, nav, footer) + footer("../"), encoding="utf-8")
+    # engine family catalogue on the real Wikimedia cutaways
+    import engines as _en
+    _ed = BASE / "engines"; _ed.mkdir(exist_ok=True)
+    (_ed / "index.html").write_text(
+        head(f'كتالوج عائلات المواتير — {SITE}',
+             'صور مقطعية حقيقية مرخصة لكل عائلة موتور، بمقاساتها وترتيب إشعالها وأعطالها وأكوادها.',
+             "../", "engines") + nav("engines", "../") + _en.index_page("../") + footer("../"), encoding="utf-8")
+    for _f in _en.FAMILIES:
+        _d = _ed / _f["slug"]; _d.mkdir(exist_ok=True)
+        (_d / "index.html").write_text(
+            head(f'{_f["name"]} — {SITE}', _f["what"], "../../", "engines")
+            + nav("engines", "../../") + _en.family_page(_f, "../../") + footer("../../"), encoding="utf-8")
     # catalogue pages from the official EPA dataset
     import carspecs as _cs
     _sp = BASE / "cars" / "specs"
