@@ -8,6 +8,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { RGBELoader } from './vendor/RGBELoader.js';
 
 // procedural brushed-metal streaks: no external texture needed
 function brushedTexture() {
@@ -28,6 +29,25 @@ function brushedTexture() {
   return t;
 }
 const BRUSH = brushedTexture();
+// Poly Haven CC0 PBR sets: cast aluminium, machined steel, grimy metal, rubber
+const TL = new THREE.TextureLoader();
+function texSet(name, rep2) {
+  const base = `./engines/tex/${name}/${name}`;
+  const mk = (f, srgb) => {
+    const t = TL.load(`${base}_${f}_1k.jpg`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rep2, rep2);
+    t.anisotropy = 8;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: mk('diff', true), roughnessMap: mk('rough'), normalMap: mk('nor_gl') };
+}
+const CAST = texSet('metal_plate_02', 2.4);   // cast aluminium
+const MACH = texSet('metal_plate', 3.2);      // machined / brushed steel
+const GRIME = texSet('rusty_metal_02', 1.7);  // grimy lower block and sump
+const RUBBER = texSet('rubber_tiles', 1.3);   // hoses and seals
+
 const M = {
   iron:   new THREE.MeshPhysicalMaterial({ color: 0x4b5661, metalness: 0.88, roughness: 0.58, roughnessMap: BRUSH, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
   alu:    new THREE.MeshPhysicalMaterial({ color: 0x9aa6b2, metalness: 1.0, roughness: 0.34, roughnessMap: BRUSH, clearcoat: 0.4, clearcoatRoughness: 0.35 }),
@@ -44,6 +64,13 @@ const M = {
   hot:    new THREE.MeshStandardMaterial({ color: 0x7a4a2c, metalness: 0.7, roughness: 0.75 }),
   oil:    new THREE.MeshStandardMaterial({ color: 0x8a6b2f, metalness: 0.1, roughness: 0.2, transparent: true, opacity: 0.55 }),
 };
+
+Object.assign(M.aluCast, { map: CAST.map, roughnessMap: CAST.roughnessMap, normalMap: CAST.normalMap, normalScale: new THREE.Vector2(0.85, 0.85) });
+Object.assign(M.alu, { map: MACH.map, roughnessMap: MACH.roughnessMap, normalMap: MACH.normalMap });
+Object.assign(M.steel, { map: MACH.map, roughnessMap: MACH.roughnessMap, normalMap: MACH.normalMap });
+Object.assign(M.iron, { map: GRIME.map, roughnessMap: GRIME.roughnessMap, normalMap: GRIME.normalMap, normalScale: new THREE.Vector2(1.1, 1.1) });
+Object.assign(M.piston, { map: MACH.map, roughnessMap: MACH.roughnessMap, normalMap: MACH.normalMap });
+Object.assign(M.rubber, { map: RUBBER.map, roughnessMap: RUBBER.roughnessMap, normalMap: RUBBER.normalMap });
 
 const BORE = 3.95, SPACING = 9.2, PIN_Y = -9.0, DECK = 11.0;
 const X = [-13.8, -4.6, 4.6, 13.8];          // bore centres
@@ -396,7 +423,11 @@ export function mount(host) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0a0e13);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const fallbackEnv = () => { scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; };
+  new RGBELoader().load('./engines/hdri/studio_1k.hdr', (t) => {
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = pmrem.fromTexture(t, 0.02);
+  }, undefined, fallbackEnv);
   scene.environmentIntensity = 1.0;
 
   const camera = new THREE.PerspectiveCamera(38, W() / H(), 0.5, 900);
@@ -408,7 +439,7 @@ export function mount(host) {
   controls.maxDistance = 240;
   controls.target.set(-2, 0, 0);
 
-  const key = new THREE.DirectionalLight(0xffffff, 3.1);
+  const key = new THREE.DirectionalLight(0xfff2e0, 3.4);
   key.position.set(58, 96, 62);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -428,6 +459,17 @@ export function mount(host) {
   floor.position.y = -34;
   floor.receiveShadow = true;
   scene.add(floor);
+  // soft contact shadow under the block
+  const sc = document.createElement('canvas'); sc.width = sc.height = 256;
+  const sg = sc.getContext('2d');
+  const grd = sg.createRadialGradient(128, 128, 8, 128, 128, 126);
+  grd.addColorStop(0, 'rgba(0,0,0,0.72)'); grd.addColorStop(0.55, 'rgba(0,0,0,0.28)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  sg.fillStyle = grd; sg.fillRect(0, 0, 256, 256);
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(120, 90),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.set(0, -33.6, 0);
+  scene.add(contact);
 
   const engine = new THREE.Group();
   scene.add(engine);
