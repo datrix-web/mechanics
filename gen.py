@@ -381,6 +381,7 @@ def main():
     urls = ([f"{SITE_URL}/"] + [f"{SITE_URL}/{l['slug']}/" for l in LESSONS]
             + [f"{SITE_URL}/{s['id']}/" for s in SECTIONS]
             + [f"{SITE_URL}/cars/", f"{SITE_URL}/cars/all/", f"{SITE_URL}/cars/specs/"] + [f"{SITE_URL}/cars/{m['slug']}/" for _mk, m in carmod.ALL_MODELS]
+            + [f"{SITE_URL}/engines/"] + [f"{SITE_URL}/engines/{f['slug']}/" for f in _en.FAMILIES]
             + [f"{SITE_URL}/sim/", f"{SITE_URL}/path/", f"{SITE_URL}/challenge/"])
     seen = set(); urls = [u for u in urls if not (u in seen or seen.add(u))]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
