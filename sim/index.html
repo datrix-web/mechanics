@@ -738,6 +738,18 @@ function setEngineLook(on){
     bayLight.visible = false;
   }
 }
+// ?flat=1 strips the studio down to the car on a flat colour. It exists so a silhouette can be
+// pulled off a screenshot and compared with the reference photo without the floor and fog in the
+// way; nothing about the car changes.
+const FLAT = new URLSearchParams(location.search).get('flat') === '1';
+if (FLAT){ scene.background = new THREE.Color(0xff00ff); scene.fog = null; }
+function flatClean(){
+  if (!FLAT || !current || !current.car) return;
+  scene.children.forEach(c => {
+    if (c === current.car || c.isLight) return;
+    if (c.isMesh || c.isGroup) c.visible = false;
+  });
+}
 const groundDark = new THREE.Mesh(new THREE.CircleGeometry(17, 48),
   new THREE.MeshBasicMaterial({ color: 0x070b11, transparent: false }));
 groundDark.rotation.x = -Math.PI / 2;
@@ -938,6 +950,7 @@ function tick(){
   if (!canvasVisible || document.hidden) return;
   if (autoSpin) current && (current.car.rotation.y += 0.0035);
   controls.update();
+  flatClean();
   renderer.render(scene, camera);
   updateLabels();
 }
