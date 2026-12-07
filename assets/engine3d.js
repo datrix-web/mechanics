@@ -36,6 +36,19 @@ function hex(r, h) {
 }
 function cyl(r, h, seg = 32) { return new THREE.CylinderGeometry(r, r, h, seg); }
 function box(w, h, d) { return new THREE.BoxGeometry(w, h, d); }
+// rounded/bevelled box: reads as cast or machined metal under the studio light
+function rbox(w, h, d, r = 0.7) {
+  const W = w / 2 - r, H = h / 2 - r, s = new THREE.Shape();
+  s.moveTo(-W, -H - r); s.lineTo(-W, H);
+  s.quadraticCurveTo(-W, H + r, -W + r, H + r); s.lineTo(W - r, H + r);
+  s.quadraticCurveTo(W, H + r, W, H); s.lineTo(W, -H);
+  s.quadraticCurveTo(W, -H - r, W - r, -H - r); s.lineTo(-W + r, -H - r);
+  s.quadraticCurveTo(-W, -H - r, -W, -H);
+  const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.4, d - 2 * r), bevelEnabled: true,
+    bevelSize: r, bevelThickness: r, bevelSegments: 3, curveSegments: 10 });
+  g.center();
+  return g;
+}
 function tube(points, r, seg = 24) {
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), seg, r, 12, false);
 }
@@ -107,13 +120,21 @@ export function buildEngine(root) {
 
   // ---- 0. cylinder block, liners, deck, main saddles
   STEP = 0;
-  add(root, box(38, 24, 19), M.iron, [0, 0, 0], { id: 'block', ar: 'بلوك الأسطوانات', en: 'Cylinder block', explode: [0, 0, 0], group: 'block', torque: 'بلوك مشدود — مفيش عزم للبلوك نفسه' });
+  add(root, rbox(38, 24, 19, 1.6), M.iron, [0, 0, 0], { id: 'block', ar: 'بلوك الأسطوانات', en: 'Cylinder block', explode: [0, 0, 0], group: 'block', torque: 'بلوك مشدود — مفيش عزم للبلوك نفسه' });
   for (let i = 0; i < 4; i++) {
     add(root, cyl(BORE + 0.25, 21), M.steel, [X[i], 0.5, 0], { id: 'liner' + i, ar: 'جلبة أسطوانة ' + (i + 1), en: 'Cylinder liner ' + (i + 1), explode: [0, 6 + i, 0], group: 'block' });
     add(root, cyl(BORE, 0.6), M.iron, [X[i], DECK + 0.4, 0], { id: 'deck' + i, ar: 'فتحة أسطوانة ' + (i + 1), en: 'Bore ' + (i + 1), explode: [0, 7, 0], group: 'block' });
     add(root, box(9, 4, 2.2), M.iron, [X[i], -3.5, -9.6], { id: 'saddle' + i, ar: 'كرسي المحمل ' + (i + 1), en: 'Main saddle ' + (i + 1), explode: [0, -2, -2], group: 'block' });
   }
-  add(root, box(38, 1.2, 19), M.aluCast, [0, DECK + 0.2, 0], { id: 'deckface', ar: 'سطح البلوك', en: 'Deck face', explode: [0, 8, 0], group: 'block' });
+  for (let i = 0; i < 7; i++) {                    // cast ribs down both sides of the block
+    for (const s2 of [-1, 1]) {
+      add(root, box(34, 0.9, 1.1), M.iron, [0, -8 + i * 3.0, s2 * 9.7], { id: 'rib' + i + s2, ar: 'نتوء تقوية في البلوك', en: 'Block rib', explode: [0, 0, 0], group: 'block' });
+    }
+  }
+  for (let i = 0; i < 6; i++) {                    // sump cooling fins
+    add(root, box(33, 1.1, 0.7), M.aluCast, [0, -23.6, -6 + i * 2.4], { id: 'fin' + i, ar: 'زعنفة تبريد الكارتير', en: 'Sump cooling fin', explode: [0, -26, 0], group: 'sump' });
+  }
+  add(root, rbox(38, 1.2, 19, 0.45), M.aluCast, [0, DECK + 0.2, 0], { id: 'deckface', ar: 'سطح البلوك', en: 'Deck face', explode: [0, 8, 0], group: 'block' });
 
   // ---- 1. crankshaft: 5 main journals, 4 pins, 8 counterweights, nose, flange
   STEP = 1;
@@ -137,7 +158,7 @@ export function buildEngine(root) {
   // ---- 2. main caps + their bolts (sequence: centre outwards)
   STEP = 2;
   mains.forEach((x, i) => {
-    add(root, box(9, 3.4, 5.2), M.aluCast, [x, -13.6, 0], { id: 'cap' + i, ar: 'كرسي المحمل السفلي ' + (i + 1), en: 'Main cap ' + (i + 1), explode: [0, -12, 0], group: 'caps', torque: 'مسامير المحامل: 50 N·m' });
+    add(root, rbox(9, 3.4, 5.2, 0.7), M.aluCast, [x, -13.6, 0], { id: 'cap' + i, ar: 'كرسي المحمل السفلي ' + (i + 1), en: 'Main cap ' + (i + 1), explode: [0, -12, 0], group: 'caps', torque: 'مسامير المحامل: 50 N·m' });
   });
   const capOrder = [2, 1, 3, 0, 4];
   mains.forEach((x, i) => {
@@ -168,7 +189,7 @@ export function buildEngine(root) {
   // ---- 4. sump + gasket + drain plug
   STEP = 4;
   add(root, box(36, 0.35, 17), M.gasket, [0, -15.6, 0], { id: 'sumpgasket', ar: 'جوان الكارتير', en: 'Sump gasket', explode: [0, -18, 0], group: 'sump' });
-  add(root, box(34, 7, 16), M.aluCast, [0, -19.5, 0], { id: 'sump', ar: 'كارتير الزيت (حوض الزيت)', en: 'Oil sump', explode: [0, -26, 0], group: 'sump', torque: 'مسامير الكارتير: 12 N·m' });
+  add(root, rbox(34, 7, 16, 1.2), M.aluCast, [0, -19.5, 0], { id: 'sump', ar: 'كارتير الزيت (حوض الزيت)', en: 'Oil sump', explode: [0, -26, 0], group: 'sump', torque: 'مسامير الكارتير: 12 N·m' });
   add(root, cyl(0.9, 1.0), M.bolt, [0, -23.4, 0], { id: 'drain', ar: 'طبة الزيت', en: 'Drain plug', explode: [0, -30, 0], group: 'sump', torque: 'طبة الزيت: 25 N·m وبوردة جديدة كل مرة' });
   for (let i = 0; i < 12; i++) {
     const x = -15.5 + (i % 6) * 6.2, z = (i < 6 ? -7.6 : 7.6);
@@ -178,7 +199,7 @@ export function buildEngine(root) {
   // ---- 5. head gasket, head, head bolts (sequence: centre outwards, two stages)
   STEP = 5;
   add(root, box(38, 0.5, 19), M.gasket, [0, DECK + 1.3, 0], { id: 'hgasket', ar: 'جوان الوش', en: 'Head gasket', explode: [0, 10, 0], group: 'head' });
-  add(root, box(38, 7.5, 19), M.aluCast, [0, DECK + 5.3, 0], { id: 'head', ar: 'وش السلندر', en: 'Cylinder head', explode: [0, 16, 0], group: 'head', torque: 'مسامير الوش: 40 N·m ثم 90° ثم 90° على مرحلتين' });
+  add(root, rbox(38, 7.5, 19, 1.1), M.aluCast, [0, DECK + 5.3, 0], { id: 'head', ar: 'وش السلندر', en: 'Cylinder head', explode: [0, 16, 0], group: 'head', torque: 'مسامير الوش: 40 N·m ثم 90° ثم 90° على مرحلتين' });
   for (let i = 0; i < 4; i++) {
     for (const s of [-1, 1]) {
       add(root, cyl(1.1, 6.0), M.steel, [X[i], DECK + 5.3, s * 4.2], { id: 'port' + i + s, ar: 'مجرى ' + (s < 0 ? 'سحب' : 'عادم') + ' أسطوانة ' + (i + 1), en: 'Port', explode: [0, 17, 0], group: 'head' });
@@ -217,10 +238,13 @@ export function buildEngine(root) {
   // ---- 7. cam cover + coils on top
   STEP = 7;
   add(root, box(36, 0.4, 17), M.gasket, [0, DECK + 11.6, 0], { id: 'camgasket', ar: 'جوان غطا الكامات', en: 'Cam cover gasket', explode: [0, 26, 0], group: 'cover' });
-  add(root, box(36, 4.0, 17), M.plastic, [0, DECK + 13.8, 0], { id: 'camcover', ar: 'غطا الكامات', en: 'Cam cover', explode: [0, 30, 0], group: 'cover', torque: 'مسامير الغطا: 10 N·m بالترتيب المتقاطع' });
+  add(root, rbox(36, 4.0, 17, 1.3), M.plastic, [0, DECK + 13.8, 0], { id: 'camcover', ar: 'غطا الكامات', en: 'Cam cover', explode: [0, 30, 0], group: 'cover', torque: 'مسامير الغطا: 10 N·m بالترتيب المتقاطع' });
   for (let i = 0; i < 8; i++) {
     const x = -15 + (i % 4) * 10, z = (i < 4 ? -6.4 : 6.4);
     bolt(root, [x, DECK + 15.9, z], 'y', { id: 'coverbolt' + i, ar: 'مسمار غطا كامات', torque: '10 N·m', seq: (i % 4) + 1, r: 0.45, len: 1.1, step: 7 });
+  }
+  for (let i = 0; i < 5; i++) {                    // machined ribs across the cam cover
+    add(root, box(34, 0.5, 1.0), M.plastic, [0, DECK + 15.4, -6 + i * 3], { id: 'coverrib' + i, ar: 'نتوء غطا الكامات', en: 'Cam cover rib', explode: [0, 30, 0], group: 'cover' });
   }
   X.forEach((x, i) => {
     add(root, cyl(1.5, 4.2), M.rubber, [x, DECK + 12.4, 3.2], { id: 'coil' + i, ar: 'كويل ' + (i + 1), en: 'Ignition coil ' + (i + 1), explode: [0, 28, 4], group: 'ignition', torque: 'مسمار الكويل: 8 N·m' });
@@ -252,7 +276,7 @@ export function buildEngine(root) {
   }
   add(root, box(2.4, 5.0, 2.4), M.aluCast, [-19.6, 2.0, 9.2], { id: 'tensioner', ar: 'ضابط شد السير', en: 'Chain tensioner', explode: [-5, 1, 5], group: 'timing', torque: 'مسمار الشداد: 25 N·m' });
   add(root, box(2.4, 5.0, 2.4), M.aluCast, [-19.6, 2.0, -9.2], { id: 'guide', ar: 'دليل السير', en: 'Chain guide', explode: [-5, 1, -5], group: 'timing', torque: 'مسمار الدليل: 25 N·m' });
-  add(root, box(1.6, 30, 20), M.aluCast, [-21.6, 1, 0], { id: 'timingcover', ar: 'غطا سير التوقيت', en: 'Timing cover', explode: [-9, 0, 0], group: 'timing', torque: 'مسامير الغطا: 12 N·m' });
+  add(root, rbox(1.6, 30, 20, 0.6), M.aluCast, [-21.6, 1, 0], { id: 'timingcover', ar: 'غطا سير التوقيت', en: 'Timing cover', explode: [-9, 0, 0], group: 'timing', torque: 'مسامير الغطا: 12 N·m' });
 
   // ---- 9. ancillaries: water pump, thermostat, manifolds, injectors, sensors
   STEP = 9;
@@ -345,7 +369,7 @@ export function mount(host) {
   scene.add(new THREE.HemisphereLight(0xbdd7ff, 0x0c1116, 0.35));
 
   const floor = new THREE.Mesh(new THREE.CircleGeometry(140, 64),
-    new THREE.MeshStandardMaterial({ color: 0x0d131a, roughness: 0.85, metalness: 0.1 }));
+    new THREE.MeshStandardMaterial({ color: 0x0a1017, roughness: 0.92, metalness: 0.05 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -34;
   floor.receiveShadow = true;
@@ -380,6 +404,12 @@ export function mount(host) {
     font: '13px/1.6 system-ui, sans-serif', color: '#dbe4ee', display: 'none',
   });
   canvasWrap.appendChild(info);
+  const tip = css(document.createElement('div'), {
+    position: 'absolute', pointerEvents: 'none', display: 'none', padding: '6px 9px',
+    background: 'rgba(8,13,19,.94)', border: '1px solid #2f3f4f', borderRadius: '9px',
+    font: '12px/1.5 system-ui, sans-serif', color: '#dbe4ee', whiteSpace: 'nowrap', zIndex: 5,
+  });
+  canvasWrap.appendChild(tip);
   const stepLbl = css(document.createElement('div'), {
     position: 'absolute', top: '10px', left: '10px', padding: '8px 12px',
     background: 'rgba(10,16,22,.88)', border: '1px solid #24313f', borderRadius: '12px',
@@ -413,9 +443,14 @@ export function mount(host) {
     for (const m of PARTS) {
       const f = outFactor(m.userData.step);
       const e = m.userData.explode;
-      const d = m.userData.group === 'fastener'
-        ? v.set(0, 1, 0).applyQuaternion(m.userData.home).multiplyScalar(9 * f)
-        : v.set(e.x, e.y, e.z).multiplyScalar(f);
+      let d;
+      if (m.userData.group === 'fastener') {
+        d = v.set(0, 1, 0).applyQuaternion(m.userData.home).multiplyScalar(4.5 * f);
+      } else {
+        const len = Math.hypot(e.x, e.y, e.z);
+        // clamp travel so a removed part parks beside the engine instead of flying off
+        d = len < 0.01 ? v.set(0, 0, 0) : v.set(e.x, e.y, e.z).multiplyScalar((Math.min(len, 30) / len) * f);
+      }
       m.position.copy(m.userData.base).add(d);
       m.visible = f < 0.995;
     }
@@ -425,18 +460,22 @@ export function mount(host) {
       ? 'المحرك مجمّع بالكامل — اسحب الشريط أو دوس «فك خطوة»'
       : `مفكوك ${Math.round(k)} من ${MAXSTEP} خطوة · آخر خطوة: ${STEPS[MAXSTEP - done + 1] || STEPS[0]}`;
   }
-  function frameStep() {
-    // aim the camera at what is being removed
-    const target = new THREE.Vector3();
-    let n = 0;
-    const s = Math.max(0, MAXSTEP - Math.ceil(k) + 1);
-    for (const m of PARTS) if (m.userData.step === s) { target.add(m.userData.base); n++; }
-    if (n) {
-      target.divideScalar(n);
-      controls.target.lerp(target, 0.65);
-    }
+  let camTween = null;
+  function fitView(instant) {
+    const b = new THREE.Box3();
+    for (const m of PARTS) if (m.visible) b.expandByObject(m);
+    if (b.isEmpty()) return;
+    const c = b.getCenter(new THREE.Vector3());
+    const sph = b.getBoundingSphere(new THREE.Sphere());
+    const dist = Math.max(34, (sph.radius / Math.sin((camera.fov * Math.PI / 180) / 2)) * 0.92);
+    const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
+    if (dir.lengthSq() < 0.01) dir.set(0.85, 0.5, 0.95);
+    dir.normalize();
+    const pos = c.clone().add(dir.multiplyScalar(dist));
+    if (instant) { controls.target.copy(c); camera.position.copy(pos); camTween = null; }
+    else camTween = { t: 0, fromPos: camera.position.clone(), toPos: pos, fromTgt: controls.target.clone(), toTgt: c };
   }
-  function setK(nk) { k = Math.max(0, Math.min(MAXSTEP, nk)); applyExplode(); frameStep(); }
+  function setK(nk) { k = Math.max(0, Math.min(MAXSTEP, nk)); applyExplode(); fitView(false); }
   slider.oninput = () => { k = parseFloat(slider.value); applyExplode(); };
 
   btn('فك خطوة', () => setK(Math.floor(k + 0.001) + 1));
@@ -449,6 +488,26 @@ export function mount(host) {
   const ray = new THREE.Raycaster();
   const ptr = new THREE.Vector2();
   let down = null;
+  let hoverAt = 0;
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    const now = performance.now();
+    if (now - hoverAt < 55) return;
+    hoverAt = now;
+    const r0 = renderer.domElement.getBoundingClientRect();
+    ptr.set(((e.clientX - r0.left) / r0.width) * 2 - 1, -((e.clientY - r0.top) / r0.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const h = ray.intersectObjects(PARTS.filter((m) => m.visible), true)[0];
+    let o = h ? h.object : null;
+    while (o && !o.userData.id) o = o.parent;
+    if (!o) { tip.style.display = 'none'; return; }
+    const u = o.userData;
+    const seqTxt = u.group === 'fastener' ? `<span style="color:#ffc23d">ترتيب الربط ${u.seq}</span> · ` : '';
+    tip.innerHTML = `${seqTxt}${u.ar}${u.torque ? ' · ' + u.torque : ''}`;
+    tip.style.display = 'block';
+    tip.style.left = Math.min(r0.width - 260, e.clientX - r0.left + 14) + 'px';
+    tip.style.top = (e.clientY - r0.top + 14) + 'px';
+  });
+  renderer.domElement.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
   renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
   renderer.domElement.addEventListener('pointerup', (e) => {
     if (!down) return;
@@ -483,6 +542,13 @@ export function mount(host) {
       applyExplode();
       if (k >= MAXSTEP || k <= 0) playing = false;
     }
+    if (camTween) {
+      camTween.t = Math.min(1, camTween.t + dt * 1.9);
+      const e2 = 1 - Math.pow(1 - camTween.t, 3);
+      camera.position.lerpVectors(camTween.fromPos, camTween.toPos, e2);
+      controls.target.lerpVectors(camTween.fromTgt, camTween.toTgt, e2);
+      if (camTween.t >= 1) camTween = null;
+    }
     if (sel) { glow.material.opacity = 0.09 + 0.05 * Math.sin(performance.now() / 260); }
     controls.update();
     renderer.render(scene, camera);
@@ -493,6 +559,7 @@ export function mount(host) {
     camera.updateProjectionMatrix();
   });
   applyExplode();
+  fitView(true);
   loop();
   return { scene, camera, setK, get k() { return k; } };
 }
