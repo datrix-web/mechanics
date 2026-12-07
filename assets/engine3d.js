@@ -43,32 +43,51 @@ function texSet(name, rep2) {
   };
   return { map: mk('diff', true), roughnessMap: mk('rough'), normalMap: mk('nor_gl') };
 }
-const CAST = texSet('metal_plate_02', 2.4);   // cast aluminium
-const MACH = texSet('metal_plate', 3.2);      // machined / brushed steel
-const GRIME = texSet('rusty_metal_02', 1.7);  // grimy lower block and sump
+const CAST = texSet('metal_plate_02', 6.0);   // cast aluminium
+const MACH = texSet('metal_plate', 8.0);      // machined / brushed steel
+const GRIME = texSet('rusty_metal_02', 3.0);  // grimy lower block and sump
 const RUBBER = texSet('rubber_tiles', 1.3);   // hoses and seals
 
+// roughness noise: varies roughness across each surface instead of a constant value
+function noiseTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const im = g.createImageData(256, 256);
+  for (let i = 0; i < im.data.length; i += 4) {
+    const v = 170 + Math.random() * 85;
+    im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 14);
+  return t;
+}
+const NOISE = noiseTexture();
+
 const M = {
-  iron:   new THREE.MeshPhysicalMaterial({ color: 0x4b5661, metalness: 0.88, roughness: 0.58, roughnessMap: BRUSH, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
-  alu:    new THREE.MeshPhysicalMaterial({ color: 0x9aa6b2, metalness: 1.0, roughness: 0.34, roughnessMap: BRUSH, clearcoat: 0.4, clearcoatRoughness: 0.35 }),
-  aluCast:new THREE.MeshPhysicalMaterial({ color: 0x8b96a3, metalness: 0.95, roughness: 0.55, roughnessMap: BRUSH }),
-  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb8c2cc, metalness: 1.0, roughness: 0.2, roughnessMap: BRUSH, clearcoat: 0.6 }),
+  iron:   new THREE.MeshPhysicalMaterial({ color: 0x6e6a66, metalness: 0.8, roughness: 0.78, clearcoat: 0.1 }),
+  alu:    new THREE.MeshPhysicalMaterial({ color: 0x9a9ea3, metalness: 1.0, roughness: 0.36, clearcoat: 0.12, clearcoatRoughness: 0.5 }),
+  aluCast:new THREE.MeshPhysicalMaterial({ color: 0x9a9ea3, metalness: 0.85, roughness: 0.72 }),
+  steel:  new THREE.MeshPhysicalMaterial({ color: 0x8e939a, metalness: 1.0, roughness: 0.34, clearcoat: 0.15 }),
   chrome: new THREE.MeshPhysicalMaterial({ color: 0xd8dee6, metalness: 1.0, roughness: 0.08 }),
-  piston: new THREE.MeshPhysicalMaterial({ color: 0xc6ccd4, metalness: 1.0, roughness: 0.26, roughnessMap: BRUSH }),
+  piston: new THREE.MeshPhysicalMaterial({ color: 0x9aa0a6, metalness: 1.0, roughness: 0.32 }),
   ring:   new THREE.MeshPhysicalMaterial({ color: 0x2b3038, metalness: 1.0, roughness: 0.3 }),
   copper: new THREE.MeshPhysicalMaterial({ color: 0xb87333, metalness: 1.0, roughness: 0.28 }),
   bolt:   new THREE.MeshPhysicalMaterial({ color: 0x6d7883, metalness: 1.0, roughness: 0.35 }),
-  gasket: new THREE.MeshStandardMaterial({ color: 0x2c4a3f, metalness: 0.2, roughness: 0.9 }),
-  rubber: new THREE.MeshStandardMaterial({ color: 0x15181c, metalness: 0.0, roughness: 0.95 }),
+  gasket: new THREE.MeshStandardMaterial({ color: 0x14171a, metalness: 0.15, roughness: 0.95 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x0f1114, metalness: 0.0, roughness: 0.95 }),
   plastic:new THREE.MeshStandardMaterial({ color: 0x1d232b, metalness: 0.1, roughness: 0.75 }),
-  hot:    new THREE.MeshStandardMaterial({ color: 0x7a4a2c, metalness: 0.7, roughness: 0.75 }),
+  hot:    new THREE.MeshStandardMaterial({ color: 0x4a4038, metalness: 0.6, roughness: 0.88 }),
   oil:    new THREE.MeshStandardMaterial({ color: 0x8a6b2f, metalness: 0.1, roughness: 0.2, transparent: true, opacity: 0.55 }),
 };
 
-Object.assign(M.aluCast, { map: CAST.map, roughnessMap: CAST.roughnessMap, normalMap: CAST.normalMap, normalScale: new THREE.Vector2(0.85, 0.85) });
-Object.assign(M.alu, { map: MACH.map, roughnessMap: MACH.roughnessMap, normalMap: MACH.normalMap });
-Object.assign(M.steel, { map: MACH.map, roughnessMap: MACH.roughnessMap, normalMap: MACH.normalMap });
-Object.assign(M.iron, { map: GRIME.map, roughnessMap: GRIME.roughnessMap, normalMap: GRIME.normalMap, normalScale: new THREE.Vector2(1.1, 1.1) });
+Object.assign(M.aluCast, { map: CAST.map, roughnessMap: NOISE, normalMap: CAST.normalMap, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.72 });
+Object.assign(M.aluCast, { aoMap: CAST.map });
+Object.assign(M.alu, { map: MACH.map, roughnessMap: NOISE, normalMap: MACH.normalMap, roughness: 0.36 });
+Object.assign(M.steel, { map: MACH.map, roughnessMap: NOISE, normalMap: MACH.normalMap, roughness: 0.34 });
+Object.assign(M.iron, { map: GRIME.map, roughnessMap: NOISE, normalMap: GRIME.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.8 });
+Object.assign(M.hot, { map: GRIME.map, normalMap: GRIME.normalMap, roughness: 0.9 });
 Object.assign(M.piston, { map: MACH.map, roughnessMap: MACH.roughnessMap, normalMap: MACH.normalMap });
 Object.assign(M.rubber, { map: RUBBER.map, roughnessMap: RUBBER.roughnessMap, normalMap: RUBBER.normalMap });
 
@@ -361,6 +380,16 @@ export function buildEngine(root) {
   add(root, cyl(1.2, 2.6), M.plastic, [-8, DECK + 12, 6.4], { id: 'knock', ar: 'حساس تصفيق', en: 'Knock sensor', explode: [-2, 12, 4], group: 'sensors', torque: 'مسمار الحساس: 20 N·m' });
   add(root, cyl(1.3, 4.0), M.plastic, [16, -4, -8.4], { rot: [Math.PI / 2, 0, 0], id: 'o2', ar: 'حساس أكسجين', en: 'O2 sensor', explode: [4, -4, -4], group: 'sensors', torque: 'حساس الأكسجين: 45 N·m' });
 
+  // ---- oil staining around the sump joint and the head gasket line
+  const stainMat = new THREE.MeshStandardMaterial({ color: 0x1a1512, metalness: 0.2, roughness: 0.85, transparent: true, opacity: 0.75 });
+  for (let i = 0; i < 7; i++) {
+    const x = -15 + i * 5.0;
+    add(root, box(4.2, 0.5, 0.9), stainMat, [x, -15.9, (i % 2 ? 1 : -1) * 7.9], { id: 'stain' + i, ar: 'أثر زيت', en: 'Oil stain', explode: [0, -18, 0], group: 'sump' });
+  }
+  for (let i = 0; i < 5; i++) {
+    add(root, box(3.6, 0.45, 0.8), stainMat, [-13 + i * 6.5, DECK + 1.6, (i % 2 ? 1 : -1) * 9.2], { id: 'hstain' + i, ar: 'أثر زيت عند جوان الوش', en: 'Oil weep at head gasket', explode: [0, 10, 0], group: 'head' });
+  }
+
   // ---- 10. flywheel
   STEP = 10;
   add(root, cyl(9.6, 1.1, 60), M.steel, [-24.6, PIN_Y, 0], { rot: [0, 0, Math.PI / 2], id: 'flywheel', ar: 'الحدافة', en: 'Flywheel', explode: [-12, -6, 0], group: 'flywheel', torque: 'مسامير الحدافة: 60 N·m + زاوية 90°' });
@@ -411,7 +440,7 @@ export function mount(host) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(W(), H());
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -428,7 +457,7 @@ export function mount(host) {
     t.mapping = THREE.EquirectangularReflectionMapping;
     scene.environment = pmrem.fromTexture(t, 0.02);
   }, undefined, fallbackEnv);
-  scene.environmentIntensity = 1.25;
+  scene.environmentIntensity = 0.95;
 
   const camera = new THREE.PerspectiveCamera(38, W() / H(), 0.5, 900);
   camera.position.set(46, 30, 52);
