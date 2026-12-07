@@ -730,6 +730,11 @@ resize();
 tick();
 window.__fam = () => current;
 window.__cam = () => [camera.position.toArray().map(v=>+v.toFixed(2)), controls.target.toArray().map(v=>+v.toFixed(2)), current ? +current.car.position.y.toFixed(2) : null];   // debug hook: inspect the built car from the console
+window.__parts = () => Object.fromEntries(Object.entries(current.parts).map(([k, p]) => {
+  const b = new THREE.Box3().setFromObject(p.obj);
+  return [k, { n: p.obj.children.length, vis: p.obj.visible,
+               min: b.min.toArray().map(v => +v.toFixed(2)), max: b.max.toArray().map(v => +v.toFixed(2)) }];
+}));
 window.__setcam = (p, t) => { camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); return [camera.position.toArray(), controls.target.toArray()]; };
 window.__under = () => {
   const u = current && current.car && current.car.userData.under;
