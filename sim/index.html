@@ -206,6 +206,24 @@ function hideUnderDetail(){
   if (current && current.car && current.car.userData.under) current.car.userData.under.visible = false;
 }
 
+// how far back the camera has to sit for a whole box to fit the frame, from a given look direction
+function fitDistance(box, ctr, back, margin){
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), back);
+  if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+  right.normalize();
+  const up = new THREE.Vector3().crossVectors(back, right).normalize();
+  const tanV = Math.tan(camera.fov * Math.PI / 360);
+  const tanH = tanV * Math.max(0.6, camera.aspect || 1.6);
+  let need = 0;
+  const o = new THREE.Vector3();
+  [box.min.x, box.max.x].forEach(x => [box.min.y, box.max.y].forEach(y => [box.min.z, box.max.z].forEach(z => {
+    o.set(x, y, z).sub(ctr);
+    need = Math.max(need, o.dot(back) + Math.abs(o.dot(right)) / tanH,
+                          o.dot(back) + Math.abs(o.dot(up)) / tanV);
+  })));
+  return Math.max(need, 1) * margin;
+}
+
 let selectedPartLabel = null;
 let pendingPart = null;   // a part a lesson asked for, applied as soon as the body is built
 let partCenters = {};
@@ -571,12 +589,24 @@ function isolateInner(k){
   controls.maxPolarAngle = lowPart ? Math.PI * 0.68 : Math.PI * 0.495;
   camera.position.copy(best).add(dir.multiplyScalar(dist));
   if (lowPart){
-    // straight in from the side of the car (not its nose), low: the sight line passes under the
-    // sills between the wheels, so the floor pan and the exhaust line are what you actually see
-    const lat = new THREE.Vector3(0, 0, carSize.z <= carSize.x ? 1 : 0);
-    if (carSize.z <= carSize.x) lat.set(0, 0, 1); else lat.set(1, 0, 0);
-    camera.position.copy(best).add(lat.multiplyScalar(dist));
-    camera.position.y = Math.max(0.40, best.y - 2.30);
+    // the lift view frames the whole car AND the lift, centred, with margin, from below sill height.
+    // Measured off the real bounding boxes, so the longest and widest models still fit.
+    const U = carBB.clone();
+    const lb = new THREE.Box3().setFromObject(liftRig);
+    if (!lb.isEmpty()) U.union(lb);
+    const ctr = U.getCenter(new THREE.Vector3());
+    controls.target.copy(ctr);
+    const lat = new THREE.Vector3(0, 0, 1);
+    if (carSize.z > carSize.x) lat.set(1, 0, 0);   // stand off the long side of the car
+    const camY = Math.max(0.55, U.min.y + 0.55);
+    let D = carSize.length() * 1.4;
+    for (let i = 0; i < 4; i++){
+      const pos = ctr.clone().addScaledVector(lat, D); pos.y = camY;
+      const back = pos.sub(ctr).normalize();
+      D = fitDistance(U, ctr, back, 1.18);
+    }
+    camera.position.copy(ctr).addScaledVector(lat, D);
+    camera.position.y = camY;
   }
   controls.update();   // hand the new position to the orbit controls, or the next frame snaps it back
   highlightPart(p);
