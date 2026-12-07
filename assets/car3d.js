@@ -429,6 +429,7 @@ export function fitBodyMesh(src, spec, mats){
       wrap.add(wheel);
     });
   }
+  try { document.body.dataset.wheels = JSON.stringify({ info: wheelInfo, sc: root.scale.toArray(), span: [zLo2, zHi2] }); } catch(e){}
   return { root: wrap, bodyColor };
 }
 
