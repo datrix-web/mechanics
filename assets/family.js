@@ -161,6 +161,30 @@ export function buildFamily(src, spec, opts = {}){
   car.add(wrap);
   wrap.updateMatrixWorld(true);
 
+  // A donor can ship all four wheels merged into one node parked at the origin (an FBX export
+  // artefact). Such a source asks for the sim's own wheels: four wheels built here, in the car's
+  // own metres, on the model's real wheelbase, track and tyre radius, so they stay round, sit on
+  // the ground, and detach in the teardown like any other wheel.
+  if (opts.source && opts.source.wheels === 'sim'){
+    const R = opts.source.tyreR || 0.32, TW = opts.source.tyreW || 0.205;
+    const wbS = opts.source.wheelbase || 2.7, trS = opts.source.track || 1.54;
+    const rubber = (opts.mats && opts.mats.rubber)
+      || new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.96, metalness: 0.02 });
+    const rim = (opts.mats && opts.mats.rim)
+      || new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.32, metalness: 0.85 });
+    [['wheel_fl', 1, 1], ['wheel_fr', 1, -1], ['wheel_rl', -1, 1], ['wheel_rr', -1, -1]].forEach(([k, fx, fz]) => {
+      const g = new THREE.Group(); g.name = k; g.userData.simWheel = true;
+      const tyre = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TW, 30), rubber);
+      tyre.rotation.x = Math.PI / 2;
+      const alloy = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.63, R * 0.63, TW * 1.04, 26), rim);
+      alloy.rotation.x = Math.PI / 2;
+      g.add(tyre, alloy);
+      g.position.set(fx * wbS / 2, R, fz * trS / 2);
+      car.add(g);
+      wheelNodes[k] = g; wheelSize[k] = { r: R, w: TW };
+    });
+  }
+
   const axleX = {};
   Object.keys(wheelNodes).forEach(k => {
     const p = new THREE.Vector3(); wheelNodes[k].getWorldPosition(p);
@@ -197,6 +221,7 @@ export function buildFamily(src, spec, opts = {}){
   const halfTrack = _track / 2;
   Object.keys(wheelNodes).forEach(kk => {
     const node = wheelNodes[kk];
+    if (node.userData && node.userData.simWheel) return;   // already in the car's own metres
     const ws = wheelSize[kk] || { r: 0.33, w: 0.24 };
     const rW = ws.r * k;
     const p = new THREE.Vector3(); node.getWorldPosition(p);   // the donor's own axle line

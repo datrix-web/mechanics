@@ -46,7 +46,11 @@ export const SOURCES = {
     rotX: -Math.PI / 2,
     uniform: true,
     bodyNode: 'corolla_e180_body',
-    drop: ['Cube.002', 'Cube.003'],
+    wheels: 'sim',
+    tyreR: 0.316,
+    tyreW: 0.205,
+    track: 1.54,
+    drop: ['Cube.002', 'Cube.003', 'corolla_e180_wheels'],
     materials: {
       paint: 'main_paint', glass: 'Material.004', tyre: 'tyre_side',
       alloy: 'Material.011', headlamp: 'klosz', taillamp: 'Material.014'
