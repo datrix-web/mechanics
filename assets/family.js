@@ -176,21 +176,23 @@ export function buildFamily(src, spec, opts = {}){
     node.scale.set(k / sx, k / sy, k / sz);
     node.updateMatrix(); node.updateMatrixWorld(true);
     // consistent rubber and alloys whatever the donor called them
-    // whatever the donor called them, the biggest mesh in a wheel is the tyre and the rest is alloy
+    // Tyre vs alloy by distance from the axle, not by material name and not by mesh size: the band
+    // out at the tread is rubber, everything inside it is alloy, and the brake bits stay iron.
     if (opts.mats){
-      let big = null, bigV = -1;
+      const c = new THREE.Vector3(); node.getWorldPosition(c);
+      const info = []; let maxR = 0;
       node.traverse(o => {
         if (!o.isMesh || !o.geometry) return;
         o.geometry.computeBoundingBox();
-        const d = o.geometry.boundingBox.getSize(new THREE.Vector3());
-        const v = d.x * d.y * d.z;
-        if (v > bigV){ bigV = v; big = o; }
+        const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+        const r = Math.max(Math.abs(bb.max.y - c.y), Math.abs(c.y - bb.min.y));
+        info.push({ o, r }); maxR = Math.max(maxR, r);
       });
-      node.traverse(o => {
-        if (!o.isMesh || !o.material) return;
-        if (o === big) o.material = opts.mats.rubber;
-        else if (/disc|brake|caliper/i.test(o.material.name || '')) return;
-        else o.material = opts.mats.rim;
+      info.forEach(({ o, r }) => {
+        const n = (o.material && o.material.name || '').toLowerCase();
+        if (/disc|brake/.test(n)) o.material = opts.mats.iron;
+        else if (/caliper/.test(n)) o.material = opts.mats.red;
+        else o.material = (r >= maxR * 0.92) ? opts.mats.rubber : opts.mats.rim;
       });
     }
     node.traverse(o => {

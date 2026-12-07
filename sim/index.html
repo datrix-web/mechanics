@@ -148,7 +148,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=47';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=26';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=27';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
@@ -350,11 +350,16 @@ function hsl2hex(h, s, l){
 // real car colours: white, black, silver, grey, dark blue, red, dark green, bronze.
 // (a rainbow of hues read as plastic toys; almost every car on an Egyptian street is in this set)
 const PALETTE = [0xe8ebee, 0x14171b, 0x9aa3ad, 0x474e57, 0x12305e, 0x7d1a20, 0x1d3b32, 0x8a6a3a];
+// modern neutrals: a 2019 car in gold beige reads older than it is, so the hero models start in
+// pearl white and dark grey and the learner changes the colour from the swatches
+const HERO_PAINT = { 'toyota-corolla-2019': 0xeef0f2, 'hyundai-accent-2019': 0x3c424a };
+const NEUTRAL = [0xe9ecef, 0xa7aeb6, 0x3c424a, 0x6b7783, 0x21262c, 0xd7dbdf];
 function paintFor(m){
+  if (HERO_PAINT[m.slug]) return HERO_PAINT[m.slug];
   const s = (m.slug || '') + (m.make || '');
   let h = 0;
   for (let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) % 100003;
-  return PALETTE[h % PALETTE.length];
+  return NEUTRAL[h % NEUTRAL.length];
 }
 function specFor(m){
   return { body:m.body, mesh:m.mesh, L:m.L/1000, W:m.W/1000, H:m.H/1000, wb:m.wb/1000, track:m.track/1000,
