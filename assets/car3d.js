@@ -684,8 +684,8 @@ export function buildCar(spec, mats){
     [0.045, 0.50, 0.955].forEach(u=>{
       const s2 = ghSec(u);
       [-1,1].forEach(sd=>{
-        roofGrp0.add(box(0.055, Math.max(0.05, s2.yt-s2.yb-0.03), 0.035, mats.paintDark,
-          s2.x, (s2.yb+s2.yt)/2, sd*s2.wt*0.94));
+        const ph = Math.max(0.05, (s2.yt-s2.yb)*0.72);
+        roofGrp0.add(box(0.055, ph, 0.035, mats.paintDark, s2.x, s2.yb + ph/2, sd*s2.wt*0.90));
       });
     });
     addPart('roof', roofGrp0, [0, 1.75, 0]);
@@ -907,10 +907,26 @@ export function buildCar(spec, mats){
   addPart('steering', st, [-1.1, 0.4, 0]);
 
   const lights = new THREE.Group();
-  [-1,1].forEach(s=>{
-    lights.add(box(0.05, 0.12, 0.30, mats.lens, -halfL+0.04, belt-0.14, s*W*0.32));
-    lights.add(box(0.04, 0.10, 0.24, mats.red, halfL-0.03, belt-0.12, s*W*0.32));
-  });
+  if (sil && !isPickup){
+    /* on a traced body the lamps sit where the measured outline puts them: just under the bonnet
+       edge at the nose and under the boot lid at the tail, and inboard of the skin */
+    const hy = silY(0.035) - 0.10, ty = silY(0.965) - 0.11;
+    [-1,1].forEach(s=>{
+      const hz = halfWAt(-halfL+0.10, hy) * 0.74;
+      lights.add(box(0.06, 0.11, hz*0.72, mats.lens, -halfL+0.075, hy, s*hz));
+      const tz = halfWAt(halfL-0.10, ty) * 0.74;
+      lights.add(box(0.05, 0.10, tz*0.70, mats.red, halfL-0.065, ty, s*tz));
+    });
+    // grille and the lower intake are what make the front end read as a car at a glance
+    lights.add(box(0.05, 0.13, W*0.44, mats.paintDark, -halfL+0.045, silY(0.03)-0.30, 0));
+    lights.add(box(0.04, 0.10, W*0.34, mats.paintDark, -halfL+0.035, y0+0.10, 0));
+    lights.add(box(0.04, 0.09, W*0.30, mats.paintDark,  halfL-0.035, y0+0.12, 0));
+  } else {
+    [-1,1].forEach(s=>{
+      lights.add(box(0.05, 0.12, 0.30, mats.lens, -halfL+0.04, belt-0.14, s*W*0.32));
+      lights.add(box(0.04, 0.10, 0.24, mats.red, halfL-0.03, belt-0.12, s*W*0.32));
+    });
+  }
   addPart('lights', lights, [-1.2, 0.4, 0]);
 
   /* ----- type extras ----- */
