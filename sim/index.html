@@ -273,6 +273,33 @@ function fitDistance(box, ctr, back, margin){
   return Math.max(need, 1) * margin;
 }
 
+// distance for the car's box to fill wFrac of the canvas width (and no more than hFrac of its
+// height) from a given look direction. Measured by projecting the box through the live camera,
+// so it is right in perspective and right on a phone as well as on a desk.
+function fitCarBox(box, ctr, back, wFrac, hFrac){
+  const cv = renderer.domElement;
+  camera.aspect = Math.max(0.42, (cv.clientWidth || 1) / Math.max(1, cv.clientHeight || 1));
+  camera.updateProjectionMatrix();
+  const corners = [];
+  [box.min.x, box.max.x].forEach(x => [box.min.y, box.max.y].forEach(y => [box.min.z, box.max.z].forEach(z => corners.push(new THREE.Vector3(x, y, z)))));
+  const size = box.getSize(new THREE.Vector3());
+  let D = Math.max(size.length() * 1.5, 1);
+  for (let i = 0; i < 8; i++){
+    camera.position.copy(ctr).addScaledVector(back, D);
+    camera.lookAt(ctr);
+    camera.updateMatrixWorld(true);
+    let mx = 0, my = 0;
+    corners.forEach(c => { const q = c.clone().project(camera); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y)); });
+    const k = Math.max(mx / wFrac, my / hFrac);
+    D = Math.max(D * k, 1);
+    if (Math.abs(k - 1) < 0.008) break;
+  }
+  camera.position.copy(ctr).addScaledVector(back, D);
+  camera.lookAt(ctr);
+  camera.updateMatrixWorld(true);
+  return D;
+}
+
 let selectedPartLabel = null;
 let pendingPart = null;   // a part a lesson asked for, applied as soon as the body is built
 let partCenters = {};
@@ -341,6 +368,8 @@ let current = null;      // {car, parts, T}
 let selected = null;
 let exploded = 0;
 let autoSpin = false;
+let defaultFrame = null;   // {box, ctr, back} of the default framing, so a resize can re-fit it
+let camManual = false;     // true once the user has moved the camera themselves
 
 const typeBar = document.getElementById('types');
 const mksel = document.getElementById('mksel');
@@ -566,6 +595,7 @@ function load(spec){
   const halfV = Math.tan((fov * Math.PI / 180) / 2);
   const d = Math.max((_L / 0.80) / (2 * halfV * aspect), (_H / 0.50) / (2 * halfV), 5.0);
   controls.maxDistance = Math.max(17, d * 2.2);
+if (controls.addEventListener) controls.addEventListener('start', () => { camManual = true; });
   controls.target.set(0, _H * 0.46, 0);
   // deterministic camera presets for comparison shots: ?view=side|front|three
   const _view = new URLSearchParams(location.search).get('view');
@@ -581,27 +611,15 @@ function load(spec){
     camera.position.set(d, _H * 0.95, 0);
     controls.target.set(0, _H * 0.46, 0);
   } else {
-    // fit the whole car in frame with margin, measured off its real box, so nothing is clipped at
-    // the bottom edge whatever the canvas shape is
+    // the car fills about three quarters of the canvas width at this angle, and never more than
+    // most of the height, so nothing is clipped at the bottom edge whatever the canvas shape is
     const box = new THREE.Box3(new THREE.Vector3(-_L / 2, 0, -_W / 2), new THREE.Vector3(_L / 2, _H, _W / 2));
     const ctr = box.getCenter(new THREE.Vector3());
-    const back = new THREE.Vector3(0.62, 0.50, 0.72).normalize();
-    // the car fills about three quarters of the canvas width at this angle. The distance is solved
-    // from the box projected onto the frame's own axes, so it holds on a phone as well as on a desk.
-    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), back).normalize();
-    const upA = new THREE.Vector3().crossVectors(back, right).normalize();
-    const tanV = Math.tan(camera.fov * Math.PI / 360);
-    const tanH = tanV * Math.max(0.42, camera.aspect || 1.6);
-    let dx = 0, dy = 0;
-    const o = new THREE.Vector3();
-    [box.min.x, box.max.x].forEach(x => [box.min.y, box.max.y].forEach(y => [box.min.z, box.max.z].forEach(z => {
-      o.set(x, y, z).sub(ctr);
-      dx = Math.max(dx, Math.abs(o.dot(right)));
-      dy = Math.max(dy, Math.abs(o.dot(upA)));
-    })));
-    const D = Math.max(dx / (0.375 * tanH), dy / (0.95 * tanV), 1);
-    camera.position.copy(ctr).addScaledVector(back, D);
+    const back = new THREE.Vector3(0.66, 0.34, 0.67).normalize();
+    defaultFrame = { box, ctr, back };
+    const D = fitCarBox(box, ctr, back, 0.75, 0.86);
     controls.target.copy(ctr);
+    controls.maxDistance = Math.max(D * 3, 17);
   }
   controls.update();
 }
@@ -995,6 +1013,11 @@ function resize(){
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w/h; camera.updateProjectionMatrix();
+  // keep the default shot framed the same on any canvas shape, unless the user has moved the camera
+  if (defaultFrame && !camManual && !selected){
+    fitCarBox(defaultFrame.box, defaultFrame.ctr, defaultFrame.back, 0.75, 0.86);
+    controls.update();
+  }
 }
 window.addEventListener('resize', resize);
 
@@ -1074,6 +1097,18 @@ window.__pick = (x, y) => {          // debug hook: what is actually under a scr
 };
 window.__hide = (keys) => { keys.forEach(k => { const p = current.parts[k]; if (p) p.obj.visible = false; }); return keys; };
 window.__exp = (v) => { renderer.toneMappingExposure = v; return v; };
+window.__frame = () => { if (!defaultFrame) return null; const D = fitCarBox(defaultFrame.box, defaultFrame.ctr, defaultFrame.back, 0.75, 0.86); controls.target.copy(defaultFrame.ctr); controls.update(); return D; };
+window.__extent = () => {
+  // how much of the canvas the car's own box covers right now, in fractions of width and height
+  if (!current || !current.car) return null;
+  const b = new THREE.Box3().setFromObject(current.car);
+  const cv = renderer.domElement;
+  let mx = 0, my = 0;
+  [b.min.x, b.max.x].forEach(x => [b.min.y, b.max.y].forEach(y => [b.min.z, b.max.z].forEach(z => {
+    const q = new THREE.Vector3(x, y, z).project(camera); mx = Math.max(mx, Math.abs(q.x)); my = Math.max(my, Math.abs(q.y));
+  })));
+  return { width: +mx.toFixed(3), height: +my.toFixed(3), canvas: [cv.clientWidth, cv.clientHeight], aspect: +(cv.clientWidth / cv.clientHeight).toFixed(2), fov: camera.fov, dist: +camera.position.distanceTo(controls.target).toFixed(2) };
+};
 window.__setcam = (p, t) => { camera.position.set(p[0], p[1], p[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); return [camera.position.toArray(), controls.target.toArray()]; };
 window.__under = () => {
   const u = current && current.car && current.car.userData.under;
