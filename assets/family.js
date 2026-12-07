@@ -248,8 +248,11 @@ export function buildFamily(src, spec, opts = {}){
       if (tb.min.y > gy + 0.06 && tb.min.y < sb) sb = tb.min.y;
     });
   }
-  const WID = spec.W ? spec.W / 1000 : CW;
-  const WB = spec.wb ? spec.wb / 1000 : CL * 0.58;
+  // the caller hands these over in metres (the sim divides the catalogue's millimetres before it
+  // gets here); accept millimetres too so the module cannot be fed the wrong unit by accident
+  const toM = v => (v > 100 ? v / 1000 : v);
+  const WID = spec.W ? toM(spec.W) : CW;
+  const WB = spec.wb ? toM(spec.wb) : CL * 0.58;
   const RWD = /خلفي|رباعي/.test(String(spec.drive || ''));
   const P = (a, y, b) => alongX ? [a, y, b] : [b, y, a];
   const mat = (c, mt, rg) => new THREE.MeshStandardMaterial({ color: c, metalness: mt, roughness: rg });
