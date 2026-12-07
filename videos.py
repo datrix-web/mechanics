@@ -8,6 +8,12 @@ Rules kept here:
 """
 
 VIDEOS = {
+ "smart-charging": {
+  "id": "I_KmO-KaR4A",
+  "title": "Ford BMS Battery Monitoring System: How it Works and How to Properly Charge Your Battery!",
+  "channel": "FordTechMakuloco",
+  "why": "نظام مراقبة البطارية في فورد: الحساس على القطب السالب، والفولت المتغير اللي الكمبيوتر بيحدده، وإزاي النظام بيحسب حالة الشحن — مثال حقيقي على الشحن الذكي في عربية حديثة.",
+ },
  "brakes": {
   "id": "awd4bLKcUIs",
   "title": "How a typical brake system works in a car",
