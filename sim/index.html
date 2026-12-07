@@ -596,6 +596,12 @@ function isolateInner(k){
   if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   liftRig.visible = false;
   const p = current.parts[k];
+  // the bay is one assembly of thirty-odd pieces, and "nearest child" lands on a strut tower or a
+  // pulley and swings the camera: the engine view aims at the middle of the whole bay instead
+  if (k === 'engine'){
+    const eb0 = new THREE.Box3().setFromObject(p.obj);
+    if (!eb0.isEmpty()) return finishIsolate(k, p, eb0.getCenter(new THREE.Vector3()));
+  }
   // a part that repeats on all four corners shows the instance nearest the camera
   let best = null, bestD = Infinity;
   const kids = p.obj.children.filter(c => c.isObject3D);
@@ -629,7 +635,10 @@ function finishIsolate(k, p, best){
   } catch(e){ window.__isolateErr = String(e && e.stack || e); }
   // three-quarter view: aim at the part, pull back far enough that the whole car stays in frame
   // always a three-quarter view from outside: a part in the middle of the car still gets a side
-  const horiz = new THREE.Vector3(best.x - carC.x, 0, best.z - carC.z);
+  let horiz = new THREE.Vector3(best.x - carC.x, 0, best.z - carC.z);
+  // the bay is at the nose, so aiming at it would put the camera nose-on and foreshorten the car:
+  // stand off the side instead and look down into the bay from a three-quarter
+  if (k === 'engine') horiz = new THREE.Vector3(0.28, 0, 0.96);
   if (horiz.length() < 0.4) horiz.set(1, 0, 1);
   horiz.normalize();
   // bias to the side so even a front or rear part is seen from a true three-quarter corner
