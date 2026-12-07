@@ -51,6 +51,8 @@
 #bodyload b{display:none;color:#ffcf7a;font-weight:600}
 #bodyload.fail{background:rgba(30,14,6,.95);border-color:#5a3a12;color:#ffcf7a}
 #bodyload.fail b{display:inline}
+#bodyload #blretry{display:none;font-family:inherit;font-size:12.5px;font-weight:700;color:#0b1420;background:#ffcf7a;border:0;border-radius:99px;padding:5px 12px;cursor:pointer}
+#bodyload.fail #blretry{display:inline-block}
 #bodyload .sp{width:10px;height:10px;border-radius:50%;border:2px solid #2f5b7a;border-top-color:#37d6b0;animation:blspin .8s linear infinite}
 @keyframes blspin{to{transform:rotate(360deg)}}
 #shapebadge{position:static;margin:10px 2px 0;padding:0;background:none;border:0;color:#8b95a3;font-size:12px;line-height:1.75;max-width:none}
@@ -108,7 +110,7 @@
   <div class="canvasbox"><canvas id="c3d"></canvas>
   <div class="tapshint" id="tapshint">دوس على أي قطعة في العربية</div></div>
   <div id="shapebadge"><b>الشكل:</b> جسم مرخّص عام من نفس الفئة، متحجّم على أبعاد العربية المنشورة (طول وعرض وارتفاع وقاعدة عجلات ومسار) — مش موديل للعربية دي ولا نسخة من خطوطها</div>
-<div id="bodyload"><span class="sp"></span>بيتم تحميل جسم العربية الحقيقي…<b>لو الإنترنت بطيء، استنى لحظة</b></div>
+<div id="bodyload"><span class="sp"></span>بيتم تحميل جسم العربية الحقيقي…<b>الشكل الحقيقي مش بيحمّل</b><button id="blretry" type="button">إعادة المحاولة</button></div>
   <div class="plabels" id="plabels"></div>
   <div class="pc" id="pc">
     <button class="x" id="pcx" aria-label="قفل">✕</button>
@@ -147,12 +149,14 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=68';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=74';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=69';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=75';
 import { pickSource } from '../assets/car-source.js?v=9';
 import { MODELS } from '../assets/models.js?v=b6e49413';
 
 const canvas = document.getElementById('c3d');
+const _blr = document.getElementById('blretry');
+if (_blr) _blr.addEventListener('click', () => location.reload());
 canvas.addEventListener('pointerdown', () => { const h = document.getElementById('tapshint'); if (h) h.style.display = 'none'; }, { once: true });
 const { renderer, scene, camera, controls, contact } = createViewer(canvas);
 renderer.localClippingEnabled = true;   // the donor's glass is cut to the shell with clipping planes
@@ -500,10 +504,10 @@ function load(spec){
     clearTimeout(window.__bodyTimer);
     window.__bodyTimer = setTimeout(() => {
       if (current !== built || document.body.dataset.mesh === 'ok') return;
-      _standInKeys.forEach(k => { if (built.parts[k]) built.parts[k].obj.visible = true; });
+      built.car.visible = false;   // no box fallback: an empty stage with a retry beats a fake car
       if (_ld){ _ld.classList.remove('show'); _ld.classList.add('fail'); }
       document.body.dataset.mesh = 'fail';
-    }, 14000);
+    }, 30000);
   }
   // tag meshes with their part key for raycasting
   Object.entries(built.parts).forEach(([k, p]) => {

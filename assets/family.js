@@ -5,8 +5,13 @@
 // boot, glass, interior, underbody. Nothing here is a stand-in primitive.
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { DRACOLoader } from './vendor/DRACOLoader.js';
 
 const _loader = new GLTFLoader();
+// the shells ship Draco-compressed (Corolla E170: 11.5 MB -> 0.6 MB); decoder in assets/vendor/draco
+const _draco = new DRACOLoader();
+_draco.setDecoderPath(new URL('./vendor/draco/', import.meta.url).href);
+_loader.setDRACOLoader(_draco);
 const _cache = {};
 let _ready = false, _pending = null, _renderer = null;
 

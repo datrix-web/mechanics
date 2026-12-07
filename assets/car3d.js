@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { RGBELoader } from './vendor/RGBELoader.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { DRACOLoader } from './vendor/DRACOLoader.js';
 
 export const TYPES = {
   sedan:  {ar:'سيدان', L:4.68, W:1.82, H:1.44, wb:2.72, wr:0.33, ww:0.24, clear:0.14, paint:0x1e5fa8, cab:[0.33,0.80],
@@ -301,6 +302,9 @@ function lerpKeys(keys, t){
 export const MESH_BASE = { sedan:'executive-sedan', suv:'luxury-suv', hatch:'hot-hatchback',
   fastback:'electric-fastback', sport:'sport-sedan' };
 const _gltfLoader = new GLTFLoader();
+const _gltfDraco = new DRACOLoader();
+_gltfDraco.setDecoderPath(new URL('./vendor/draco/', import.meta.url).href);
+_gltfLoader.setDRACOLoader(_gltfDraco);
 const _meshCache = {};
 
 export function loadBodyBase(body, urlBase = '../assets/models/'){
