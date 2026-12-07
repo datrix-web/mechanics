@@ -315,14 +315,11 @@ export function buildFamily(src, spec, opts = {}){
   put(new THREE.BoxGeometry(CL * 0.16, 0.17, WID * 0.42), M_TANK, -CL * 0.17, sb - 0.075, 0);
   // driveshaft down the tunnel on rear-drive cars
   if (RWD) tube(WB * 0.72, 0.036, M_ALLOY, 0, sb - 0.03, 0);
-  if (parts.underbody) {
-    parts.underbody.obj.add(under);
-    under.traverse(o => { o.userData.part = 'underbody'; });
-  } else {
-    car.add(under);
-    under.traverse(o => { o.userData.part = 'underbody'; });
-    parts.underbody = { obj: under, dir: toRoot([0, -0.16, 0]), home: new THREE.Vector3(0, 0, 0) };
-  }
+  // the components hang off the car itself, in metres: the donor sits inside a scaled wrap, so
+  // anything parented there would be shrunk by the model's own scale factors
+  car.add(under);
+  under.traverse(o => { o.userData.part = 'underbody'; });
+  parts.underbody = { obj: under, dir: toRoot([0, -0.16, 0]), home: new THREE.Vector3(0, 0, 0) };
 
   // ---- engine bay: block, head, intake, exhaust side, battery, reservoirs, airbox, belt run
   const bay = new THREE.Group();
@@ -347,13 +344,8 @@ export function buildFamily(src, spec, opts = {}){
   putB(new THREE.BoxGeometry(0.12, 0.10, 0.12), M_DARK, bayX - CL * 0.20, bayY + CH * 0.08, -WID * 0.24); // reservoir
   putB(new THREE.BoxGeometry(CL * 0.10, 0.12, WID * 0.18), M_DARK, bayX + CL * 0.14, bayY + CH * 0.06, WID * 0.02); // airbox
   putB(new THREE.CylinderGeometry(CH * 0.09, CH * 0.09, 0.03, 14), M_ALLOY, bayX + CL * 0.09, bayY, 0, Math.PI / 2); // crank pulley
-  if (parts.engine) {
-    parts.engine.obj.add(bay);
-    bay.traverse(o => { o.userData.part = 'engine'; });
-  } else {
-    car.add(bay);
-    bay.traverse(o => { o.userData.part = 'engine'; });
-    parts.engine = { obj: bay, dir: toRoot([0.55, 0.6, 0]), home: new THREE.Vector3(0, 0, 0) };
-  }
+  car.add(bay);
+  bay.traverse(o => { o.userData.part = 'engine'; });
+  parts.engine = { obj: bay, dir: toRoot([0.55, 0.6, 0]), home: new THREE.Vector3(0, 0, 0) };
   return { car, parts, fam: true };
 }
