@@ -109,7 +109,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=45';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=16';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=17';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
@@ -553,6 +553,8 @@ function isolateInner(k){
   if (selected === k && document.getElementById('pc').classList.contains('show')) return;
   // never hide the rest of the car: a floating part in empty space tells nobody anything
   Object.values(current.parts).forEach(p => { p.obj.visible = true; });
+  // the bay is sealed by the bonnet, so the engine view opens it instead of showing a closed lid
+  if (k === 'engine' && current.parts.hood) current.parts.hood.obj.visible = false;
   if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   liftRig.visible = false;
   const p = current.parts[k];
