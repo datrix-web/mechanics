@@ -207,12 +207,13 @@ function load(spec){
       built.car.add(g);
       built.parts.body = { obj: g, dir: new THREE.Vector3(0, 1.9, 0), home: new THREE.Vector3(0,0,0) };
       g.traverse(o => { o.userData.part = 'body'; });
-      // licensed shell only: the procedural internals do not fit inside it, they live in teardown mode
+      // the licensed shell is what you see in one piece; the procedural internals stay in the
+      // scene but hidden, because they are what the teardown slider pulls apart
       Object.keys(built.parts).forEach(k => {
         if (k === 'body') return;
-        built.car.remove(built.parts[k].obj);
-        delete built.parts[k];
+        built.parts[k].obj.visible = false;
       });
+      built.hasShell = true;
       buildPartList();
       const shellBB = new THREE.Box3().setFromObject(g);
       const shS = shellBB.getSize(new THREE.Vector3());
@@ -233,6 +234,7 @@ function load(spec){
         const over = bb2.max.y - (shC.y + shS.y * 0.44);
         if (over > 0) p.obj.position.y -= over;
       });
+      applyExplode();
       document.body.dataset.mesh = 'ok';
     }).catch(err => { console.warn('mesh base failed', err); document.body.dataset.mesh = 'fail'; });
   }
@@ -263,6 +265,15 @@ function load(spec){
 
 function applyExplode(){
   if (!current) return;
+  // in realistic mode only the shell is visible: as soon as the slider leaves zero we swap the
+  // shell for the internals, so dragging the slider actually takes the car apart
+  const _keys = Object.keys(current.parts);
+  const _internals = _keys.filter(k => k !== 'body');
+  if (current.hasShell && current.parts.body && _internals.length){
+    const tearing = exploded > 0.001;
+    current.parts.body.obj.visible = !tearing;
+    _internals.forEach(k => { current.parts[k].obj.visible = tearing; });
+  }
   Object.values(current.parts).forEach(p => {
     p.obj.position.set(p.home.x + p.dir.x*exploded, p.home.y + p.dir.y*exploded, p.home.z + p.dir.z*exploded);
   });
@@ -282,7 +293,7 @@ function buildPartList(){
 
 function hidePanel(){
   document.getElementById('pc').classList.remove('show');
-  if (current) Object.values(current.parts).forEach(p => p.obj.visible = true);
+  if (current){ Object.values(current.parts).forEach(p => { p.obj.visible = true; }); applyExplode(); }
 }
 
 function isolate(k){
