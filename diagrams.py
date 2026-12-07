@@ -1192,3 +1192,41 @@ def live_data_screen():
 
 
 DIAGRAMS["live_data_screen"] = live_data_screen()
+
+# ---------- 25. anatomy of a DTC ----------
+def dtc_anatomy():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="تشريح كود العطل: الحرف والنظام ورقم السلندر، وحالات الكود، وصورة اللحظة">', defs("dt")]
+    # the code itself
+    o.append('<rect x="300" y="34" width="300" height="66" rx="10" fill="#070e17" stroke="rgba(25,198,255,.5)"/>')
+    for i, ch in enumerate("P0301"):
+        o.append(txt(330 + i * 60, 78, ch, cls="svg-lbl", size="34"))
+    # three callouts
+    parts = [("P", "مجموعة نقل الحركة", "C هيكل · B بودي · U شبكة"), ("03", "نظام الإشعال", "ميسفاير في السلندر"), ("01", "رقم السلندر", "السلندر واحد بالظبط")]
+    xs = [330, 420, 540]
+    for i, (code, t1, t2) in enumerate(parts):
+        x = 40 + i * 280
+        o.append(f'<path d="M{xs[i]} 100 V118 H{x+130} V132" class="ln-d" marker-end="url(#awdt)"/>')
+        o.append(f'<rect x="{x}" y="136" width="260" height="76" rx="10" class="box"/>')
+        o.append(txt(x + 130, 160, code + " = " + t1, cls="svg-lbl", size="12"))
+        o.append(txt(x + 130, 184, t2, cls="svg-sm"))
+    # states of the code
+    o.append(txt(165, 242, "حالة الكود", cls="svg-lbl", size="12"))
+    states = [("Pending", "ظهر مرة واحدة، لسه مش مؤكد", "box"), ("Confirmed", "اتأكد بعد دورتين قيادة", "box-w"), ("Permanent", "بيفضل لحد الإصلاح", "box-a")]
+    for i, (name, note, cls) in enumerate(states):
+        x = 30 + i * 290
+        o.append(f'<rect x="{x}" y="252" width="270" height="62" rx="10" class="{cls}"/>')
+        o.append(txt(x + 135, 276, name, cls="svg-lbl", size="12"))
+        o.append(txt(x + 135, 298, note, cls="svg-sm"))
+        if i < 2:
+            o.append(f'<path d="M{x+272} 283 H{x+288}" class="ln-a" stroke-width="2" marker-end="url(#ardt)"/>')
+    # freeze frame
+    o.append('<rect x="30" y="330" width="840" height="72" rx="10" class="box-g"/>')
+    o.append(txt(450, 356, "صورة اللحظة (Freeze Frame) أهم من الكود نفسه", cls="svg-lbl", size="12"))
+    o.append(txt(450, 382, "2400 لفة · حمل 45% · حرارة 88 °م · سرعة 60 كم/س — الظروف اللي ظهر فيها العطل", cls="svg-sm"))
+    o.append(txt(450, 430, "الحرف بيقول النظام، والأرقام بتقول الجزء، وحالة الكود بتقول هو مؤكد ولا لسه — والقطعة بتتحدد بالقياس مش بالكود", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["dtc_anatomy"] = dtc_anatomy()
