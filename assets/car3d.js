@@ -650,8 +650,10 @@ export function buildCar(spec, mats){
       const h = yt - yb;
       const wb = bodyHalfAt(x) * 0.93;
       const wt = bodyHalfAt(x) * 0.66 * (0.93 + 0.07*Math.sin(Math.PI*u));
-      const right = [[wb, yb], [wb*0.995, yb+0.34*h], [wt*1.03, yb+0.72*h], [wt*0.99, yt-0.018*h]];
-      const crown = [[wt*0.82, yt-0.003*h], [wt*0.42, yt], [0, yt]];
+      // the last side point is the roof rail: the glass/roof split lands exactly on it, so the
+      // boundary never cuts through a quad and leaves a sawtooth edge
+      const right = [[wb, yb], [wb*0.995, yb+0.34*h], [wt*1.03, yb+0.72*h], [wt*0.995, yb+0.90*h]];
+      const crown = [[wt*0.95, yt-0.010*h], [wt*0.75, yt-0.002*h], [wt*0.38, yt], [0, yt]];
       const pts = [];
       right.forEach(p=>pts.push(p));
       crown.forEach(p=>pts.push(p));
@@ -669,7 +671,7 @@ export function buildCar(spec, mats){
        winding flips the normals in places, and a normal test then punched holes in the roof */
     const isRoofFace = (x, y) => {
       const t = (x+halfL)/L, yb = deckTop(t), yt = Math.max(yb+0.03, silY(t));
-      return y > yb + 0.86*(yt-yb);   // roof rail: the top of the greenhouse is paint, not glass
+      return y > yb + 0.90*(yt-yb);   // the roof rail ring point: above it is paint, below is glass
     };
     const glassGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) =>
       Math.abs(nx) < 0.70 && y > deckTop((x+halfL)/L) - 0.02 && !isRoofFace(x,y), 0.006);
