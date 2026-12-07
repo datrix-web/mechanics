@@ -148,13 +148,14 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=68';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=63';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=64';
 import { pickSource } from '../assets/car-source.js?v=6';
 import { MODELS } from '../assets/models.js?v=b6e49413';
 
 const canvas = document.getElementById('c3d');
 canvas.addEventListener('pointerdown', () => { const h = document.getElementById('tapshint'); if (h) h.style.display = 'none'; }, { once: true });
 const { renderer, scene, camera, controls, contact } = createViewer(canvas);
+renderer.localClippingEnabled = true;   // the donor's glass is cut to the shell with clipping planes
 try { initFamily(renderer); } catch(e) { console.warn('family init', e); }
 Object.assign(PART_INFO, {
   wheel_fl:{ar:'عجل أمامي شمال',en:'Front left wheel',d:'الطار والجنط والقرص. قطر الطار وقاعدة العجل هما أول حاجة تحدد ثبات العربية.'},

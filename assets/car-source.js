@@ -55,7 +55,7 @@ export const SOURCES = {
     tyreR: 0.316,
     tyreW: 0.205,
     track: 1.54,
-    drop: ['Cube.002', 'Cube.003', 'corolla_e180_wheels'],
+    drop: ['Cube.002', 'Cube.003', 'corolla_e180_wheels', 'corolla_e180_body_invisible_dark_0'],
     materials: {
       paint: 'main_paint', glass: 'Material.004', tyre: 'tyre_side',
       alloy: 'Material.011', headlamp: 'klosz', taillamp: 'Material.014'

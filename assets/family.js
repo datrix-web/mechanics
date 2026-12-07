@@ -254,8 +254,14 @@ export function buildFamily(src, spec, opts = {}){
       if (!o.isMesh || !o.geometry) return;
       const b = new THREE.Box3().setFromObject(o);
       if (b.isEmpty()) return;
-      // the donor's glass is one malformed mesh: mirrored panes land on the bonnet, so it goes with
-      // the rest of the stray geometry and the windows stay open until glass is rebuilt here
+      // glass and lamps sit on the surface of the car and are bodywork, not stray geometry: the
+      // donor's glass mesh also carries mirrored panes far outside the shell, and those are cut
+      // away by the clipping planes set on the glass material below
+      const keepNames = [opts.source.materials && opts.source.materials.glass,
+                         opts.source.materials && opts.source.materials.headlamp,
+                         opts.source.materials && opts.source.materials.taillamp].filter(Boolean);
+      const om = Array.isArray(o.material) ? o.material : [o.material];
+      if (om.some(x => x && keepNames.indexOf(x.name) >= 0)) return;
       if (b.min.x < bBox.min.x - m || b.max.x > bBox.max.x + m ||
           b.min.y < bBox.min.y - my || b.max.y > bBox.max.y + my ||
           b.min.z < bBox.min.z - m || b.max.z > bBox.max.z + m) loose.push(o);
@@ -299,6 +305,51 @@ export function buildFamily(src, spec, opts = {}){
     });
     gone.forEach(o => { if (o.parent) o.parent.remove(o); });
     root.userData.interiorDropped = gone.length;
+  }
+
+  // The donor's glass mesh carries the windows of the car plus mirrored panes that land across the
+  // bonnet. Rather than throw the glass away, the panes outside the shell are cut off with clipping
+  // planes set on the shell's own box, and what is left is darkened so the cabin reads as a dark
+  // interior from outside. The interior itself stays in the model for the teardown view.
+  if (opts.source && opts.source.materials && opts.source.materials.glass){
+    const gName = opts.source.materials.glass;
+    const pName = (opts.source.materials.paint) || '';
+    const shell = new THREE.Box3();
+    wrap.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const mm = Array.isArray(o.material) ? o.material : [o.material];
+      if (!mm.some(x => x && x.name && x.name.indexOf(pName) === 0)) return;
+      shell.union(new THREE.Box3().setFromObject(o));
+    });
+    if (!shell.isEmpty()){
+      const pad = 0.04;
+      const planes = [
+        new THREE.Plane(new THREE.Vector3(1, 0, 0), -(shell.min.x - pad)),
+        new THREE.Plane(new THREE.Vector3(-1, 0, 0), shell.max.x + pad),
+        new THREE.Plane(new THREE.Vector3(0, 1, 0), -(shell.min.y - pad)),
+        new THREE.Plane(new THREE.Vector3(0, -1, 0), shell.max.y + pad),
+        new THREE.Plane(new THREE.Vector3(0, 0, 1), -(shell.min.z - pad)),
+        new THREE.Plane(new THREE.Vector3(0, 0, -1), shell.max.z + pad)
+      ];
+      wrap.traverse(o => {
+        if (!o.isMesh || !o.material) return;
+        const mm = Array.isArray(o.material) ? o.material : [o.material];
+        if (!mm.some(x => x && x.name === gName)) return;
+        mm.forEach(x => {
+          if (!x) return;
+          x.clippingPlanes = planes;
+          x.clipShadows = true;
+          x.transparent = true;
+          x.opacity = 0.92;
+          x.depthWrite = true;
+          if (x.color) x.color.setHex(0x0a1016);
+          if (x.roughness != null) x.roughness = 0.12;
+          if (x.metalness != null) x.metalness = 0.35;
+          if (x.envMapIntensity != null) x.envMapIntensity = 1.0;
+          x.side = THREE.DoubleSide;
+        });
+      });
+    }
   }
 
   let bb = new THREE.Box3().setFromObject(wrap);
