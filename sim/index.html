@@ -335,7 +335,7 @@ function refitDefault(){
   const ctr = b.getCenter(new THREE.Vector3());
   const back = new THREE.Vector3(0.74, 0.20, 0.64).normalize();
   defaultFrame = { box: b, ctr, back, env };
-  const D = fitCarBox(b, ctr, back, 0.80, 0.94);
+  const D = fitCarBox(b, ctr, back, 0.62, 0.80);
   controls.target.copy(ctr);
   controls.maxDistance = Math.max(D * 3, 17);
   controls.update();
@@ -660,7 +660,7 @@ if (controls.addEventListener) controls.addEventListener('start', () => { camMan
     const ctr = box.getCenter(new THREE.Vector3());
     const back = new THREE.Vector3(0.74, 0.20, 0.64).normalize();
     defaultFrame = { box, ctr, back, env: { L: _L, W: _W, H: _H } };
-    const D = fitCarBox(box, ctr, back, 0.80, 0.94);
+    const D = fitCarBox(box, ctr, back, 0.62, 0.80);
     controls.target.copy(ctr);
     controls.maxDistance = Math.max(D * 3, 17);
   }
@@ -1058,7 +1058,7 @@ function resize(){
   camera.aspect = w/h; camera.updateProjectionMatrix();
   // keep the default shot framed the same on any canvas shape, unless the user has moved the camera
   if (defaultFrame && !camManual && !selected){
-    fitCarBox(defaultFrame.box, defaultFrame.ctr, defaultFrame.back, 0.80, 0.94);
+    fitCarBox(defaultFrame.box, defaultFrame.ctr, defaultFrame.back, 0.62, 0.80);
     controls.update();
   }
 }
