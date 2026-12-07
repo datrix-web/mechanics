@@ -158,7 +158,10 @@ export function buildFamily(src, spec, opts = {}){
   // The arch opening belongs to the body, so the tyre has to be sized by the body's own vertical
   // scale, not by the catalogue tyre radius: that is what makes the wheel fill its arch instead of
   // looking like a castor. Wheels stay round (uniform k) and the car sits on the tyre contact patch.
-  const k = sy;
+  // the van and pickup donors were modelled with small wheels under big arches, so their tyres get
+  // a per-family size correction to fill the opening like the real thing
+  const WHEEL_BOOST = { van: 1.30, pickup: 1.22 };
+  const k = sy * (WHEEL_BOOST[spec.body] || 1);
   const halfTrack = (spec.track ? spec.track / 1000 : spec.W * 0.86) / 2;
   Object.keys(wheelNodes).forEach(kk => {
     const node = wheelNodes[kk];
