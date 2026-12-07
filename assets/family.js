@@ -209,6 +209,15 @@ export function buildFamily(src, spec, opts = {}){
       axleX[x.part] - c2.x, spec.wr - c2.y, sideZ[x.part] - c2.z));
   });
 
+  try {
+    document.body.dataset.famdbg = JSON.stringify({
+      size0: [size0.x, size0.y, size0.z].map(v => +v.toFixed(3)),
+      scale: [sx, sy, sz].map(v => +v.toFixed(3)),
+      lenOnZ, axles: [+b.toFixed(3), +c.toFixed(3)], span: [+lo.toFixed(3), +hi.toFixed(3)],
+      final: [box.min.x, box.max.x, box.min.y, box.max.y, box.min.z, box.max.z].map(v => +v.toFixed(3)),
+      parts: baked.reduce((a, x) => (a[x.part] = (a[x.part] || 0) + 1, a), {})
+    });
+  } catch(e){}
   // group into teardown parts
   const car = new THREE.Group();
   const parts = {};
