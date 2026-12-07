@@ -230,7 +230,7 @@ export function fitShellToProfile(car, wrap, spec, sil, opts = {}){
        cabin open, so the cabin span is left to the shell until a transform that keeps the panels
        welded is found. The roofline height still comes from the trace below. */
     dS = 0; dB = 0;
-    fitDiag.cabNeed = { dS: +Math.min(0.45, Math.max(-0.45, (L/2 - c0 * L) - xS)).toFixed(3),
+    var cabNeed = { dS: +Math.min(0.45, Math.max(-0.45, (L/2 - c0 * L) - xS)).toFixed(3),
                         dB: +Math.min(0.45, Math.max(-0.45, (L/2 - c1 * L) - xB)).toFixed(3) };
   }
   const dxOf = (x) => {
@@ -246,7 +246,7 @@ export function fitShellToProfile(car, wrap, spec, sil, opts = {}){
   };
   const xmap = (x) => xbase(x + dxOf(x));
 
-  const fitDiag = { cabNeed: null, topSamp: [0.05,0.2,0.35,0.5,0.65,0.8,0.95].map(t => +topS[Math.min(NB-1, Math.round(t*NB))].toFixed(3)) };
+  const fitDiag = { cabNeed, topSamp: [0.05,0.2,0.35,0.5,0.65,0.8,0.95].map(t => +topS[Math.min(NB-1, Math.round(t*NB))].toFixed(3)) };
   const Mi = new THREE.Matrix4(), NM = new THREE.Matrix3();
   const n3 = new THREE.Vector3();
   body.forEach(o => {
