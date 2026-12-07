@@ -21,8 +21,8 @@ function prepare(){
   if (_ready) return Promise.resolve(true);
   if (_pending) return _pending;
   _pending = Promise.all([
-    import('./vendor/meshopt_decoder.module.js'),
-    import('./vendor/KTX2Loader.js')
+    import('./vendor/meshopt_decoder.module.js?v=2'),
+    import('./vendor/KTX2Loader.js?v=2')
   ]).then(([mo, kx]) => {
     _loader.setMeshoptDecoder(mo.MeshoptDecoder);
     const ktx2 = new kx.KTX2Loader().setTranscoderPath('./assets/vendor/basis/').detectSupport(_renderer);
