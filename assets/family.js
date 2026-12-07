@@ -256,9 +256,9 @@ export function buildFamily(src, spec, opts = {}){
   const RWD = /خلفي|رباعي/.test(String(spec.drive || ''));
   const P = (a, y, b) => alongX ? [a, y, b] : [b, y, a];
   const mat = (c, mt, rg) => new THREE.MeshStandardMaterial({ color: c, metalness: mt, roughness: rg });
-  const M_STEEL = mat(0x6b7681, 0.75, 0.45);
-  const M_DARK = mat(0x39424c, 0.6, 0.6);
-  const M_ALLOY = mat(0x9aa4ae, 0.9, 0.32);
+  const M_STEEL = mat(0x4e5863, 0.8, 0.42);
+  const M_DARK = mat(0x272e36, 0.55, 0.65);
+  const M_ALLOY = mat(0x7c868f, 0.92, 0.3);
   const M_RUBBER = mat(0x14171b, 0.1, 0.9);
   const M_TANK = mat(0x2f3841, 0.4, 0.75);
   const M_COPPER = mat(0x8a5a3a, 0.8, 0.4);
