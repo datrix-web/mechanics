@@ -87,7 +87,7 @@
 <div class="plist" id="plist"></div>
 
 <div class="honest"><b>إيه الحقيقي وإيه التقريبي</b>
-اختار موديل من فوق، والعربية بتتحمّل من جسم مرخّص <strong>CC0 1.0</strong> من tevy.dev، واحد لكل عائلة جسم (سيدان، هاتشباك، SUV، بيك أب، فان). الجسم بيتحجّم على <strong>مقاسات الموديل الحقيقية</strong>: الطول والعرض والارتفاع وقاعدة العجلات والمسار، والعجل بيتظبط على قوسه. القشرة والزجاج والصالون من الجسم المرخّص، واللون بيتغير لدهان العربية المختارة. حوض المحرك فاضي عن قصد: مفيش مجسم محرك مرخّص.
+اختار موديل من فوق، والعربية بتتحمّل من جسم مرخّص <strong>CC0 1.0</strong> من tevy.dev، واحد لكل عائلة جسم (سيدان، هاتشباك، SUV، بيك أب، فان). الجسم بيتحجّم على <strong>مقاسات الموديل الحقيقية</strong>: الطول والعرض والارتفاع وقاعدة العجلات والمسار، والعجل بيتظبط على قوسه. القشرة والزجاج والصالون من الجسم المرخّص، واللون بيتغير لدهان العربية المختارة. حوض المحرك والشاسيه والعادم <strong>مجسّمين موديل</strong> على مقاسات العربية نفسها (بلوك، مانيفولد سحب، بطارية، خزانات، سيور، وشاسيه سفلي بعادم ومساعدين وتانك وخطوط) — مش سكان من المصنع ومش قطع مصنع، وشكلهم تقريبي للشرح. لما تفتح المحرك القشرة بتخفّ عشان تشوف الحوض.
 زرار <strong>شكل واقعي / وضع التفكيك</strong> بيبدّل بين المجسم الواقعي ووضع التفكيك. في وضع التفكيك القشرة برمجية (مبنية من بروفايل جانبي بكوات عجل) والأجزاء الداخلية نماذج هندسية مبسطة في أماكنها الوظيفية الصحيحة — المحرك قدام، الفتيس وراه، التانك تحت الكنبة، العفشة عند العجل.
 اللي <strong>مش</strong> حقيقي: الجسم مرخّص لكنه <strong>مش سكان من المصنع</strong> — هو أقرب شكل من المجموعة المتاحة، مش نسخة مطابقة للموديل، فخط السقف وزوايا القوايم وانحدار الكبوت تقريب. التفاصيل الداخلية للمحرك والفتيس مبسطة للشرح، مش قطع مصنع. الأبعاد والمواصفات في صفحة كل موديل هي المرجع.</div>
 
@@ -517,7 +517,7 @@ function hidePanel(){
   document.getElementById('pc').classList.remove('show');
   clearHighlight();
   selectedPartLabel = null;
-  if (current){ Object.values(current.parts).forEach(p => { p.obj.visible = true; }); applyExplode(); }
+  if (current){ Object.values(current.parts).forEach(p => { p.obj.visible = true; }); setShellFade(false); applyExplode(); }
   if (current && current.car) current.car.position.y = 0;   // lower the lift when the panel closes
   hideUnderDetail();
   liftRig.visible = false;
@@ -551,6 +551,30 @@ function highlightPart(p){
 function isolate(k){
   try { return isolateInner(k); } catch(e){ window.__isolateErr = String(e && e.stack || e); }
 }
+const shellFadeSaved = [];
+function setShellFade(on){
+  if (on){
+    if (shellFadeSaved.length) return;
+    ['body', 'glass', 'roof', 'doors', 'trunk'].forEach(key => {
+      const p = current.parts[key]; if (!p) return;
+      p.obj.traverse(o => {
+        if (!o.isMesh || !o.material) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(m => {
+          if (m.userData.__faded) return;
+          shellFadeSaved.push([m, m.transparent, m.opacity, m.depthWrite]);
+          m.userData.__faded = true;
+          m.transparent = true; m.opacity = 0.14; m.depthWrite = false;
+        });
+      });
+    });
+  } else {
+    shellFadeSaved.forEach(([m, t, o, d]) => {
+      m.transparent = t; m.opacity = o; m.depthWrite = d; m.userData.__faded = false;
+    });
+    shellFadeSaved.length = 0;
+  }
+}
 function isolateInner(k){
   const info = PART_INFO[k]; if (!info || !current) return;
   // some licensed bodies do not carry every part; never leave the page on a dead link
@@ -565,6 +589,8 @@ function isolateInner(k){
   Object.values(current.parts).forEach(p => { p.obj.visible = true; });
   // the bay is sealed by the bonnet, so the engine view opens it instead of showing a closed lid
   if (k === 'engine' && current.parts.hood) current.parts.hood.obj.visible = false;
+  // a sealed shell hides the bay from every outside angle, so the engine view fades the body instead
+  setShellFade(k === 'engine');
   if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   liftRig.visible = false;
   const p = current.parts[k];
