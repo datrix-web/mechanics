@@ -244,7 +244,7 @@ export function buildFamily(src, spec, opts = {}){
       _bodyNode.traverse(o => {
         if (!o.isMesh || !o.material) return;
         const mm = Array.isArray(o.material) ? o.material : [o.material];
-        if (!mm.some(x => x && x.name === pName)) return;
+        if (!mm.some(x => x && x.name && x.name.indexOf(pName) === 0)) return;   // main_paint, main_paint001 ...
         bBox.union(new THREE.Box3().setFromObject(o));
       });
     }
