@@ -235,7 +235,7 @@ export function buildFamily(src, spec, opts = {}){
   // Left in, it inflates the measured box and hangs below the ground line, so when the source names
   // its body node every mesh whose box is not inside the body's own box is removed before anything
   // is measured. The box is the body's, never the whole scene graph.
-  if (_bodyNode){
+  if (_bodyNode && (!opts.source || opts.source.trimStray !== false)){
     // the body node also carries the donor's interior, so the reference box is the shell itself:
     // the meshes that wear the paint material. Anything reaching past that box is not bodywork.
     const pName = opts.source && opts.source.materials && opts.source.materials.paint;

@@ -78,6 +78,9 @@ export const SOURCES = {
     track: 1.52,
     uniform: true,
     bodyNode: 'e180_body_82',
+    // this file is clean: its bumpers, lamps and wheels are separate nodes that sit outside the
+    // painted shell, so the stray-geometry trim is switched off for it
+    trimStray: false,
     // the file is Y-up with the nose at +z; the sim puts the front on +x, so it is turned half a turn
     yaw: Math.PI,
     wheelNode: 'e180_wheel.001_51',
