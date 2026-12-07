@@ -16,7 +16,12 @@
 <link rel="stylesheet" href="../../assets/style.css?v=6">
 <style>
   .vbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 18px}
-  .vbar input{flex:1;min-width:220px}
+  .vbar input{flex:1;min-width:220px;background:rgba(10,16,24,.9);border:1px solid var(--line2);color:var(--ink);
+    border-radius:10px;padding:11px 14px;font-family:inherit;font-size:14px;outline:none}
+  .vbar input::placeholder{color:var(--mut2)}
+  .vbar input:focus{border-color:rgba(90,190,220,.55);box-shadow:0 0 0 3px rgba(90,190,220,.12)}
+  .vempty{border:1px dashed var(--line2);border-radius:14px;padding:26px 18px;text-align:center;color:var(--mut);font-size:14px;line-height:1.9}
+  .vempty b{color:var(--ink2);display:block;margin-bottom:4px;font-size:15px}
   .vbar select{background:rgba(10,16,24,.9);border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;max-width:260px}
   .vcount{font-size:13px;color:var(--mut);margin:0 0 10px}
   .vrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:rgba(8,13,20,.55)}
@@ -79,6 +84,12 @@ function render(reset){
   const mk = document.getElementById('mk').value;
   const list = flat.filter(r => (mk === 'all' || r.make === mk) && (!q || r.make.toLowerCase().includes(q) || r.model.toLowerCase().includes(q)));
   vc.textContent = 'النتايج: ' + list.length.toLocaleString('ar-EG') + ' موديل';
+  if (!list.length){
+    rowsEl.innerHTML = '<div class="vempty"><b>مفيش نتايج بالاسم ده</b>جرّب اسم ماركة بالإنجليزي (زي Toyota) أو اختار ماركة من القايمة، أو امسح البحث وشوف الكل.</div>';
+    moreBtn.style.display = 'none';
+    vc.textContent = 'مفيش نتايج';
+    return;
+  }
   const slice = list.slice(shown, shown + PAGE);
   const frag = document.createDocumentFragment();
   slice.forEach(r => {

@@ -65,7 +65,7 @@ def footer(root):
 <a class="brand" href="{root}index.html"><img src="{root}assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
 <nav>{links}</nav>
 <div>© 2026 ENG:Datrix</div>
-<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات ثلاثية الأبعاد: "Realistic Cars" by vinish.dev — CC BY 4.0 (كل موديل بيستخدم أقرب جسم من المجموعة، والأبعاد والنسب بتتظبط على مقاسات الموديل نفسه).</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات: ستة أجسام مرخّصة CC0 1.0 من tevy.dev، واحد لكل عائلة (سيدان، هاتشباك، SUV، بيك أب، كوبيه، فان). كل موديل بياخد جسم عيلته ومتحجّم على طوله وعرضه وارتفاعه وقاعدة عجلاته الحقيقية، فهو مش سكان مصنع ولا نسخة مطابقة للموديل.</div>
 </div>
 <div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
 </footer>
