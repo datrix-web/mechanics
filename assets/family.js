@@ -260,7 +260,7 @@ export function fitShellToProfile(car, wrap, spec, sil, opts = {}){
       // shell's own cabin stays where it was modelled, because the reference photo is a three
       // quarter and its station positions along the length are not reliable enough to move a
       // windscreen by
-      const ky = Math.min(1.12, Math.max(0.88, (topT(t) - y0) / yS));
+      const ky = Math.min(1.22, Math.max(0.86, (topT(t) - y0) / yS));
       const kz = Math.min(1.10, Math.max(0.90, halfT(t) / Math.max(1e-4, atBin(halfS, v3.x))));
       const h = 0.01;
       const kx = (xmap(v3.x + h) - xmap(v3.x - h)) / (2 * h);
