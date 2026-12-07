@@ -233,13 +233,11 @@ def render_section(sec):
     rows = []
     for i, l in enumerate(ls, 1):
         rows.append(f'<a class="row" href="../{l["slug"]}/"><span class="n">{i:02d}</span><div><h4>{esc(l["title"])}</h4><p>{esc(l["sub"])}</p></div><span class="tag ready">{l.get("level","متوسط")}</span></a>')
-    for t, s in sec.get("planned", []):
-        rows.append(f'<div class="row disabled"><span class="n">—</span><div><h4>{esc(t)}</h4><p>{esc(s)}</p></div><span class="tag soon">قريبًا</span></div>')
     body = f"""<main class="wrap lesson">
 <div class="crumb"><a href="{root}index.html">الرئيسية</a> / <span>{esc(sec["title"])}</span></div>
 <h1>{esc(sec["title"])}</h1>
 <p class="sub">{esc(sec["desc"])}</p>
-<div class="tags"><span>{len(ls)} درس جاهز</span><span>{len(sec.get("planned",[]))} درس في الطريق</span></div>
+<div class="tags"><span>{len(ls)} درس جاهز</span></div>
 <div class="prose"><div class="rows" style="margin-top:26px">{''.join(rows)}</div></div>
 </main>"""
     return head(f'{sec["title"]} — {SITE}', sec["desc"], root, sec["id"]) + nav(sec["id"], root) + body + footer(root)
@@ -292,8 +290,8 @@ def render_home():
 <div class="sec-head"><div><div class="kicker">المحاكاة</div><h2>العربية قدامك، بتتفك قطعة قطعة</h2><p>اختار نوع العربية، دوّر حوالين المجسم، واضغط على أي قطعة تشوف اسمها ووظيفتها وشرحها.</p></div></div>
 <div class="cards">
 <a class="card" href="sim/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["cube"]}</svg></div><h3>مجسم 3D بيتفك</h3><p>سيدان، هاتشباك، SUV، بيك أب، ديزل، أوتوماتيك، هجين. كل قطعة بتتعزل لوحدها وتتعرف عليها.</p><div class="go">افتح المجسم ←</div></a>
-<div class="card off"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["engine"]}</svg></div><h3>دورة المحرك <span class="tag soon">قريبًا</span></h3><p>بستم بيتحرك بمعادلة الكرنك، والضغط بيتحسب، ومخطط P-V بيتغير مع كل شوط.</p><div class="go">هتفتح قريب</div></div>
-<div class="card off"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["gauge"]}</svg></div><h3>الأداء والفرملة <span class="tag soon">قريبًا</span></h3><p>تسارع 0-100 ومسافة فرملة بالفيزياء: قدرة، مقاومة هواء، تماسك كاوتش.</p><div class="go">هتفتح قريب</div></div>
+<a class="card" href="engine-cycle/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["engine"]}</svg></div><h3>دورة الشوط الرباعي</h3><p>الاشواط الأربعة بالرسم: السحب والضغط والاشتعال والعادم، وليه كل شوط بيعمل إيه.</p><div class="go">افتح الدرس ←</div></a>
+<a class="card" href="brakes/"><div class="ico"><svg viewBox="0 0 24 24">{ICONS["gauge"]}</svg></div><h3>الفرامل بالحساب</h3><p>من الدواسة للعجلة: القوة والضغط والمسافة، وإيه اللي بيخلي الفرامل تضعف.</p><div class="go">افتح الدرس ←</div></a>
 </div>
 </div></section>
 </main>"""
