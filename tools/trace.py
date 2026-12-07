@@ -31,7 +31,7 @@ def car_mask(path, white_only=False):
     mx = a.max(2)
     mn = a.min(2)
     sat = (mx - mn) / np.maximum(mx, 1)
-    floor = 150 if white_only else 95
+    floor = 110 if white_only else 95
     mask = ((mx > floor) & (sat < 0.25)).astype(np.uint8)
     lab, n = ndimage.label(mask)
     if n == 0:
