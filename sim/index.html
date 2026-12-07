@@ -502,7 +502,8 @@ function isolate(k){
   const dist = carSize.length() * (lowPart ? 1.05 : 1.3);
   controls.target.copy(best);
   camera.position.copy(best).add(dir.multiplyScalar(dist));
-  if (lowPart) camera.position.y = 1.0;   // eye level under the raised car, looking up at the floor pan
+  if (lowPart) camera.position.y = Math.max(0.45, best.y - 1.15);   // below the sill, looking up at the floor pan
+  controls.update();   // hand the new position to the orbit controls, or the next frame snaps it back
   highlightPart(p);
   // anchor the chip on the part surface nearest the camera, so a wide part's label sits on the door you can see
   const pb = new THREE.Box3().setFromObject(p.obj);
@@ -609,6 +610,7 @@ if (_pp){
 }
 resize();
 tick();
-window.__fam = () => current;   // debug hook: inspect the built car from the console
+window.__fam = () => current;
+window.__cam = () => [camera.position.toArray().map(v=>+v.toFixed(2)), controls.target.toArray().map(v=>+v.toFixed(2)), current ? +current.car.position.y.toFixed(2) : null];   // debug hook: inspect the built car from the console
 </script>
 </body></html>
