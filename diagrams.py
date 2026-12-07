@@ -207,4 +207,63 @@ def battery_cut():
     o.append('</svg>')
     return "".join(o)
 
+# ---------- 6. starting circuit ----------
+def start_circuit():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 55 {W} 400" role="img" aria-label="دائرة تدوير تعليمية: بطارية، فيوز، كونتاكت، سولينويد، مارش، أرضي" style="direction:ltr">', defs("st")]
+    # battery
+    o.append('<rect x="40" y="250" width="150" height="96" rx="10" class="box"/>')
+    o.append(txt(115, 288, "بطارية 12 فولت", cls="svg-lbl"))
+    o.append(txt(115, 310, "القطب الموجب فوق", cls="svg-sm"))
+    o.append('<circle cx="58" cy="250" r="5" fill="#ffb648"/>')
+    o.append('<circle cx="172" cy="250" r="5" fill="rgba(120,180,255,.8)"/>')
+    # main fuse
+    o.append('<rect x="250" y="150" width="110" height="52" rx="8" class="box-w"/>')
+    o.append(txt(305, 182, "فيوز رئيسي", cls="svg-lbl"))
+    # ignition switch
+    o.append('<rect x="250" y="270" width="110" height="56" rx="8" class="box-a"/>')
+    o.append(txt(305, 296, "مفتاح الكونتاكت", cls="svg-lbl"))
+    o.append(txt(305, 314, "وضع START", cls="svg-sm"))
+    # solenoid / relay
+    o.append('<rect x="430" y="150" width="150" height="80" rx="10" class="box"/>')
+    o.append(txt(505, 182, "سولينويد", cls="svg-lbl"))
+    o.append(txt(505, 202, "طرف 30 · طرف 50", cls="svg-sm"))
+    # starter motor
+    o.append('<circle cx="700" cy="190" r="46" class="box"/>')
+    o.append('<circle cx="700" cy="190" r="16" class="box-a"/>')
+    o.append(txt(700, 196, "مارش", cls="svg-lbl"))
+    o.append(txt(700, 258, "موتور التدوير", cls="svg-sm"))
+    # earth
+    o.append('<path d="M700 236 V300" class="ln"/>')
+    o.append('<path d="M666 300 H734" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M676 310 H724" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M686 320 H714" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append(txt(700, 342, "أرضي المحرك (الشاسيه)", cls="svg-sm"))
+    # heavy cables (amber, thick)
+    o.append('<path d="M172 250 V210 H250" class="ln-w" stroke-width="5"/>')
+    o.append('<path d="M360 176 H430" class="ln-w" stroke-width="5"/>')
+    o.append('<path d="M580 176 H654" class="ln-w" stroke-width="5"/>')
+    # control wire (thin cyan)
+    o.append('<path d="M305 270 V226" class="ln-a"/>')
+    o.append('<path d="M360 298 H505 V230" class="ln-a"/>')
+    # return path to battery negative
+    o.append('<path d="M58 250 V420 H790 V342" class="ln-d"/>')
+    o.append(txt(430, 442, "مسار الرجوع: من أرضي المحرك إلى قطب البطارية السالب", cls="svg-sm"))
+    # test points
+    T = [(215, 210, 215, 196, "12.6 فولت ساكنة", "middle"),
+         (505, 230, 505, 348, "8–10 فولت وقت التدوير", "middle"),
+         (700, 236, 752, 300, "أقل من 0.2 فولت", "start")]
+    for cx, cy, lx, ly, label, an in T:
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+        o.append(txt(lx, ly, label, cls="svg-sm", anchor=an))
+    # legend
+    o.append('<path d="M40 380 H90" class="ln-w" stroke-width="5"/>')
+    o.append(txt(98, 384, "كابل سميك (تيار عالي)", cls="svg-sm", anchor="start"))
+    o.append('<path d="M300 380 H350" class="ln-a"/>')
+    o.append(txt(358, 384, "سلك تحكم رفيع", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
 DIAGRAMS["battery_cut"] = battery_cut()
+DIAGRAMS["start_circuit"] = start_circuit()
