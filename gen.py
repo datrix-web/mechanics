@@ -331,7 +331,7 @@ def main():
                       "wb": _m["wb"], "track": _m["track"], "wr": _m["wheelR"],
                       "hp": _m["hp"], "nm": _m["nm"], "cc": _m["cc"], "gear": _m["gear"],
                       "weight": _m["weight"], "acc": _m["acc"], "drive": _m["drive"], "eng": _m["eng"],
-                      "sil": _m.get("sil")})
+                      "sil": _m.get("sil"), "cabT": _m.get("cabT")})
     _js = "export const MODELS = " + _json.dumps(_rows, ensure_ascii=False) + ";\n"
     (BASE / "assets" / "models.js").write_text(_js, encoding="utf-8")
     # cache-bust the catalog import by content, so a changed catalog never serves stale

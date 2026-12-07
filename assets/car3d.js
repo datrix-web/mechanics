@@ -507,6 +507,40 @@ export function buildCar(spec, mats){
   };
   const silY = (t) => y0 + silAt(t) * (H - y0);
   const halfL = L/2, halfW = W/2;
+
+  /* ----- cabin span and beltline, read off the same measured profile -----
+     c0 is the cowl (windscreen base) and c1 the point where the roof line stops falling and the
+     boot lid starts. A traced model carries them as T.cabT; otherwise they are the dips either
+     side of the roof. Everything above the beltline is a separate loft, so the body no longer
+     extrudes the roof out of one slab. */
+  const isPickup = (T.parts || []).includes('chassis');
+  let c0 = isPickup ? 0.30 : (T.cab ? T.cab[0] : 0.33), c1 = isPickup ? 0.66 : (T.cab ? T.cab[1] : 0.80);
+  if (sil && !isPickup){
+    if (Array.isArray(T.cabT) && T.cabT.length === 2){ c0 = T.cabT[0]; c1 = T.cabT[1]; }
+    else {
+      let a = null, b = null;
+      for (let i=1;i<200;i++){ const t=i/200; if (silY(t) > belt+0.04){ if (a===null) a=t; b=t; } }
+      if (a !== null && b - a > 0.12){ c0 = a; c1 = b; }
+    }
+  }
+  /* the beltline the doors stop at: the measured cowl height, easing up towards the rear deck */
+  const beltAt = (t) => {
+    if (!sil) return belt;
+    const u = Math.min(1, Math.max(0, (t-c0)/Math.max(1e-6, c1-c0)));
+    const s = u*u*(3-2*u);
+    return silY(c0) + (silY(c1)-silY(c0))*0.42*s;
+  };
+  /* shell top: measured bonnet and boot outside the cabin, the beltline through it, eased at both
+     ends so the body does not step under the A and C pillars */
+  const deckTop = (t) => {
+    if (!sil) return belt;
+    const w = 0.03;
+    if (t <= c0-w || t >= c1+w) return silY(t);
+    const bl = beltAt(Math.min(c1, Math.max(c0, t)));
+    if (t < c0){ const k=(t-(c0-w))/w; return silY(t)*(1-k)+bl*k; }
+    if (t > c1){ const k=(t-c1)/w; return bl*(1-k)+silY(t)*k; }
+    return bl;
+  };
   const car = new THREE.Group();
   const parts = {};
 
@@ -521,13 +555,12 @@ export function buildCar(spec, mats){
   };
 
   /* ----- lower body (lofted) ----- */
-  const isPickup = (T.parts || []).includes('chassis');
   let topKeys;
   if (sil && !isPickup){
-    // the shell follows the measured outline everywhere it stays below the beltline: bonnet,
-    // cowl, boot and both bumper heights; through the cabin it is clipped at the belt
+    // bonnet, boot and both bumper heights come straight from the measured outline; through the
+    // cabin the shell stops at the beltline, where the greenhouse loft takes over
     topKeys = [];
-    for (let i=0;i<=40;i++){ const t = i/40; topKeys.push([t, silY(t)]); }
+    for (let i=0;i<=60;i++){ const t = i/60; topKeys.push([t, deckTop(t)]); }
   } else {
     topKeys = isPickup
       ? [[0, y0+0.18],[0.05, y0+0.30],[0.12, belt*0.92],[0.26, belt],[0.44, belt*0.99],[0.50, belt*0.72],[0.98, belt*0.72],[1, y0+0.26]]
@@ -587,19 +620,13 @@ export function buildCar(spec, mats){
     bodyGrp.add(lip);
   });
   // bumpers + sills
-  bodyGrp.add(box(0.14, 0.20, W*0.86, mats.paintDark, -halfL+0.05, y0+0.13, 0));
-  bodyGrp.add(box(0.14, 0.20, W*0.86, mats.paintDark,  halfL-0.05, y0+0.13, 0));
-  bodyGrp.add(box(L*0.40, 0.06, W*0.62, mats.paintDark, 0, y0+0.05, 0));
+  const bmpMat = sil ? mats.paint : mats.paintDark;
+  bodyGrp.add(box(0.13, 0.19, W*0.80, bmpMat, -halfL+0.045, y0+0.14, 0));
+  bodyGrp.add(box(0.13, 0.19, W*0.80, bmpMat,  halfL-0.045, y0+0.14, 0));
+  bodyGrp.add(box(L*0.36, 0.05, W*0.56, mats.paintDark, 0, y0+0.015, 0));
   addPart('body', bodyGrp, [0, 1.9, 0]);
 
   /* ----- greenhouse: glass loft + roof + pillars ----- */
-  let c0 = isPickup ? 0.30 : (T.cab ? T.cab[0] : 0.33), c1 = isPickup ? 0.66 : (T.cab ? T.cab[1] : 0.80);
-  if (sil && !isPickup){
-    // the cabin is exactly where the measured outline rises above the beltline
-    let a = null, b = null;
-    for (let i=0;i<=240;i++){ const t = i/240; if (silY(t) > belt + 0.035){ if (a === null) a = t; b = t; } }
-    if (a !== null && b - a > 0.12){ c0 = a; c1 = b; }
-  }
   const cabLen = (c1-c0)*L;
   const roofKeys = [[0, belt-0.02],[0.10, roof-0.03],[0.22, roof],[0.78, roof],[0.90, roof-0.04],[1, belt-0.02]];
   // real roof line: windscreen rake, roof peak position and rear glass rake come from the profile
@@ -609,15 +636,45 @@ export function buildCar(spec, mats){
   const xa = -halfL + (c0+0.055*(c1-c0))*L, xb = -halfL + (c0+0.60*(c1-c0))*L, xc = -halfL + (c1-0.04*(c1-c0))*L;
 
   if (sil && !isPickup){
-    /* ----- measured body: the shell already carries the real roof and pillars, so the glass,
-       the bonnet, the boot lid and the roof are cut straight out of it ----- */
-    const xC0 = -halfL + c0*L, xC1 = -halfL + c1*L, xMid = (xC0+xC1)/2;
-    const glassGeo = sliceFaces(bodyGeo, (x,y,z,nx,ny,nz) =>
-      y > belt-0.04 && Math.abs(ny) < 0.62 && x > xC0-0.03 && x < xC1+0.03 && Math.abs(x-xMid) > 0.05, 0.006);
+    /* ----- greenhouse: lofted from the beltline up to the measured roof line -----
+       One closed section per station, so the windscreen rake, the roof crown and the backlight
+       all come from the traced outline, and the section is narrower at the top than at the belt
+       so the greenhouse tapers in against the body. Glass and roof are then cut out of the loft. */
+    const GN = 28;
+    const bodyHalfAt = (x) => lerpKeys(widthKeys, (x+halfL)/L) * planTaper(x);
+    const ghSec = (u) => {
+      const t = c0 + u*(c1-c0), x = -halfL + t*L;
+      const yb = deckTop(t) - 0.015;
+      const yt = Math.max(yb + 0.03, silY(t));
+      const h = yt - yb;
+      const wb = bodyHalfAt(x) * 0.985;
+      const wt = bodyHalfAt(x) * 0.72 * (0.93 + 0.07*Math.sin(Math.PI*u));
+      const right = [[wb, yb], [wb*0.995, yb+0.34*h], [wt*1.02, yb+0.74*h], [wt*0.90, yt-0.05*h]];
+      const crown = [[wt*0.55, yt-0.004], [0, yt]];
+      const pts = [];
+      right.forEach(p=>pts.push(p));
+      crown.forEach(p=>pts.push(p));
+      for (let k=crown.length-1;k>=0;k--) pts.push([-crown[k][0], crown[k][1]]);
+      for (let k=right.length-1;k>=0;k--) pts.push([-right[k][0], right[k][1]]);
+      pts.push([-wb*0.45, yb-0.004], [wb*0.45, yb-0.004]);
+      return {x, pts, yb, yt, wt};
+    };
+    const gsecs = [];
+    for (let i=0;i<GN;i++) gsecs.push(ghSec(i/(GN-1)));
+    const ghGeo = loft(gsecs, mats.paint, true, true).geometry;
+    const glassGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) =>
+      Math.abs(ny) < 0.55 && y > deckTop((x+halfL)/L) - 0.02, 0.006);
     addPart('glass', mesh(glassGeo, mats.glass), [0, 1.5, 0]);
-    const roofGeo = sliceFaces(bodyGeo, (x,y,z,nx,ny,nz) =>
-      ny > 0.60 && y > belt && x >= xC0-0.02 && x <= xC1+0.02, 0.004);
+    const roofGeo = sliceFaces(ghGeo, (x,y,z,nx,ny,nz) => ny > 0.55, 0.004);
     const roofGrp0 = new THREE.Group(); roofGrp0.add(mesh(roofGeo, mats.paint));
+    // pillars sit on the loft's own skin, not beside it
+    [0.045, 0.50, 0.955].forEach(u=>{
+      const s2 = ghSec(u);
+      [-1,1].forEach(sd=>{
+        roofGrp0.add(box(0.075, Math.max(0.05, s2.yt-s2.yb-0.02), 0.05, mats.paintDark,
+          s2.x, (s2.yb+s2.yt)/2, sd*s2.wt*0.99));
+      });
+    });
     addPart('roof', roofGrp0, [0, 1.75, 0]);
   } else {
   const gsecs = [];

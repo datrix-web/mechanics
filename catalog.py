@@ -112,9 +112,21 @@ SIL = {
    [0.96,0.56],[1,0.46]],
 }
 
+# Where the cabin starts and ends along the length: the cowl (windscreen base) and the point where
+# the roof line stops falling and the boot lid begins. Read off the same profile as SIL. The shell
+# stops at the beltline between these two, and the greenhouse is lofted on top of it.
+CABT = {
+ "toyota-corolla-2019": [0.20, 0.85],
+ "hyundai-elantra-2021": [0.33, 0.87],
+ "hyundai-accent-2019": [0.34, 0.88],
+ "nissan-sunny-2020": [0.35, 0.90],
+}
+
 for _mk, _m in ALL_MODELS:
     if _m["slug"] in SIL:
         _m["sil"] = SIL[_m["slug"]]
+    if _m["slug"] in CABT:
+        _m["cabT"] = CABT[_m["slug"]]
 
 # Which licensed CC BY body from the vinish.dev "Realistic Cars" pack each model uses.
 # Bodies are matched by body style; dimensions, colour and stance come from the model itself.
