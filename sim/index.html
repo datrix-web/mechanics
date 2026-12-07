@@ -219,6 +219,54 @@ function load(spec){
       document.body.dataset.fam = _fam;
     }).catch(err => { console.warn('family base failed', err); document.body.dataset.mesh = 'fail'; });
   }
+  const _useMesh = meshMode && new URLSearchParams(location.search).get('mesh') !== '0';
+  if (_useMesh && typeof spec !== 'string' && spec && spec.body){
+    const mats2 = makeMaterials(spec.paint || 0xc9cdd3);
+    loadBodyBase(spec.mesh || spec.body).then(base => {
+      if (current !== built) return;
+      const fitted = fitBodyMesh(base, spec, mats2);
+      const SHELL_KEYS = ['body','glass','roof','hood','trunk','doors','wheels','lights'];
+      SHELL_KEYS.forEach(k => {
+        if (built.parts[k]) built.parts[k].obj.visible = false;
+      });
+      built.shellKeys = SHELL_KEYS;
+      const g = new THREE.Group();
+      g.add(fitted.root);
+      g.userData.key = 'body';
+      built.car.add(g);
+      built.parts.body = { obj: g, dir: new THREE.Vector3(0, 1.9, 0), home: new THREE.Vector3(0,0,0) };
+      g.traverse(o => { o.userData.part = 'body'; });
+      // the licensed shell is what you see in one piece; the mechanical internals stay in the
+      // scene but hidden, because they are what the teardown slider pulls apart
+      Object.keys(built.parts).forEach(k => {
+        if (k === 'body') return;
+        built.parts[k].obj.visible = false;
+      });
+      built.hasShell = true;
+      buildPartList();
+      const shellBB = new THREE.Box3().setFromObject(g);
+      const shS = shellBB.getSize(new THREE.Vector3());
+      const shC = shellBB.getCenter(new THREE.Vector3());
+      Object.keys(built.parts).forEach(k => {
+        if (k === 'body') return;
+        const p = built.parts[k];
+        const sz = new THREE.Box3().setFromObject(p.obj).getSize(new THREE.Vector3());
+        const f = Math.min(1,
+          0.90 * shS.x / Math.max(1e-3, sz.x),
+          0.90 * shS.y / Math.max(1e-3, sz.y),
+          0.90 * shS.z / Math.max(1e-3, sz.z));
+        p.obj.scale.multiplyScalar(f);
+        p.home.multiplyScalar(f);
+        p.dir.multiplyScalar(f);
+        p.obj.position.copy(p.home);
+        const bb2 = new THREE.Box3().setFromObject(p.obj);
+        const over = bb2.max.y - (shC.y + shS.y * 0.44);
+        if (over > 0) p.obj.position.y -= over;
+      });
+      applyExplode();
+      document.body.dataset.mesh = 'ok';
+    }).catch(err => { console.warn('mesh base failed', err); document.body.dataset.mesh = 'fail'; });
+  }
   const _L = T.L || 4.6, _W = T.W || 1.8, _H = T.H || 1.45;
   if (contact) contact.scale.set(_L * 1.55, _W * 2.0, 1);
   // frame the car from its real size and the canvas shape: the old fixed distance left a 4.6 m
