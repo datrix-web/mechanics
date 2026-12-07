@@ -64,11 +64,11 @@ export const SPECS = {
 };
 
 const CSS = `
-.asm3d{margin:18px 0;border:1px solid #1b2a3d;border-radius:16px;background:#070c13;overflow:hidden}
+.asm3d{margin:18px 0;scroll-margin-top:90px;border:1px solid #1b2a3d;border-radius:16px;background:#070c13;overflow:hidden}
 .asm3d .stage{position:relative;height:380px;cursor:grab}
 .asm3d .stage:active{cursor:grabbing}
 .asm3d canvas{display:block;width:100%;height:100%}
-.asm3d .lbl{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-size:12px;color:#cfe0ef;background:rgba(6,12,20,.82);border:1px solid #22364a;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.asm3d .lbl{position:absolute;max-width:42%;overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,-50%);pointer-events:none;font-size:12px;color:#cfe0ef;background:rgba(6,12,20,.82);border:1px solid #22364a;border-radius:8px;padding:2px 7px;white-space:nowrap}
 .asm3d .lbl b{color:#7fd7c4;font-weight:600}
 .asm3d .bar{display:flex;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid #101d2b;background:#080d15;flex-wrap:wrap}
 .asm3d .bar label{font-size:12.5px;color:#9fb3c8}

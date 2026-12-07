@@ -215,7 +215,7 @@ def render_lesson(les, idx):
     asm_js = ""
     if any(b[0] == "asm3d" for b in les["blocks"]):
         asm_js = ('<script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script>'
-                  '<script type="module" src="../assets/assembly3d.js?v=2"></script>')
+                  '<script type="module" src="../assets/assembly3d.js?v=3"></script>')
     return head(f'{les["title"]} — {SITE}', les["sub"], root, sec["id"]) + nav(sec["id"], root) + body + asm_js + footer(root)
 
 def render_section(sec):
