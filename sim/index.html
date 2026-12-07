@@ -36,6 +36,9 @@
   .plist button:hover{color:#fff;border-color:rgba(25,198,255,.45);background:rgba(25,198,255,.08)}
   .honest{border:1px solid rgba(255,182,72,.28);background:rgba(255,182,72,.055);border-radius:14px;padding:14px 18px;margin:22px 0;font-size:14px;line-height:1.9;color:var(--ink2)}
   .honest b{color:var(--warn);display:block;margin-bottom:4px;font-size:13px;letter-spacing:.5px}
+.plink{display:inline-block;margin-top:10px;font-size:13px;color:#7fd8ef;text-decoration:none;
+ border:1px solid rgba(90,190,220,.35);padding:6px 12px;border-radius:9px}
+.plink:hover{background:rgba(90,190,220,.12)}
 .plabels{position:absolute;pointer-events:none;display:none}
 .plabels span{position:absolute;transform:translate(-50%,-50%);background:rgba(6,10,14,.86);
  border:1px solid rgba(90,190,220,.38);color:#d8eef6;font-size:11px;line-height:1;padding:4px 7px;
@@ -70,7 +73,7 @@
   <div class="plabels" id="plabels"></div>
   <div class="pc" id="pc">
     <button class="x" id="pcx" aria-label="قفل">✕</button>
-    <h4 id="pcn">—</h4><div class="en" id="pce"></div><p id="pcd"></p>
+    <h4 id="pcn">—</h4><div class="en" id="pce"></div><p id="pcd"></p><a class="plink" id="pcl" href="#" style="display:none">اقرا الدرس ←</a>
   </div>
   <div class="legend">اضغط على أي قطعة · اسحب للف · عجلة الماوس للتقريب</div>
   <div class="simbot">
@@ -152,6 +155,19 @@ function updateLabels(){
   });
   for (; i < box.children.length; i++) box.children[i].style.display = 'none';
 }
+
+// every part in the teardown points at the lesson that teaches it, so a piece on screen is a way in
+const PART_LESSON = {
+  body:'mechanics', glass:'body-electrics', doors:'body-electrics', hood:'engine-parts',
+  trunk:'body-electrics', engine:'engine-parts', gearbox:'transmission', clutch:'transmission',
+  torque:'transmission', transfer:'transmission', motor:'electrical', inverter:'electrical',
+  hybat:'smart-charging', turbo:'turbo', intercooler:'turbo', dpf:'engine-parts',
+  radiator:'cooling', battery:'battery-charging', ecu:'ecu', exhaust:'mechanics',
+  tank:'fuel-injection', steering:'suspension-steering', brakes:'brakes', susp:'suspension-steering',
+  wheels:'suspension-steering', lights:'body-electrics', interior:'body-electrics',
+  chassis:'suspension-steering', underbody:'mechanics', wheel_fl:'suspension-steering',
+  wheel_fr:'suspension-steering', wheel_rl:'suspension-steering', wheel_rr:'suspension-steering'
+};
 
 let current = null;      // {car, parts, T}
 let selected = null;
@@ -389,6 +405,10 @@ function isolate(k){
   document.getElementById('pcn').textContent = info.ar;
   document.getElementById('pce').textContent = info.en;
   document.getElementById('pcd').textContent = info.d;
+  const les = PART_LESSON[k];
+  const link = document.getElementById('pcl');
+  if (les){ link.href = '../' + les + '/'; link.style.display = 'inline-block'; }
+  else link.style.display = 'none';
   document.getElementById('pc').classList.add('show');
   selected = k;
 }
@@ -471,6 +491,15 @@ const _bp = new URLSearchParams(location.search).get('body');
 if (_m0){ mksel.value = _m0.slug; showSpec(_m0); load(specFor(_m0)); }
 else if (_bp && TYPES[_bp] && HIDDEN_TYPES.indexOf(_bp) < 0){ clearChips(); const b=[...document.querySelectorAll('#types .chip')].find(c=>c.textContent===TYPES[_bp].ar); if(b) b.classList.add('on'); load(_bp); }
 else { load('sedan'); }
+// a lesson can deep-link straight to its own part in the viewer
+const _pp = new URLSearchParams(location.search).get('part');
+if (_pp){
+  let tries = 0;
+  const t = setInterval(() => {
+    if (current && current.parts && current.parts[_pp]){ clearInterval(t); isolate(_pp); }
+    else if (++tries > 80) clearInterval(t);
+  }, 250);
+}
 resize();
 tick();
 window.__fam = () => current;   // debug hook: inspect the built car from the console

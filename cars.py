@@ -51,6 +51,7 @@ def index_page(head, nav, footer, root="../"):
 <h1>كتالوج العربيات</h1>
 <p class="sub">{len(MAKES)} ماركة و{len(ALL_MODELS)} موديل بأرقامها المنشورة. اختار ماركة أو اكتب اسم العربية.</p>
 <div class="tags"><span>الأبعاد الحقيقية</span><span>القدرة والعزم</span><span>ناقل الحركة والدفع</span></div>
+<p style="margin:14px 0 0"><a class="chip on" href="all/" style="display:inline-block;text-decoration:none">كل ماركة وكل موديل (407 ماركة · 4834 موديل) ←</a></p>
 <div class="carsbar">
   <input id="q" type="search" placeholder="اكتب ماركة أو موديل…" aria-label="بحث">
   <button class="chip on" data-make="all">الكل</button>
@@ -79,10 +80,22 @@ def index_page(head, nav, footer, root="../"):
 </script>"""
     return body
 
+def family_peers(m, n=4):
+    """other studied models in the same body family, closest in length, for a real comparison"""
+    peers = [(mk2, m2) for mk2, m2 in ALL_MODELS if m2["body"] == m["body"] and m2["slug"] != m["slug"]]
+    peers.sort(key=lambda t: abs(t[1]["L"] - m["L"]))
+    return peers[:n]
+
 def model_page(mk, m, head, nav, footer, root="../"):
     rows = spec_rows(m)
     pw, sp, tl = derived(m)
     trs = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in rows)
+    peers = family_peers(m)
+    peer_rows = "".join(
+        f'<tr><td><a href="{root}cars/{esc(pm["slug"])}/">{esc(pmk["ar"])} {esc(pm["ar"])}</a></td>'
+        f'<td>{fmt(pm["L"])}</td><td>{fmt(pm["weight"])}</td><td>{fmt(pm["hp"])}</td><td>{fmt(pm["acc"])}</td></tr>'
+        for pmk, pm in peers)
+    body_ar = BODY_AR.get(m["body"], m["body"])
     body = f"""<main class="wrap lesson">
 <div class="crumb"><a href="{root}index.html">الرئيسية</a> / <a href="{root}cars/">العربيات</a> / <span>{esc(mk['ar'])} {esc(m['ar'])}</span></div>
 <h1>{esc(mk['ar'])} {esc(m['ar'])}</h1>
@@ -106,6 +119,11 @@ def model_page(mk, m, head, nav, footer, root="../"):
 <li><strong>قدرة لكل لتر:</strong> {sp:.0f} حصان/لتر — مؤشر على درجة «شد» المحرك. فوق 90 حصان/لتر معناه محرك مضغوط أو تيربو.</li>
 <li><strong>عزم لكل لتر:</strong> {tl:.0f} نيوتن·متر/لتر — فوق 100 معناه محرك بيضغط عالي أو تيربو.</li>
 </ul>
+
+<h2 id="family">نفس العيلة، أرقام مختلفة</h2>
+<p>أقرب الموديلات لنفس عيلة الجسم ({body_ar}) مرتبة بالطول. الفرق بينهم في الأرقام هو اللي بيحدد إحساس العربية: أطول وأثقل معناها ثبات أعلى وتسارع أقل بنفس المحرك.</p>
+<table><thead><tr><th>الموديل</th><th>الطول</th><th>الوزن</th><th>القدرة</th><th>0–100</th></tr></thead><tbody>{peer_rows}</tbody></table>
+<p class="note-small">كل الأرقام دي من صفحات الموديلات الكاملة في الموقع، مش تقديرات.</p>
 
 <h2 id="sim">المحاكاة على أرقام الموديل ده</h2>
 <p>المجسم ثلاثي الأبعاد بيستخدم جسم عائلة مرخّص CC0 1.0 من tevy.dev، متحجّم على أبعاد الموديل دي: الطول والعرض والارتفاع وقاعدة العجلات والمسار. الجسم ده <strong>مش موديل مصنع مرخّص</strong> ولا نسخة مطابقة لخطوط الموديل، فهو شكل حقيقي لعربية من نفس العيلة بأبعاد الموديل الحقيقية.</p>

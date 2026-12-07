@@ -148,6 +148,18 @@ def video_html_for(les, root="../", only_yt=False):
 </div>"""
 
 
+# the part each lesson should open in the 3D viewer, so the lesson lands on its own component
+PART_FOR_LESSON = {
+ "engine-parts":"engine", "engine-cycle":"engine", "ignition":"engine", "oil-leaks":"engine",
+ "cooling":"radiator", "overheating":"radiator", "fuel-injection":"tank", "turbo":"turbo",
+ "transmission":"gearbox", "transmission-faults":"gearbox", "brakes":"brakes",
+ "suspension-steering":"susp", "suspension-noise":"susp", "body-electrics":"doors",
+ "battery-charging":"battery", "no-start":"battery", "smart-charging":"hybat",
+ "ecu":"ecu", "sensors":"ecu", "can-obd":"ecu", "dtc-reading":"ecu", "check-engine":"ecu",
+ "live-data":"ecu", "scanners":"ecu", "scanners-guide":"ecu", "remap":"ecu",
+ "coding-adaptation":"ecu", "dealer-tools":"ecu", "ac-not-cooling":"interior"
+}
+
 def render_lesson(les, idx):
     root = "../"
     sec = SEC_BY_ID[les["section"]]
@@ -166,6 +178,9 @@ def render_lesson(les, idx):
         pager += f'<a class="next" href="../{next_l["slug"]}/"><span>الدرس التالي</span><b>{esc(next_l["title"])}</b></a>'
     pager += "</div>"
     video_html = video_html_for(les, root)
+    _pp = PART_FOR_LESSON.get(les["slug"])
+    sim_part = ("?part=" + _pp) if _pp else ""
+    sim_label = "افتح المحاكاة على القطعة دي" if _pp else "افتح المحاكاة"
     from videos import VIDEOS as _V, OURS as _O
     if les["slug"] in _O and les["slug"] in _V:
         video_html += ('<div class="extra-vid"><div class="kicker">مادة إضافية</div>'
@@ -185,7 +200,7 @@ def render_lesson(les, idx):
 </article>
 <aside class="side">
 <div class="toc"><b>في الدرس</b>{toc}</div>
-<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/{sim_part}" style="color:var(--acc3)">{sim_label} ←</a></div>
 </aside>
 </div></main>"""
     return head(f'{les["title"]} — {SITE}', les["sub"], root, sec["id"]) + nav(sec["id"], root) + body + footer(root)
@@ -301,6 +316,10 @@ def main():
     if (BASE / "cars").exists():
         _sh.rmtree(BASE / "cars")
     (BASE / "cars").mkdir(exist_ok=True)
+    _all = BASE / "pages" / "cars-all.html"
+    if _all.exists():
+        (BASE / "cars" / "all").mkdir(parents=True, exist_ok=True)
+        _sh.copyfile(_all, BASE / "cars" / "all" / "index.html")
     (BASE / "cars" / "index.html").write_text(
         head(f'كتالوج العربيات — {SITE}', 'ماركات وموديلات بأرقامها المنشورة، ومجسم 3D لكل موديل.', "../", "cars")
         + nav("cars", "../") + carmod.index_page(head, nav, footer) + footer("../"), encoding="utf-8")
@@ -314,7 +333,7 @@ def main():
     # sitemap
     urls = ([f"{SITE_URL}/"] + [f"{SITE_URL}/{l['slug']}/" for l in LESSONS]
             + [f"{SITE_URL}/{s['id']}/" for s in SECTIONS]
-            + [f"{SITE_URL}/cars/"] + [f"{SITE_URL}/cars/{m['slug']}/" for _mk, m in carmod.ALL_MODELS]
+            + [f"{SITE_URL}/cars/", f"{SITE_URL}/cars/all/"] + [f"{SITE_URL}/cars/{m['slug']}/" for _mk, m in carmod.ALL_MODELS]
             + [f"{SITE_URL}/sim/"])
     seen = set(); urls = [u for u in urls if not (u in seen or seen.add(u))]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
