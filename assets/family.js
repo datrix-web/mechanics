@@ -206,7 +206,7 @@ export function buildFamily(src, spec, opts = {}){
       if (!o.isMesh || !o.material) return;
       const m = o.material;
       // only the panels: rim_paint, trim, glass, lamps and tyres keep the donor's materials
-      if (m.name && /^(paint(_body)?|body|carrosserie|exterior)$/i.test(m.name)) o.material = paintMat;
+      if (m.name && /^(paint(_body)?|body|carrosserie|exterior)(\.\d+)?$/i.test(m.name)) o.material = paintMat;
     });
   }
 
