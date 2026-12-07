@@ -145,7 +145,10 @@ export function fitShellToProfile(car, wrap, spec, sil, opts = {}){
     }
     return sil[sil.length-1][1];
   };
-  const topT = (t) => y0 + silAt(t) * (H - y0);
+  // the traced curve gives the shape of the roof line, not its absolute height: the silhouette is
+  // renormalised so its own peak is exactly the published overall height
+  const silMax = sil.reduce((m, p) => Math.max(m, p[1]), 1e-6);
+  const topT = (t) => y0 + (silAt(t) / silMax) * (H - y0);
   const halfT = (t) => (W / 2) * (1 - 0.17 * Math.pow(Math.min(1, Math.abs((t - 0.5) * 2)), 2.2));
 
   wrap.updateMatrixWorld(true);
