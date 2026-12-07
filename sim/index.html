@@ -572,7 +572,11 @@ function load(spec){
       if (pendingPart){ const _k = pendingPart; pendingPart = null; isolate(_k); }   // the body took its time: open the lesson's part now
       document.body.dataset.mesh = 'ok';
       document.body.dataset.fam = _donor;
-      if (!camManual && !selected) refitDefault();   // frame the car that actually arrived
+      if (!camManual && !selected){                  // frame the car that actually arrived
+        refitDefault();
+        setTimeout(() => { if (!camManual && !selected) refitDefault(); }, 500);
+        setTimeout(() => { if (!camManual && !selected) refitDefault(); }, 1500);
+      }
       if (_src) showSource(_src);
       const _ld2 = document.getElementById('bodyload'); if (_ld2) _ld2.classList.remove('show');
     }).catch(err => { console.warn('family base failed', err); document.body.dataset.mesh = 'fail'; });
@@ -1063,6 +1067,16 @@ function resize(){
   }
 }
 window.addEventListener('resize', resize);
+// the canvas can change shape without a window resize (the phone layout settles after load), so
+// watch the element itself and keep the default shot framed the same
+if (window.ResizeObserver){
+  new ResizeObserver(() => {
+    if (defaultFrame && !camManual && !selected){
+      fitCarBox(defaultFrame.box, defaultFrame.ctr, defaultFrame.back, 0.62, 0.80);
+      controls.update();
+    }
+  }).observe(canvas);
+}
 
 let canvasVisible = true;
 if ('IntersectionObserver' in window){
