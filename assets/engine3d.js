@@ -69,12 +69,12 @@ const M = {
   iron:   new THREE.MeshPhysicalMaterial({ color: 0xb3aca4, metalness: 0.8, roughness: 0.78, clearcoat: 0.1 }),
   alu:    new THREE.MeshPhysicalMaterial({ color: 0xc2c6cb, metalness: 1.0, roughness: 0.36, clearcoat: 0.12, clearcoatRoughness: 0.5 }),
   aluCast:new THREE.MeshPhysicalMaterial({ color: 0xcdd1d6, metalness: 0.85, roughness: 0.72 }),
-  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb6bbc2, metalness: 1.0, roughness: 0.34, clearcoat: 0.15 }),
-  chrome: new THREE.MeshPhysicalMaterial({ color: 0xd8dee6, metalness: 1.0, roughness: 0.08 }),
+  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb6bbc2, metalness: 1.0, roughness: 0.44, clearcoat: 0.04 }),
+  chrome: new THREE.MeshPhysicalMaterial({ color: 0xc9cfd6, metalness: 1.0, roughness: 0.22, clearcoat: 0.05 }),
   piston: new THREE.MeshPhysicalMaterial({ color: 0xc4c9ce, metalness: 1.0, roughness: 0.32 }),
   ring:   new THREE.MeshPhysicalMaterial({ color: 0x2b3038, metalness: 1.0, roughness: 0.3 }),
   copper: new THREE.MeshPhysicalMaterial({ color: 0xb87333, metalness: 1.0, roughness: 0.28 }),
-  bolt:   new THREE.MeshPhysicalMaterial({ color: 0x6d7883, metalness: 1.0, roughness: 0.35 }),
+  bolt:   new THREE.MeshPhysicalMaterial({ color: 0x8a939c, metalness: 1.0, roughness: 0.52, clearcoat: 0.02 }),
   gasket: new THREE.MeshStandardMaterial({ color: 0x14171a, metalness: 0.15, roughness: 0.95 }),
   rubber: new THREE.MeshStandardMaterial({ color: 0x0f1114, metalness: 0.0, roughness: 0.95 }),
   plastic:new THREE.MeshStandardMaterial({ color: 0x1d232b, metalness: 0.1, roughness: 0.75 }),
@@ -478,9 +478,9 @@ export function mount(host) {
   key.shadow.bias = -0.0008;
   key.shadow.radius = 3;
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0x9fc4ff, 0.9); fill.position.set(-70, 40, -60); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffd9a8, 1.1); rim.position.set(-40, -30, 70); scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0xbdd7ff, 0x0c1116, 0.35));
+  const fill = new THREE.DirectionalLight(0x9fc4ff, 2.4); fill.position.set(-70, 40, -60); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffd9a8, 0.8); rim.position.set(-40, -30, 70); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xbdd7ff, 0x10161c, 0.9));
 
   const floor = new THREE.Mesh(new THREE.CircleGeometry(140, 64),
     new THREE.MeshStandardMaterial({ color: 0x0a1017, roughness: 0.92, metalness: 0.05 }));
