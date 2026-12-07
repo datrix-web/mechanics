@@ -156,3 +156,55 @@ DIAGRAMS = {
     "powertrain": powertrain(),
     "cooling": cooling(),
 }
+
+
+# ---------- 5. battery cutaway ----------
+def battery_cut():
+    W, H = 900, 440
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="مقطع تعليمي في بطارية رصاص 12 فولت" style="direction:ltr">', defs("bt")]
+    # case and electrolyte
+    o.append('<rect x="40" y="110" width="560" height="250" rx="12" class="box"/>')
+    o.append('<rect x="48" y="152" width="544" height="200" rx="8" fill="rgba(25,198,255,.07)" stroke="none"/>')
+    o.append('<path d="M48 152 H592" class="ln-a" stroke-dasharray="6 5"/>')
+    o.append(txt(58, 146, "منسوب الإلكتروليت", cls="svg-sm", anchor="start"))
+    # six cells with plates
+    cw = 544 / 6.0
+    for i in range(6):
+        x0 = 48 + i * cw
+        if i:
+            o.append(f'<path d="M{x0:.1f} 114 V358" class="ln-d"/>')
+        for j, amber in enumerate([False, True, False, True]):
+            pw = (cw - 18) / 4.0
+            px = x0 + 9 + j * pw
+            cls = "box-w" if amber else "box-a"
+            o.append(f'<rect x="{px:.1f}" y="196" width="{pw - 5:.1f}" height="142" rx="3" class="{cls}"/>')
+        o.append(f'<rect x="{x0 + cw/2 - 13:.1f}" y="98" width="26" height="14" rx="4" class="box"/>')
+    # terminals
+    o.append('<rect x="78" y="86" width="34" height="26" rx="5" fill="rgba(255,182,72,.25)" stroke="#ffb648" stroke-width="1.5"/>')
+    o.append(txt(95, 78, "+", cls="svg-lbl", size="15"))
+    o.append('<rect x="520" y="86" width="34" height="26" rx="5" fill="rgba(120,180,255,.18)" stroke="rgba(120,180,255,.7)" stroke-width="1.5"/>')
+    o.append(txt(537, 78, "−", cls="svg-lbl", size="15"))
+    o.append('<path d="M95 96 C 190 52, 440 52, 537 96" class="ln-w"/>')
+    o.append(txt(316, 44, "6 خلايا على التوالي · 6 × 2.1 = 12.6 فولت", cls="svg-lbl"))
+    # labels in their own column, leaders to the parts
+    L = [(175, "لوح موجب: أكسيد رصاص (PbO₂)", 470, 250),
+         (215, "لوح سالب: رصاص إسفنجي (Pb)", 470, 300),
+         (255, "إلكتروليت: ماء مقطّر + حمض كبريتيك", 440, 200),
+         (295, "فواصل بين الخلايا", 330, 130),
+         (335, "غطاء تهوية لكل خلية", 330, 100)]
+    for ly, label, tx_, ty in L:
+        o.append(f'<path d="M622 {ly-4} L{tx_} {ty}" class="ln-d"/>')
+        o.append(txt(632, ly, label, cls="svg-sm", anchor="start"))
+    # the three readings a learner actually sees
+    chips = [("ساكنة 12 ساعة", "12.6 فولت", "box-g"),
+             ("وقت التدوير", "10 – 11 فولت", "box-w"),
+             ("المحرك شغّال", "13.8 – 14.4 فولت", "box-a")]
+    for i, (name, val, cls) in enumerate(chips):
+        x = 40 + i * 190
+        o.append(f'<rect x="{x}" y="382" width="176" height="44" rx="10" class="{cls}"/>')
+        o.append(txt(x + 88, 400, name, cls="svg-sm"))
+        o.append(txt(x + 88, 418, val, cls="svg-lbl"))
+    o.append('</svg>')
+    return "".join(o)
+
+DIAGRAMS["battery_cut"] = battery_cut()
