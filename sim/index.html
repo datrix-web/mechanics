@@ -606,6 +606,7 @@ function setFloorRough(on){
 // duller finish and the room light drops, so the block and cam cover read as dark metal.
 const engineLook = [];
 let engineLights = null;
+let engineExposure = null;
 function setEngineLook(on){
   if (on){
     if (engineLook.length) return;
@@ -628,10 +629,17 @@ function setEngineLook(on){
       scene.traverse(o => { if (o.isLight) engineLights.push([o, o.intensity]); });
     }
     engineLights.forEach(([l, i]) => {
-      if (l.isAmbientLight) l.intensity = i * 0.45;
-      else if (l.isHemisphereLight) l.intensity = i * 0.5;
-      else if (l.isDirectionalLight) l.intensity = i * 0.72;
+      if (l.isAmbientLight) l.intensity = i * 0.5;
+      else if (l.isHemisphereLight) l.intensity = i * 0.4;
+      else if (l.isDirectionalLight){
+        // the blue rim and fill lights are what turned the flat plates into pale sheeting:
+        // in the engine view the bay is lit like a workshop, by the key light alone
+        const c = l.color.getHex();
+        l.intensity = i * (c === 0x66b8ff || c === 0x88c8ff ? 0.30 : 0.70);
+      }
     });
+    if (engineExposure === null) engineExposure = renderer.toneMappingExposure;
+    renderer.toneMappingExposure = 0.62;
   } else {
     engineLook.forEach(([m, e, r, c]) => {
       if (e != null) m.envMapIntensity = e;
@@ -641,6 +649,7 @@ function setEngineLook(on){
     });
     engineLook.length = 0;
     if (engineLights) engineLights.forEach(([l, i]) => { l.intensity = i; });
+    if (engineExposure !== null) renderer.toneMappingExposure = engineExposure;
   }
 }
 const groundDark = new THREE.Mesh(new THREE.CircleGeometry(17, 48),
