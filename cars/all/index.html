@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كل الموديلات — ENG:Datrix</title>
+<meta name="description" content="كل ماركة وكل موديل من قاعدة NHTSA الرسمية، مع فتح أي موديل في المحاكاة.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="كل الموديلات — ENG:Datrix">
+<meta property="og:description" content="كل ماركة وكل موديل من قاعدة NHTSA الرسمية، مع فتح أي موديل في المحاكاة.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css?v=6">
+<style>
+  .vbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 18px}
+  .vbar input{flex:1;min-width:220px}
+  .vbar select{background:rgba(10,16,24,.9);border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;max-width:260px}
+  .vcount{font-size:13px;color:var(--mut);margin:0 0 10px}
+  .vrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:rgba(8,13,20,.55)}
+  .vrow .mk{font-size:12px;color:var(--mut);min-width:96px}
+  .vrow .md{font-weight:600;color:var(--ink);flex:1}
+  .vrow a{font-size:13px;color:#7fd8ef;text-decoration:none;border:1px solid rgba(90,190,220,.35);padding:5px 10px;border-radius:9px;white-space:nowrap}
+  .vrow a:hover{background:rgba(90,190,220,.12)}
+  .famb{font-size:11px;color:var(--mut);border:1px solid var(--line2);border-radius:8px;padding:3px 7px;white-space:nowrap}
+  .vmore{margin:18px 0 0}
+  .warnbox{border:1px solid rgba(220,170,80,.35);background:rgba(60,45,15,.35);border-radius:14px;padding:14px 16px;margin:16px 0;font-size:14px;line-height:1.7;color:#f0e2c4}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../../index.html"><img src="../../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../../">الرئيسية</a><a href="../../cars/" class="on">العربيات</a><a href="../../mechanics/">ميكانيكا</a><a href="../../electrical/">كهرباء</a><a href="../../control/">كنترول</a><a href="../../tuning/">تيوننج</a><a href="../../faults/">أعطال</a><a href="../../scanners/">أجهزة الكشف</a><a href="../../sim/">محاكاة</a></nav>
+</div></header>
+<main class="wrap lesson">
+<div class="crumb"><a href="../../index.html">الرئيسية</a> / <a href="../../cars/">العربيات</a> / <span>كل الموديلات</span></div>
+<h1>كل ماركة، كل موديل</h1>
+<p class="sub" id="vsub">قاعدة NHTSA الرسمية (vPIC): الماركات والموديلات المسجّلة للبيع في السوق الأمريكي.</p>
+
+<div class="warnbox">
+  <b>اقرا ده الأول، عشان تعرف الفرق:</b> الـ33 موديل في <a href="../../cars/">كتالوج العربيات</a> عندهم أبعاد المصنع الحقيقية ومواصفات كاملة وصفحة لكل واحد. القائمة هنا هي القاعدة الرسمية الكاملة، وأي موديل فيها بيفتح في المحاكاة بجسم عيلته (سيدان، هاتشباك، SUV، بيك أب، فان) وبأبعاد العيلة، مش بأرقام المصنع. عيلة الجسم هنا مقدّرة من اسم الموديل، فممكن تغلط في الموديلات الغريبة، وبتقدر تغيّر العيلة من شرايط الجسم في صفحة المحاكاة.
+</div>
+
+<div class="vbar">
+  <input id="q" type="search" placeholder="اكتب ماركة أو موديل…" aria-label="بحث">
+  <select id="mk" aria-label="اختيار ماركة"><option value="all">كل الماركات</option></select>
+</div>
+<p class="vcount" id="vc">…</p>
+<div id="rows"></div>
+<div class="vmore"><button class="chip" id="more" style="display:none">عرض المزيد</button></div>
+</main>
+<footer><div class="wrap foot">
+<div><b>ENG:Datrix</b> — تعليم ميكانيكا وكهرباء العربيات بالعربي.</div>
+<div class="note-small">بيانات الماركات والموديلات من NHTSA vPIC (الموديلات المسجّلة للبيع في أمريكا).</div>
+</div></footer>
+<script>
+const FAM_AR = { sedan:'سيدان', hatch:'هاتشباك', suv:'SUV', pickup:'بيك أب', van:'فان', coupe:'كوبيه' };
+function guessFamily(model){
+  const s = model.toLowerCase();
+  if (/\b(van|minivan|cargo van|transit|sprinter|caravan|metris|nv200|promaster)\b/.test(s)) return 'van';
+  if (/\b(pickup|truck|f-?150|f-?250|silverado|sierra|ranger|hilux|tacoma|tundra|colorado|canyon|frontier|titan|ridgeline|gladiator)\b/.test(s)) return 'pickup';
+  if (/\b(suv|utility|explorer|tahoe|suburban|patrol|land ?cruiser|escalade|navigator|expedition|sequoia|4runner|wrangler|bronco|defender|discovery|touareg|x5|x3|q5|q7|glc|gle|rav4|cr-?v|rogue|tucson|sportage|sorento|santa ?fe|cx-?5|cx-?9|outlander|kicks|juke|hr-?v|creta|duster|captur|3008|2008|kuga|ecosport|edge|durango|cherokee|compass|renegade)\b/.test(s)) return 'suv';
+  if (/\b(coupe|convertible|cabriolet|roadster|spider)\b/.test(s)) return 'coupe';
+  if (/\b(hatch|hatchback|fit|yaris|swift|i10|i20|polo|golf|fabia|ibiza|clio|208|micra|spark|soul)\b/.test(s)) return 'hatch';
+  if (/\b(wagon|estate|touring)\b/.test(s)) return 'sedan';
+  return 'sedan';
+}
+let DATA = [], flat = [], shown = 0, PAGE = 150;
+const rowsEl = document.getElementById('rows'), vc = document.getElementById('vc'), moreBtn = document.getElementById('more');
+
+function render(reset){
+  if (reset) { rowsEl.innerHTML = ''; shown = 0; }
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const mk = document.getElementById('mk').value;
+  const list = flat.filter(r => (mk === 'all' || r.make === mk) && (!q || r.make.toLowerCase().includes(q) || r.model.toLowerCase().includes(q)));
+  vc.textContent = 'النتايج: ' + list.length.toLocaleString('ar-EG') + ' موديل';
+  const slice = list.slice(shown, shown + PAGE);
+  const frag = document.createDocumentFragment();
+  slice.forEach(r => {
+    const fam = guessFamily(r.model);
+    const d = document.createElement('div');
+    d.className = 'vrow';
+    d.innerHTML = '<span class="mk" dir="ltr">' + r.make + '</span><span class="md" dir="ltr">' + r.model + '</span>' +
+      '<span class="famb">' + FAM_AR[fam] + '</span>' +
+      '<a href="../../sim/?body=' + fam + '">جرّبها في المحاكاة ←</a>';
+    frag.appendChild(d);
+  });
+  rowsEl.appendChild(frag);
+  shown += slice.length;
+  moreBtn.style.display = shown < list.length ? 'inline-block' : 'none';
+  moreBtn.textContent = 'عرض المزيد (' + (list.length - shown).toLocaleString('ar-EG') + ' فاضل)';
+}
+
+fetch('../../assets/vpic.json').then(r => r.json()).then(rows => {
+  DATA = rows;
+  flat = [];
+  rows.forEach(([make, models]) => models.forEach(m => flat.push({ make, model: m })));
+  const sel = document.getElementById('mk');
+  rows.forEach(([make, models]) => {
+    const o = document.createElement('option');
+    o.value = make; o.textContent = make + ' (' + models.length + ')';
+    sel.appendChild(o);
+  });
+  document.getElementById('vsub').textContent =
+    'قاعدة NHTSA الرسمية (vPIC): ' + rows.length + ' ماركة و' + flat.length.toLocaleString('ar-EG') + ' موديل مسجّل للبيع في السوق الأمريكي.';
+  render(true);
+});
+document.getElementById('q').addEventListener('input', () => render(true));
+document.getElementById('mk').addEventListener('change', () => render(true));
+moreBtn.addEventListener('click', () => render(false));
+</script>
+</body>
+</html>

@@ -70,4 +70,5 @@
 <url><loc>https://datrix-web.github.io/mechanics/cars/byd-f3-2019/</loc></url>
 <url><loc>https://datrix-web.github.io/mechanics/cars/mg-mg5-2021/</loc></url>
 <url><loc>https://datrix-web.github.io/mechanics/cars/mg-zs-2021/</loc></url>
+  <url><loc>https://datrix-web.github.io/mechanics/cars/all/</loc><priority>0.7</priority></url>
 </urlset>
