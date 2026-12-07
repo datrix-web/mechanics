@@ -584,14 +584,15 @@ function setShellFade(on){
 }
 // the studio floor is glossy enough to mirror the key light: with the body ghosted that reflection
 // reads as a bright patch behind the car, so the floor is made matte for the engine view
-let floorMat = null, floorRough = null;
+let floorMat = null, floorRough = null, floorEnv = null;
 function setFloorRough(on){
   if (!floorMat){
     scene.traverse(o => { if (!floorMat && o.isMesh && o.geometry && o.geometry.type === 'CircleGeometry' && o.material && o.material.isMeshStandardMaterial) floorMat = o.material; });
-    if (floorMat) floorRough = floorMat.roughness;
+    if (floorMat){ floorRough = floorMat.roughness; floorEnv = floorMat.envMapIntensity; }
   }
   if (!floorMat) return;
-  floorMat.roughness = on ? 0.62 : floorRough;
+  floorMat.roughness = on ? 0.92 : floorRough;
+  floorMat.envMapIntensity = on ? 0.18 : floorEnv;
 }
 function isolateInner(k){
   const info = PART_INFO[k]; if (!info || !current) return;
