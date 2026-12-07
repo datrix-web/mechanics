@@ -254,11 +254,8 @@ export function buildFamily(src, spec, opts = {}){
       if (!o.isMesh || !o.geometry) return;
       const b = new THREE.Box3().setFromObject(o);
       if (b.isEmpty()) return;
-      const keepNames = [opts.source.materials && opts.source.materials.glass,
-                         opts.source.materials && opts.source.materials.headlamp,
-                         opts.source.materials && opts.source.materials.taillamp].filter(Boolean);
-      const om = Array.isArray(o.material) ? o.material : [o.material];
-      if (om.some(x => x && keepNames.indexOf(x.name) >= 0)) return;   // glass and lamps are bodywork
+      // the donor's glass is one malformed mesh: mirrored panes land on the bonnet, so it goes with
+      // the rest of the stray geometry and the windows stay open until glass is rebuilt here
       if (b.min.x < bBox.min.x - m || b.max.x > bBox.max.x + m ||
           b.min.y < bBox.min.y - my || b.max.y > bBox.max.y + my ||
           b.min.z < bBox.min.z - m || b.max.z > bBox.max.z + m) loose.push(o);
