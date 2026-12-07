@@ -1138,3 +1138,57 @@ def check_engine_map():
 
 DIAGRAMS["overheat_gauge"] = overheat_gauge()
 DIAGRAMS["check_engine_map"] = check_engine_map()
+
+# ---------- 24. live data on the scanner screen ----------
+def live_data_screen():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="شاشة البيانات الحية: ست قياسات في السلانسيه وعلى 2500 لفة والمقارنة بينهم">', defs("ld")]
+    # scanner body and screen
+    o.append('<rect x="30" y="24" width="540" height="400" rx="20" class="box"/>')
+    o.append('<rect x="50" y="52" width="500" height="344" rx="10" fill="#070e17" stroke="rgba(120,180,255,.2)"/>')
+    o.append(txt(300, 78, "بيانات حية · ست قياسات على الشاشة", cls="svg-lbl", size="13"))
+    o.append('<path d="M60 92 H540" class="ln-d"/>')
+    # column headers
+    o.append(txt(160, 112, "القياس", cls="svg-sm"))
+    o.append(txt(348, 112, "سلانسيه", cls="svg-sm"))
+    o.append(txt(468, 112, "2500 لفة", cls="svg-sm"))
+    o.append('<path d="M60 120 H540" class="ln-d"/>')
+    rows = [
+        ("حرارة السايل ECT", "88 °م", "90 °م", "ok"),
+        ("هوا الداخل MAF", "1.8 جم/ث", "6.5 جم/ث", "warn"),
+        ("التصحيح الطويل LTFT", "+19%", "+6%", "bad"),
+        ("ضغط المنيفولد MAP", "34 ك.ب", "22 ك.ب", "ok"),
+        ("حساس الأكسجين O2", "بيذبذب", "بيذبذب", "ok"),
+        ("عدّاد الميسفاير", "0", "0", "ok"),
+    ]
+    colors = {"ok": "#cfe0f5", "warn": "#ffb648", "bad": "#ff5f56"}
+    for i, (name, a, b, st) in enumerate(rows):
+        y = 148 + i * 40
+        o.append(txt(160, y, name, cls="svg-sm"))
+        o.append(txt(348, y, a, cls="svg-sm", size="12"))
+        o.append(txt(468, y, b, cls="svg-sm", size="12"))
+        if st != "ok":
+            o.append(f'<circle cx="530" cy="{y-4}" r="5" fill="{colors[st]}"/>')
+        if i < len(rows) - 1:
+            o.append(f'<path d="M60 {y+14} H540" class="ln-d"/>')
+    o.append(txt(300, 380, "MAF أقل من 2 جم/ث وLTFT موجب 19% = هوا بيدخل مش متقاس", cls="svg-sm"))
+    # the method on the right
+    o.append('<rect x="596" y="24" width="274" height="96" rx="10" class="box-a"/>')
+    o.append(txt(733, 52, "قارن نفس القياس في الحالتين", cls="svg-lbl", size="12"))
+    o.append(txt(733, 76, "السلانسيه بيوريك التسريبات", cls="svg-sm"))
+    o.append(txt(733, 96, "والتحميل بيوريك ضغط الوقود والتدفق", cls="svg-sm"))
+    o.append('<rect x="596" y="136" width="274" height="96" rx="10" class="box-w"/>')
+    o.append(txt(733, 164, "الفرق في السلانسيه بس", cls="svg-lbl", size="12"))
+    o.append(txt(733, 188, "= تسريب هوا بعد الـMAF", cls="svg-sm"))
+    o.append(txt(733, 208, "والرشّ على مسار السحب بيأكده", cls="svg-sm"))
+    o.append('<rect x="596" y="248" width="274" height="96" rx="10" class="box"/>')
+    o.append(txt(733, 276, "الفرق في الحالتين", cls="svg-lbl", size="12"))
+    o.append(txt(733, 300, "= ضغط وقود أو قراءة MAF", cls="svg-sm"))
+    o.append(txt(733, 320, "قيس الضغط على الريل قبل أي تغيير", cls="svg-sm"))
+    o.append(txt(450, 438, "البيانات الحية مش أرقام تتفرج عليها: ست قياسات بس، وكل واحد بيتقارن بمداه المرجعي", cls="svg-sm"))
+    o.append(txt(450, 456, "وبنفس القياس في حالة تانية — والفرق بين السلانسيه والتحميل هو اللي بيقول المشكلة فين", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["live_data_screen"] = live_data_screen()
