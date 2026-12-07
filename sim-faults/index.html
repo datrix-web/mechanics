@@ -58,6 +58,14 @@
   .probe span{margin-inline-start:auto;color:var(--ink3);font-size:12px;text-align:end;max-width:56%}
   .sfrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .hint{font-size:12.5px;color:var(--ink3);line-height:1.9;margin:8px 0 0}
+  .scope{margin-top:12px}
+  #scope{display:block;width:100%;height:auto;background:#04120f;border:1px solid #1d4a3f;border-radius:10px;touch-action:manipulation}
+  .sctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--ink3)}
+  .sctrls .grp{display:flex;gap:4px;align-items:center;margin-inline-end:8px}
+  .sctrls b{color:var(--ink)}
+  .sbtn{font-family:inherit;font-size:12px;font-weight:800;color:var(--ink2);background:#0d1a28;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;cursor:pointer;min-height:34px}
+  .sbtn.on{background:#0d2a24;border-color:var(--teal);color:var(--teal)}
+  .ch1{color:#ffd166}.ch2{color:#5ad1ff}
   .sfgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:start}
   .part{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
   .part:last-child{border-bottom:0}
@@ -192,6 +200,20 @@
     <p class="hint">دوس على الطرف (أحمر أو أسود) الأول، وبعدها دوس على البنطة اللي عايز تقيس عليها. لو عايز تقيس بين نقطتين، حط الطرفين على النقطتين.</p>
   </div>
 </div>
+
+<section class="sfcard scope">
+  <h2>أسيلوسكوب</h2>
+  <canvas id="scope" width="720" height="380" aria-label="شاشة الأسيلوسكوب"></canvas>
+  <div class="sctrls">
+    <span class="grp">القناة 1 <b class="ch1" id="ch1lbl">مش موصولة</b></span>
+    <span class="grp">القناة 2 <b class="ch2" id="ch2lbl">مش موصولة</b></span>
+    <span class="grp">V/div <button class="sbtn" data-vd="0.5" type="button">0.5</button><button class="sbtn" data-vd="2" type="button">2</button><button class="sbtn on" data-vd="5" type="button">5</button></span>
+    <span class="grp">Time/div <button class="sbtn" data-td="2" type="button">2ms</button><button class="sbtn on" data-td="5" type="button">5ms</button><button class="sbtn" data-td="10" type="button">10ms</button></span>
+    <button class="sbtn" id="acBtn" type="button">AC (شيل المستمر)</button>
+    <button class="sbtn on" id="runBtn" type="button">شغّال</button>
+  </div>
+  <p class="hint">القناة 1 هي الطرف الأحمر والقناة 2 هي الطرف الأسود — نفس الأطراف اللي على الدايرة. AC بيشيل الجهد المستمر ويسيب التمويج، وده اللي بيوريك سرعة الطرمبة من تمويج التيار.</p>
+</section>
 
 <div class="sfgrid2">
   <section class="sfcard">
@@ -461,6 +483,84 @@
 
   $('startBtn').addEventListener('click', tryStart);
   $('submitBtn').addEventListener('click', finish);
+
+  // ---------- oscilloscope ----------
+  const sc = { vd:5, td:5, ac:false, run:true, t0:performance.now() };
+  const cv = document.getElementById('scope'), cx = cv.getContext('2d');
+  const COLS = 10, ROWS = 8;
+
+  function pumpSpeed(){                      // rpm of the pump motor, from the volts across it
+    const v = voltages();
+    const vPump = Math.max(0, v['P+'] - v['P-']);
+    return vPump / 11.2 * 3000;              // ~3000 rpm at full battery voltage
+  }
+  function ripple(pin, t){                   // commutator ripple at the pump and its ground side
+    if (pin !== 'P+' && pin !== 'P-' && pin !== 'STRAP') return 0;
+    const v = voltages();
+    const rpm = pumpSpeed();
+    const f = 8 * rpm / 60;                  // 8 commutations per revolution
+    const amp = 0.15 * v.I;                  // ripple follows the current
+    const ph = (t * f) % 1;
+    return (pin === 'STRAP' || pin === 'P-') ? -amp * (1 - 2*ph) : amp * (1 - 2*ph);
+  }
+  function sample(pin, t){
+    if (!pin) return null;
+    const base = voltages()[pin] ?? 0;
+    return (sc.ac ? 0 : base) + ripple(pin, t);
+  }
+
+  function drawScope(){
+    const w = cv.width, h = cv.height, dx = w / COLS, dy = h / ROWS;
+    cx.clearRect(0,0,w,h);
+    cx.fillStyle = '#04120f'; cx.fillRect(0,0,w,h);
+    cx.strokeStyle = 'rgba(55,214,176,.14)'; cx.lineWidth = 1;
+    for (let i=0;i<=COLS;i++){ cx.beginPath(); cx.moveTo(i*dx,0); cx.lineTo(i*dx,h); cx.stroke(); }
+    for (let j=0;j<=ROWS;j++){ cx.beginPath(); cx.moveTo(0,j*dy); cx.lineTo(w,j*dy); cx.stroke(); }
+    cx.strokeStyle = 'rgba(55,214,176,.35)'; cx.beginPath(); cx.moveTo(0,h/2); cx.lineTo(w,h/2); cx.stroke();
+
+    if (!sc.run) return;
+    const span = sc.td * COLS / 1000;          // seconds across the screen
+    const t = (performance.now() - sc.t0) / 1000;
+    const vPerDiv = sc.vd;
+    const draw = (pin, colour) => {
+      if (!pin) return;
+      cx.strokeStyle = colour; cx.lineWidth = 2.2; cx.beginPath();
+      for (let x=0; x<=w; x++){
+        const tt = t + (x / w) * span;
+        const v = sample(pin, tt);
+        const y = h/2 - (v / vPerDiv) * dy;
+        if (x===0) cx.moveTo(x,y); else cx.lineTo(x,y);
+      }
+      cx.stroke();
+    };
+    draw(state.red, '#ffd166');
+    draw(state.black, '#5ad1ff');
+  }
+
+  function paintScopeLabels(){
+    document.getElementById('ch1lbl').textContent = state.red ? PINS[state.red] : 'مش موصولة';
+    document.getElementById('ch2lbl').textContent = state.black ? PINS[state.black] : 'مش موصولة';
+  }
+  document.querySelectorAll('[data-vd]').forEach(b=>b.addEventListener('click',()=>{
+    sc.vd = +b.dataset.vd;
+    document.querySelectorAll('[data-vd]').forEach(x=>x.classList.toggle('on', x===b));
+  }));
+  document.querySelectorAll('[data-td]').forEach(b=>b.addEventListener('click',()=>{
+    sc.td = +b.dataset.td;
+    document.querySelectorAll('[data-td]').forEach(x=>x.classList.toggle('on', x===b));
+  }));
+  document.getElementById('acBtn').addEventListener('click', e=>{
+    sc.ac = !sc.ac; e.currentTarget.classList.toggle('on', sc.ac);
+  });
+  document.getElementById('runBtn').addEventListener('click', e=>{
+    sc.run = !sc.run; e.currentTarget.classList.toggle('on', sc.run);
+    e.currentTarget.textContent = sc.run ? 'شغّال' : 'واقف';
+  });
+
+  const _paintPins = paintPins;
+  paintPins = function(){ _paintPins(); paintScopeLabels(); };
+
+  (function loop(){ drawScope(); requestAnimationFrame(loop); })();
 
   paintPins(); paintMeter(); paintScan(); paintParts();
 })();
