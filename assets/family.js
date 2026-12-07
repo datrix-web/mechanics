@@ -236,7 +236,19 @@ export function buildFamily(src, spec, opts = {}){
   // its body node every mesh whose box is not inside the body's own box is removed before anything
   // is measured. The box is the body's, never the whole scene graph.
   if (_bodyNode){
-    const bBox = new THREE.Box3().setFromObject(_bodyNode);
+    // the body node also carries the donor's interior, so the reference box is the shell itself:
+    // the meshes that wear the paint material. Anything reaching past that box is not bodywork.
+    const pName = opts.source && opts.source.materials && opts.source.materials.paint;
+    const bBox = new THREE.Box3();
+    if (pName){
+      _bodyNode.traverse(o => {
+        if (!o.isMesh || !o.material) return;
+        const mm = Array.isArray(o.material) ? o.material : [o.material];
+        if (!mm.some(x => x && x.name === pName)) return;
+        bBox.union(new THREE.Box3().setFromObject(o));
+      });
+    }
+    if (bBox.isEmpty()) bBox.setFromObject(_bodyNode);
     const m = 0.12, my = 0.03, loose = [];
     wrap.traverse(o => {
       if (!o.isMesh || !o.geometry) return;
