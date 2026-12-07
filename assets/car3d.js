@@ -424,8 +424,9 @@ export function fitBodyMesh(src, spec, mats){
     wheelNodes.forEach(w => { w.visible = false; });
     wheelInfo.forEach(wi => {
       const wheel = makeWheel(radius, width, mats, true);
-      // root z becomes wrap x, root x becomes wrap -z
-      wheel.position.set(wi.z, radius, -wi.side * halfTrack);
+      // root z becomes wrap x, root x becomes wrap -z; the shell's arches sit on the real wheelbase
+      const axle = (wi.z >= 0 ? 1 : -1) * spec.wb / 2;
+      wheel.position.set(axle, radius, -wi.side * halfTrack);
       wrap.add(wheel);
     });
   }
