@@ -62,6 +62,9 @@
   .bobpin{font-family:inherit;font-size:12.5px;font-weight:800;color:var(--ink2);background:#08131d;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;cursor:pointer;min-height:40px}
   .bobpin.hot{border-color:var(--red);color:#fff}
   .bobpin.cold{border-color:#fff;color:#fff}
+  .scen{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:12.5px;color:var(--ink3)}
+  .scn{font-family:inherit;font-size:12px;font-weight:800;color:var(--ink2);background:#0d1a28;border:1px solid var(--line2);border-radius:9px;padding:6px 11px;cursor:pointer;min-height:34px}
+  .scn.on{background:#0d2a24;border-color:var(--teal);color:var(--teal)}
   .levels{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;align-items:center;font-size:12.5px;color:var(--ink3)}
   .lvl{font-family:inherit;font-size:12px;font-weight:800;color:var(--ink2);background:#0d1a28;border:1px solid var(--line2);border-radius:999px;padding:6px 11px;cursor:pointer;min-height:34px}
   .lvl.on{background:#0d2a24;border-color:var(--teal);color:var(--teal)}
@@ -142,9 +145,10 @@
     <dl>
       <dt>العربية</dt><dd>تويوتا كورولا 2019 — 1.6</dd>
       <dt>العداد</dt><dd>142,300 كم</dd>
-      <dt>الشكوى</dt><dd>المارش بيلف كويس، بس المحرك مش بيدور خالص</dd>
+      <dt>الشكوى</dt><dd id="wocomplaint">المارش بيلف كويس، بس المحرك مش بيدور خالص</dd>
     </dl>
-    <div class="complaint">المحرك بيلف (كرانك) ومش بيدور. مفيش لمبة أعطال على التابلوه، والعربية واقفة من امبارح. العميل بيقول آخر مرة مشيت بيها كانت طبيعية.</div>
+    <div class="scen" id="scen"></div>
+    <div class="complaint" id="complaint">المحرك بيلف (كرانك) ومش بيدور. مفيش لمبة أعطال على التابلوه، والعربية واقفة من امبارح. العميل بيقول آخر مرة مشيت بيها كانت طبيعية.</div>
     <div class="engstatus" id="engstatus">العربية واقفة في الورشة. ابدأ القياس.</div>
     <div class="levels" id="levels"></div>
     <div class="sfrow">
@@ -286,7 +290,13 @@
   const R_STRAP_OK = 0.05;     // a healthy strap
   const R_COIL = 75;           // relay coil 85-86
 
+  // two scenarios on the same circuit: the pump's ground strap gone high-resistance,
+  // or the relay coil open so the contacts never close
+  const SCENARIO = (new URLSearchParams(location.search).get('s') === 'coil') ? 'coil' : 'strap';
+
   const state = {
+    scenario: SCENARIO,
+    relayOk: SCENARIO === 'strap',
     mode: 'V',            // 'V' | 'OHM'
     red: null, black: null,
     selected: 'red',
@@ -307,10 +317,17 @@
   };
 
   const $ = id => document.getElementById(id);
-  const strapR = () => state.strapOk ? R_STRAP_OK : R_STRAP_FAULT;
+  const strapR = () => (state.scenario === 'strap' && !state.strapOk) ? R_STRAP_FAULT : R_STRAP_OK;
+  const fixed = () => state.scenario === 'strap' ? state.strapOk : state.relayOk;
+  const fixPart = () => state.scenario === 'strap' ? 'strap' : 'relay';
 
   // node voltages, ignition on, relay closed (the pump is being fed)
   function voltages(){
+    if (!state.relayOk){
+      // coil open: the ECU commands it, the contacts never close, no current reaches the pump
+      return { BAT:BATT, FU:BATT, R30:BATT, R87:0, 'P+':0, 'P-':0, STRAP:0, CH:0, R86:BATT, R85:0, I:0,
+               ECU_CMD:BATT, ECU_GND:0, ECU_FEED:0 };
+    }
     const R = R_BATT + R_FUSE + R_RELAY + R_PUMP + strapR();
     const I = BATT / R;
     const vBat = BATT - I * R_BATT;
@@ -329,8 +346,8 @@
       ['R30','R87', null],              // contacts open with the ignition off
       ['R87','P+', R_RELAY], ['P+','P-', R_PUMP],
       ['P-','STRAP', 0], ['STRAP','CH', strapR()],
-      ['CH','BAT', R_BATT], ['R86','R85', R_COIL],
-      ['ECU_CMD','ECU_GND', R_COIL], ['ECU_FEED','R87', 0]
+      ['CH','BAT', R_BATT], ['R86','R85', state.relayOk ? R_COIL : null],
+      ['ECU_CMD','ECU_GND', state.relayOk ? R_COIL : null], ['ECU_FEED','R87', 0]
     ];
     const adj = {};
     const add = (x,y,r)=>{ (adj[x]=adj[x]||[]).push([y,r]); (adj[y]=adj[y]||[]).push([x,r]); };
@@ -428,6 +445,25 @@
   $('mO').addEventListener('click', ()=>{ state.mode = 'OHM'; paintPins(); paintMeter(); });
   $('mClear').addEventListener('click', ()=>{ state.red = null; state.black = null; paintPins(); paintMeter(); });
 
+  // ---------- scenario switcher ----------
+  const SCEN_TEXT = {
+    strap: {dd:'المارش بيلف كويس، بس المحرك مش بيدور خالص',
+            body:'المحرك بيلف (كرانك) ومش بيدور. مفيش لمبة أعطال على التابلوه، والعربية واقفة من امبارح. العميل بيقول آخر مرة مشيت بيها كانت طبيعية.'},
+    coil:  {dd:'المارش بيلف، مفيش صوت طرمبة، والمحرك مش بيدور',
+            body:'المحرك بيلف ومش بيدور. العميل بيقول إنه مبقاش يسمع صوت الطرمبة وهي بتزقزق قبل التدوير زي زمان، ومفيش أي لمبة أعطال. العربية واقفة من يومين.'}
+  };
+  function paintScen(){
+    $('scen').innerHTML = '<span>السيناريو</span>' +
+      '<button class="scn' + (state.scenario==='strap'?' on':'') + '" data-scn="strap" type="button">١ · أرضي الطرمبة</button>' +
+      '<button class="scn' + (state.scenario==='coil'?' on':'') + '" data-scn="coil" type="button">٢ · كويل الريلاي</button>';
+    document.querySelectorAll('[data-scn]').forEach(b=>b.addEventListener('click', ()=>{
+      if (b.dataset.scn === state.scenario) return;
+      location.search = '?s=' + b.dataset.scn;
+    }));
+    $('wocomplaint').textContent = SCEN_TEXT[state.scenario].dd;
+    $('complaint').textContent = SCEN_TEXT[state.scenario].body;
+  }
+
   // ---------- difficulty ----------
   const LEVELS = [
     {id:'basic', name:'مبتدئ', codes:true, live:99, hints:true},
@@ -456,7 +492,7 @@
   let activeModule = 'ecm';
 
   function codesFor(id){
-    if (id === 'ecm') return state.strapOk ? [] : [['P0230','دايرة الطرمبة الأساسية'], ['P0087','ضغط الوقود منخفض']];
+    if (id === 'ecm') return fixed() ? [] : [['P0230','دايرة الطرمبة الأساسية'], ['P0087','ضغط الوقود منخفض']];
     return [];
   }
 
@@ -490,12 +526,12 @@
       ? dtc.map(([c,n])=>'<div class="dtc"><code>'+c+'</code><span>'+n+'</span></div>').join('')
       : '<div class="dtc"><span style="color:#37d6b0">مفيش أكواد مسجّلة في الوحدة دي</span></div>';
     const v = voltages();
-    const press = state.strapOk ? (state.started ? '3.5 bar' : '3.4 bar') : '0.4 bar';
+    const press = fixed() ? (state.started ? '3.5 bar' : '3.4 bar') : (state.scenario === 'strap' ? '0.4 bar' : '0.0 bar');
     const rpm = state.started ? '820 rpm' : '0 rpm';
     const pumpV = (v['P+'] - v['P-']);
     if (activeModule === 'ecm'){
       $('livedata').innerHTML =
-        '<div>حالة الطرمبة</div><div><b>' + (state.strapOk ? 'ON' : 'ON (ضعيف)') + '</b></div>' +
+        '<div>حالة الطرمبة</div><div><b>' + (fixed() ? 'ON' : (state.scenario === 'strap' ? 'ON (ضعيف)' : 'OFF')) + '</b></div>' +
         '<div>جهد الطرمبة</div><div><b>' + pumpV.toFixed(1) + ' V</b></div>' +
         '<div>ضغط الوقود</div><div><b>' + press + '</b></div>' +
         '<div>دوران المحرك</div><div><b>' + rpm + '</b></div>' +
@@ -533,7 +569,12 @@
   function replacePart(id){
     if (state.replaced.includes(id) || state.finished) return;
     state.replaced.push(id);
-    if (id === 'strap'){
+    if (id === 'relay'){
+      state.relayOk = true;
+      $('engstatus').className = 'engstatus';
+      $('engstatus').textContent = 'اتغيّر ريلاي الطرمبة. دوس «شغّل العربية» وجرّب.';
+      logLine('تغيير: ريلاي طرمبة بنزين (260 ج)');
+    } else if (id === 'strap'){
       state.strapOk = true;
       $('strapBox').setAttribute('stroke', '#37d6b0');
       $('strapLbl').setAttribute('fill', '#37d6b0');
@@ -552,7 +593,7 @@
     if (state.finished) return;
     state.attempts++;
     const st = $('engstatus');
-    if (state.strapOk){
+    if (fixed()){
       state.started = true;
       st.className = 'engstatus ok';
       st.textContent = 'المحرك دار ✔ — الطرمبة بقت بتاخد كهربا كاملة.';
@@ -560,7 +601,9 @@
       setTimeout(finish, 900);
     } else {
       st.className = 'engstatus bad';
-      st.textContent = 'المارش بيلف… والمحرك مش بيدور. ضغط الوقود لسه واطي.';
+      st.textContent = state.scenario === 'strap'
+        ? 'المارش بيلف… والمحرك مش بيدور. ضغط الوقود لسه واطي.'
+        : 'المارش بيلف… والمحرك مش بيدور. مفيش ضغط وقود خالص — الطرمبة مش شغالة.';
       paintScan();
     }
   }
@@ -568,7 +611,7 @@
   function finish(){
     if (state.finished) return;
     state.finished = true;
-    const wrong = state.replaced.filter(id => id !== 'strap').length;
+    const wrong = state.replaced.filter(id => id !== fixPart()).length;
     const extra = Math.max(0, state.measurements.length - 8);
     const score = Math.max(0, 100 - wrong * 25 - extra * 2 - (state.started ? 0 : 20));
     const box = $('result');
@@ -576,9 +619,9 @@
     box.innerHTML =
       '<h2>أمر الشغل خلص</h2>' +
       '<div class="big">' + (state.started ? 'العربية دارت ✔' : 'العربية لسه مش بتدور') + '</div>' +
-      '<div style="color:#9fb3c8;font-size:14px;line-height:1.9">السبب: شريط الأرضي بتاع الطرمبة مقاومته بقت عالية (' +
-        R_STRAP_FAULT.toFixed(1) + 'Ω بدل ' + R_STRAP_OK.toFixed(2) + 'Ω)، فمعظم الجهد كان بيقع عليه والطرمبة مكانتش بتاخد غير جزء صغير، ' +
-        'فضغط الوقود نزل ووصل لحد 0.4 بار — مش كفاية إن المحرك يدور.</div>' +
+      '<div style="color:#9fb3c8;font-size:14px;line-height:1.9">' + (state.scenario === 'strap'
+        ? 'السبب: شريط الأرضي بتاع الطرمبة مقاومته بقت عالية (' + R_STRAP_FAULT.toFixed(1) + 'Ω بدل ' + R_STRAP_OK.toFixed(2) + 'Ω)، فمعظم الجهد كان بيقع عليه والطرمبة مكانتش بتاخد غير جزء صغير، فضغط الوقود نزل ووصل لحد 0.4 بار — مش كفاية إن المحرك يدور.'
+        : 'السبب: كويل ريلاي الطرمبة مقطوع. الكنترول كان بيدي أمر (12.5 فولت على 86) لكن الكويل مقطوع فمفيش تيار، والتلامس 30-87 عمره ما قفل، فالطرمبة مكانتش بتوصلها كهربا خالص وضغط الوقود صفر.') + '</div>' +
       '<div class="cols">' +
         '<div class="cell"><div class="k">النتيجة</div><div class="v">' + (state.started ? 'تم الإصلاح' : 'لم يتم') + '</div></div>' +
         '<div class="cell"><div class="k">قطع مستخدمة</div><div class="v">' + state.replaced.length + '</div></div>' +
@@ -613,7 +656,7 @@
     const box = $('compinfo');
     box.hidden = false;
     const changed = c.part && state.replaced.includes(c.part);
-    const strapBad = key === 'strap' && !state.strapOk;
+    const strapBad = key === 'strap' && state.scenario === 'strap' && !state.strapOk;
     box.innerHTML = '<h3>' + c.name + '</h3><p>' + c.what + '</p>' +
       '<div class="pins">أطرافه على الرسم: <b>' + c.pins.join(' · ') + '</b></div>' +
       (strapBad ? '<div class="pins" style="color:#ffcf7a">قيس المقاومة بين طرفه والشاسيه، وشوف فرق الجهد عليه.</div>' : '') +
@@ -731,7 +774,7 @@
 
   (function loop(){ drawScope(); requestAnimationFrame(loop); })();
 
-  paintLevels(); paintBob(); paintPins(); paintMeter(); paintScan(); paintParts();
+  paintScen(); paintLevels(); paintBob(); paintPins(); paintMeter(); paintScan(); paintParts();
 })();
 </script>
 </body>
