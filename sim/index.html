@@ -100,10 +100,21 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=41';
+import { loadFamily, buildFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=1';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
 const { renderer, scene, camera, controls, contact } = createViewer(canvas);
+Object.assign(PART_INFO, {
+  wheel_fl:{ar:'عجل أمامي شمال',en:'Front left wheel',d:'الطار والجنط والقرص. قطر الطار وقاعدة العجل هما أول حاجة تحدد ثبات العربية.'},
+  wheel_fr:{ar:'عجل أمامي يمين',en:'Front right wheel',d:'نفس الفرق الأمامي على الناحية التانية؛ لو قطر العجل مختلف يمين وشمال العربية بتحدف.'},
+  wheel_rl:{ar:'عجل خلفي شمال',en:'Rear left wheel',d:'العجل الخلفي بيستقبل الدفع في العربيات الجر الخلفي، وعليه بيتم ضبط زاوية الكامبر.'},
+  wheel_rr:{ar:'عجل خلفي يمين',en:'Rear right wheel',d:'رابع نقطة تلامس مع الأرض.'},
+  brakes:{ar:'الفرامل',en:'Brakes',d:'كاليبر وقرص وتيل. الدوسة بتحول ضغط هيدروليكي لعصر التيل على القرص، والطاقة تتحول حرارة.'},
+  steering:{ar:'الدركسيون',en:'Steering wheel',d:'الطارة وعمودها. لفة الطارة بتوصل لعلبة الدركسيون بنسبة تخفيض تحدد حساسية العربية.'},
+  underbody:{ar:'الشاسيه والعادم',en:'Underbody & exhaust',d:'القاعدة اللي شايلة المحرك والعفشة، ومعاها خط العادم من المانيفولد للشكمان.'},
+  interior:{ar:'الصالون',en:'Cabin',d:'الكراسي والطابلوه والفرش. ده اللي بيتشال آخر حاجة في التفكيك، وبيكشف أرضية الهيكل.'}
+});
 
 let current = null;      // {car, parts, T}
 let selected = null;
@@ -187,53 +198,20 @@ function load(spec){
   document.getElementById('expv').textContent = '0%';
   applyExplode();
   buildPartList();
-  const _useMesh = meshMode && new URLSearchParams(location.search).get('mesh') !== '0';
-  if (_useMesh && typeof spec !== 'string' && spec && spec.body){
-    const mats2 = makeMaterials(spec.paint || 0xc9cdd3);
-    loadBodyBase(spec.mesh || spec.body).then(base => {
+  const _fam = (spec && spec.body) ? (FAMILY_FOR_BODY[spec.body] || FAMILY_FOR_BODY.sedan) : null;
+  if (meshMode && _fam && new URLSearchParams(location.search).get('mesh') !== '0'){
+    const mats3 = makeMaterials(spec.paint || 0xc9cdd3);
+    loadFamily(_fam).then(base => {
       if (current !== built) return;
-      const fitted = fitBodyMesh(base, spec, mats2);
-      const SHELL_KEYS = ['body','glass','roof','hood','trunk','doors','wheels','lights'];
-      SHELL_KEYS.forEach(k => {
-        if (built.parts[k]) built.parts[k].obj.visible = false;
-      });
-      built.shellKeys = SHELL_KEYS;
-      const g = new THREE.Group();
-      g.add(fitted.root);
-      g.userData.key = 'body';
-      built.car.add(g);
-      built.parts.body = { obj: g, dir: new THREE.Vector3(0, 1.9, 0), home: new THREE.Vector3(0,0,0) };
-      g.traverse(o => { o.userData.part = 'body'; });
-      // the licensed shell is what you see in one piece; the mechanical internals stay in the
-      // scene but hidden, because they are what the teardown slider pulls apart
-      Object.keys(built.parts).forEach(k => {
-        if (k === 'body') return;
-        built.parts[k].obj.visible = false;
-      });
-      built.hasShell = true;
+      const fb = buildFamily(base, spec, { mats: mats3 });
+      scene.remove(built.car);
+      current = fb;
+      scene.add(fb.car);
       buildPartList();
-      const shellBB = new THREE.Box3().setFromObject(g);
-      const shS = shellBB.getSize(new THREE.Vector3());
-      const shC = shellBB.getCenter(new THREE.Vector3());
-      Object.keys(built.parts).forEach(k => {
-        if (k === 'body') return;
-        const p = built.parts[k];
-        const sz = new THREE.Box3().setFromObject(p.obj).getSize(new THREE.Vector3());
-        const f = Math.min(1,
-          0.90 * shS.x / Math.max(1e-3, sz.x),
-          0.90 * shS.y / Math.max(1e-3, sz.y),
-          0.90 * shS.z / Math.max(1e-3, sz.z));
-        p.obj.scale.multiplyScalar(f);
-        p.home.multiplyScalar(f);
-        p.dir.multiplyScalar(f);
-        p.obj.position.copy(p.home);
-        const bb2 = new THREE.Box3().setFromObject(p.obj);
-        const over = bb2.max.y - (shC.y + shS.y * 0.44);
-        if (over > 0) p.obj.position.y -= over;
-      });
       applyExplode();
       document.body.dataset.mesh = 'ok';
-    }).catch(err => { console.warn('mesh base failed', err); document.body.dataset.mesh = 'fail'; });
+      document.body.dataset.fam = _fam;
+    }).catch(err => { console.warn('family base failed', err); document.body.dataset.mesh = 'fail'; });
   }
   const _L = T.L || 4.6, _W = T.W || 1.8, _H = T.H || 1.45;
   if (contact) contact.scale.set(_L * 1.55, _W * 2.0, 1);
