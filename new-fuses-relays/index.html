@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الفيوزات والريلايات والأرضيات — ENG:Datrix</title>
+<meta name="description" content="قراءة علبة الفيوزات، اختبار الريلاي، وتتبع الأرضي اللي بيعمل معظم أعطال الكهربا.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="الفيوزات والريلايات والأرضيات — ENG:Datrix">
+<meta property="og:description" content="قراءة علبة الفيوزات، اختبار الريلاي، وتتبع الأرضي اللي بيعمل معظم أعطال الكهربا.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=6">
+
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../path/">ابدأ من الصفر</a><a href="../cars/">العربيات</a><a href="../mechanics/" class="on">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap lesson">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <a href="../mechanics/">الميكانيكا</a> / <span>الفيوزات والريلايات والأرضيات</span></div>
+<div class="lesson-grid">
+<article>
+<h1>الفيوزات والريلايات والأرضيات</h1>
+<p class="sub">قراءة علبة الفيوزات، اختبار الريلاي، وتتبع الأرضي اللي بيعمل معظم أعطال الكهربا.</p>
+<div class="tags"><span>أساسي</span><span>12 دقيقة قراءة</span></div>
+
+
+<div class="prose"><h2 id="idea">الفكرة في سطر</h2>
+<p>الفيوز بيحمي السلك، والريلاي بيشيل الحمل الكبير عن المفتاح، والأرضي بيقفل الدايرة. تلات حاجات صغيرة، ومعظم أعطال الكهربا في العربية واحدة منهم. ومش لازم تفك أي حاجة عشان تفحصهم.</p>
+<h2 id="fuse">الفيوز: الشكل والرقم</h2>
+<table><thead><tr><th>النوع</th><th>الشكل</th><th>الاستخدام</th></tr></thead><tbody><tr><td> blade صغير (mini)</td><td>مسطح صغير</td><td>أغلب علب الفيوزات الحديثة</td></tr><tr><td>blade قياسي (ATO)</td><td>مسطح أكبر</td><td>عربيات أقدم وبعض الأجزاء</td></tr><tr><td>cartridge (JCASE)</td><td>مربع بغطا</td><td>أحمال كبيرة: مروحة، شمعات</td></tr><tr><td>maxi</td><td>كبير بمسامير</td><td>أحمال رئيسية قرب البطارية</td></tr></tbody></table>
+<p>الرقم على الفيوز هو الأمبير: 5، 7.5، 10، 15، 20، 30. <strong>ممنوع تحط فيوز أكبر</strong> عشان «يشتغل»: الفيوز الأكبر بيسمح بتيار يحمي السلك مش الفيوز، فالسلك بيسخن ويولّع قبل ما الفيوز يقطع.</p>
+<ol><li>افحص الفيوز بالنظر: لو الشريط الداخلي مقطوع أو اللون محروق، هو تالف.</li><li>الأفضل: أفوميتر على الاستمرارية، والفيوز في مكانه والدايرة مقفولة. بيزن = سليم.</li><li>قيس فولت على طرفي الفيوز والكونتاكت مفتوح: لازم يكون 12 فولت على الطرفين لو الفيوز سليم.</li><li>لو الفيوز بيقطع باستمرار، في قصر في الدايرة: افصل الحمل وقيس مقاومة الدايرة للأرضي.</li></ol>
+<h2 id="relay">الريلاي: مفتاح كهربائي</h2>
+<p>الريلاي بيدخل تيار صغير من المفتاح عشان يحرّك ملف، والملف بيقفل تلامس بيوصّل تيار كبير للحمل. أربع أطراف في العادة: 30 و 87 (تلامس الحمل)، 85 و 86 (الملف).</p>
+<ul><li><strong>اختبار الملف:</strong> أفوميتر على أطراف 85 و 86، المفروض تقرا 50-120 أوم. مفتوح = ملف مقطوع.</li><li><strong>اختبار التلامس:</strong> وصّل 12 فولت على الملف واسمع الطقطقة، أو قيس استمرارية بين 30 و 87 بعد ما يتقفل.</li><li><strong>عَرَض ريلاي بايظ:</strong> النور أو المروحة شغالة أحيانًا وبتفصل أحيانًا، أو المروحة مش بتشتغل والمفتاح بيدي فولت.</li><li><strong>التبديل:</strong> بدّل ريلاي مروحة الردياتير بريلاي النور (لو نفس النوع) كاختبار سريع.</li></ul>
+<h2 id="grounds">الأرضيات</h2>
+<ul><li><strong>فين:</strong> كابل من سالب البطارية لجسم العربية، وكابل للبلوك، وأسلاك أرضي صغيرة لكتير من الحساسات والأنوار.</li><li><strong>الفحص:</strong> سقوط الفولت بين سالب الحمل وجسم العربية، أقل من 0.1 فولت.</li><li><strong>الأعراض:</strong> نور بيهفت، مساحات بطيئة، حساسات بقراءات غريبة، ومروحة بتدور ضعيف.</li><li><strong>الإصلاح:</strong> تفك المسمار، تنضف المعدن بورق صنفرة ناعم، وتربط بعزم. بعض الماركات بتحتاج مسمار أرضي جديد.</li></ul>
+<div class="callout warn"><b class="t">خد بالك</b>الفيوز الأكبر من المكتوب هو أخطر حاجة بتتعمل في الكهربا. والفيوز اللي بيقطع كل أسبوع مش مشكلة فيوز، هو قصر مستني يعمل حريق. اتتبع القصر.</div>
+<div class="callout key"><b class="t">الخلاصة</b>فيوز بنفس الأمبير، وفحص بالاستمرارية مش بالنظر بس، وريلاي بيتفحص على الملف والتلامس، وأرضي نضيف مربوط بعزم.</div></div>
+<div class="pager"><a href="../new-multimeter/"><span>الدرس السابق</span><b>الأفوميتر خطوة بخطوة</b></a><a class="next" href="../new-starting/"><span>الدرس التالي</span><b>منظومة التشغيل: مارش وبطارية ودينامو</b></a></div>
+</article>
+<aside class="side">
+<div class="toc"><b>في الدرس</b><a href="#idea">الفكرة في سطر</a><a href="#fuse">الفيوز: الشكل والرقم</a><a href="#relay">الريلاي: مفتاح كهربائي</a><a href="#grounds">الأرضيات</a></div>
+<div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/" style="color:var(--acc3)">افتح المحاكاة ←</a></div>
+</aside>
+</div></main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات: ستة أجسام مرخّصة CC0 1.0 من tevy.dev، واحد لكل عائلة (سيدان، هاتشباك، SUV، بيك أب، كوبيه، فان). كل موديل بياخد جسم عيلته ومتحجّم على طوله وعرضه وارتفاعه وقاعدة عجلاته الحقيقية، فهو مش سكان مصنع ولا نسخة مطابقة للموديل.</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js?v=5" defer></script>
+<script src="../assets/motion.js" defer></script>
+</body></html>
