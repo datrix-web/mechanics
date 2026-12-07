@@ -130,7 +130,7 @@ function wheelOf(o){
   return null;
 }
 
-export function fitShellToProfile(car, wrap, spec, sil){
+export function fitShellToProfile(car, wrap, spec, sil, opts = {}){
   if (!Array.isArray(sil) || sil.length < 5) return false;
   const L = spec.L, W = spec.W, H = spec.H, wb = spec.wb;
   const y0 = (spec.clear != null ? spec.clear : 0.14);
@@ -423,7 +423,7 @@ export function buildFamily(src, spec, opts = {}){
   wrap.updateMatrixWorld(true);
 
   // a traced model deforms the shell onto its measured profile; everything else keeps the shell
-  if (opts.fit) { try { fitShellToProfile(car, wrap, spec, opts.fit.sil || spec.sil); } catch(e){ console.warn('fit failed', e); } }
+  if (opts.fit) { try { fitShellToProfile(car, wrap, spec, opts.fit.sil || spec.sil, { cabT: opts.fit.cabT || spec.cabT }); } catch(e){ window.__fitErr = String((e && e.stack) || e); console.warn('fit failed', e); } }
 
   const parts = {};
   try { window.__fam = { root, wrap, car }; } catch(e){}
