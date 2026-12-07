@@ -196,8 +196,8 @@ export function buildFamily(src, spec, opts = {}){
     const rubber = (opts.mats && opts.mats.rubber)
       || new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.98, metalness: 0.0 });
     const rim = (opts.mats && opts.mats.rim)
-      || new THREE.MeshStandardMaterial({ color: 0xd6dade, roughness: 0.42, metalness: 0.2 });
-    const hub = new THREE.MeshStandardMaterial({ color: 0x44494f, roughness: 0.65, metalness: 0.3 });
+      || new THREE.MeshStandardMaterial({ color: 0x8d939a, roughness: 0.46, metalness: 0.45 });
+    const hub = new THREE.MeshStandardMaterial({ color: 0x24282c, roughness: 0.7, metalness: 0.3 });
     [['wheel_fl', 1, 1], ['wheel_fr', 1, -1], ['wheel_rl', -1, 1], ['wheel_rr', -1, -1]].forEach(([k, fx, fz]) => {
       const g = new THREE.Group(); g.name = k; g.userData.simWheel = true;
       // a capped tyre is a solid disc of rubber: that is the black round shape. The alloy is a thin
@@ -205,10 +205,10 @@ export function buildFamily(src, spec, opts = {}){
       // never buried behind the tyre cap the way it was before.
       const tyre = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TW, 32), rubber);
       tyre.rotation.x = Math.PI / 2;
-      const alloy = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.62, R * 0.62, 0.04, 24), rim);
+      const alloy = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.56, R * 0.56, 0.04, 24), rim);
       alloy.rotation.x = Math.PI / 2;
       alloy.position.z = fz * (TW / 2 + 0.015);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.17, R * 0.17, 0.05, 14), hub);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.15, R * 0.15, 0.05, 14), hub);
       cap.rotation.x = Math.PI / 2;
       cap.position.z = fz * (TW / 2 + 0.03);
       g.add(tyre, alloy, cap);
@@ -237,18 +237,40 @@ export function buildFamily(src, spec, opts = {}){
   // is measured. The box is the body's, never the whole scene graph.
   if (_bodyNode){
     const bBox = new THREE.Box3().setFromObject(_bodyNode);
-    const m = 0.12, loose = [];
+    const m = 0.12, my = 0.03, loose = [];
     wrap.traverse(o => {
       if (!o.isMesh || !o.geometry) return;
       const b = new THREE.Box3().setFromObject(o);
       if (b.isEmpty()) return;
       if (b.min.x < bBox.min.x - m || b.max.x > bBox.max.x + m ||
-          b.min.y < bBox.min.y - m || b.max.y > bBox.max.y + m ||
+          b.min.y < bBox.min.y - my || b.max.y > bBox.max.y + my ||
           b.min.z < bBox.min.z - m || b.max.z > bBox.max.z + m) loose.push(o);
     });
     loose.forEach(o => { if (o.parent) o.parent.remove(o); });
     root.userData.strayDropped = loose.length;
   }
+  // The donor's interior is a separate authoring pass and does not sit where the shell expects it:
+  // through clear glass the seats and dash read as grey slabs floating in the cabin. The glass is
+  // tinted here so the cabin reads as a dark interior, and anything that still reaches above the
+  // roof line has already been removed by the body-box check above.
+  if (opts.source && opts.source.materials && opts.source.materials.glass){
+    const gName = opts.source.materials.glass;
+    wrap.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const mm = Array.isArray(o.material) ? o.material : [o.material];
+      if (!mm.some(x => x && x.name === gName)) return;
+      mm.forEach(x => {
+        if (!x) return;
+        x.transparent = true;
+        x.opacity = 0.72;
+        x.depthWrite = false;
+        if (x.color) x.color.setHex(0x0f1720);
+        if (x.envMapIntensity != null) x.envMapIntensity = 0.6;
+        x.side = THREE.DoubleSide;
+      });
+    });
+  }
+
   let bb = new THREE.Box3().setFromObject(wrap);
   let _groundY = 0;
   if (!Object.keys(wheelNodes).length){
