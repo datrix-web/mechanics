@@ -1038,3 +1038,103 @@ DIAGRAMS["no_start"] = no_start()
 DIAGRAMS["fuel_path"] = fuel_path()
 DIAGRAMS["ecu_loop"] = ecu_loop()
 DIAGRAMS["can_bus"] = can_bus()
+
+# ---------- 22. overheating gauge and checks ----------
+def overheat_gauge():
+    import math
+    W, H = 900, 496
+    cx, cy, r = 180, 240, 118
+
+    def pt(t, rad):
+        a = math.radians(180 - (t - 40) / 90.0 * 180)
+        return cx + rad * math.cos(a), cy - rad * math.sin(a)
+
+    def arc(t1, t2, rad, col, w):
+        x1, y1 = pt(t1, rad)
+        x2, y2 = pt(t2, rad)
+        return f'<path d="M{x1:.1f} {y1:.1f} A{rad} {rad} 0 0 1 {x2:.1f} {y2:.1f}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round"/>'
+
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="عداد الحرارة: 85 إلى 95 تشغيل طبيعي، وفوق 110 وقفة فورية" style="direction:ltr">', defs("oh")]
+    o.append(arc(40, 130, r, "rgba(120,180,255,.22)", 11))
+    o.append(arc(85, 95, r, "#35d99b", 13))
+    o.append(arc(95, 110, r, "#ffb648", 13))
+    o.append(arc(110, 130, r, "#ff5f56", 13))
+    for t in range(40, 131, 10):
+        x1, y1 = pt(t, r - 9)
+        x2, y2 = pt(t, r - 2)
+        o.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="rgba(120,180,255,.4)" stroke-width="1.5"/>')
+    for t in (40, 70, 85, 95, 110, 130):
+        x, y = pt(t, r + 16)
+        o.append(txt(x, y + 4, f"{t}", cls="svg-sm"))
+    nx, ny = pt(112, r - 30)
+    o.append(f'<path d="M{cx} {cy} L{nx:.1f} {ny:.1f}" stroke="#ff5f56" stroke-width="4" stroke-linecap="round"/>')
+    o.append(f'<circle cx="{cx}" cy="{cy}" r="9" fill="#08101b" stroke="#ff5f56" stroke-width="3"/>')
+    o.append(txt(cx, cy + 52, "112 °م", cls="svg-lbl", size="24"))
+    o.append(txt(cx, cy + 74, "سخونة — وقفة", cls="svg-sm"))
+    o.append(txt(cx, cy + 106, "85–95 °م = التشغيل الطبيعي", cls="svg-sm"))
+    o.append(txt(cx, cy + 126, "عداد الطابلوه تقريبي، والرقم", cls="svg-sm"))
+    o.append(txt(cx, cy + 144, "الحقيقي في البيانات الحية (ECT)", cls="svg-sm"))
+    rows = [
+        ("الثرموستات", "الخرطوم العلوي بارد والمحرك سخن = قافل", "بيفتح على 82–90 °م · تسخين بطيء = فاتح دايمًا"),
+        ("المروحة", "شغّل التكييف: لو المروحة اشتغلت", "والحرارة نزلت، المشكلة في تشغيل المروحة"),
+        ("المضخة", "السخان بارد على السلانسيه", "= تدفق ضعيف من الطرمبة"),
+        ("غازات الاحتراق", "كاشف في القربة بيتلوّن", "= وش أو جوان، مش الرادياتير"),
+        ("الغطا", "1.0–1.3 بار بيرفع الغليان لـ125 °م", "غطا بايظ = سخونة على السرعة"),
+    ]
+    for i, (t, l1, l2) in enumerate(rows):
+        y = 60 + i * 70
+        o.append(txt(380, y, t, cls="svg-lbl", size="14", anchor="start"))
+        o.append(txt(380, y + 22, l1, cls="svg-sm", anchor="start"))
+        o.append(txt(380, y + 42, l2, cls="svg-sm", anchor="start"))
+        if i < len(rows) - 1:
+            o.append(f'<path d="M380 {y+52} H880" class="ln-d"/>')
+    o.append('<rect x="30" y="396" width="840" height="46" rx="10" class="box-a"/>')
+    o.append(txt(450, 424, "فوق 110°: اطفي التكييف، شغّل السخان على أعلى حرارة، واقف وطفّي بأمان. متفتحش الغطا قبل 30–45 دقيقة.", cls="svg-sm"))
+    o.append(txt(30, 474, "السخونة ستة أسباب شائعة، وكل سبب ليه اختبار. ابدأ بالمنسوب والغطا، وبعدين الثرموستات والمروحة، وبعدين التدفق، وجوان الرأس آخر الاحتمالات مش أولها.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---------- 23. check engine: from code to part ----------
+def check_engine_map():
+    W, H = 900, 486
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="من كود لمبة المحرك للقطعة: الأكواد وصورة اللحظة والقياس الحاسم">', defs("ce")]
+    # the lamp and the two readings of it
+    o.append('<circle cx="450" cy="50" r="20" fill="rgba(255,182,72,.12)" stroke="#ffb648" stroke-width="2"/>')
+    o.append(txt(450, 56, "!", cls="svg-lbl", size="18"))
+    o.append('<rect x="60" y="26" width="330" height="48" rx="10" class="box-w"/>')
+    o.append(txt(225, 55, "ثابتة = خلل مسجّل، كمّل وانت ماشي", cls="svg-sm"))
+    o.append('<rect x="510" y="26" width="330" height="48" rx="10" class="box-a"/>')
+    o.append(txt(675, 55, "بتقطع = وقف بأسرع ما يمكن", cls="svg-sm"))
+    o.append('<path d="M450 72 V96" class="ln-d" marker-end="url(#awce)"/>')
+    # read first
+    o.append('<rect x="150" y="100" width="600" height="62" rx="10" class="box-a"/>')
+    o.append(txt(450, 126, "اقرأ الأول — قبل أي مسح", cls="svg-lbl", size="14"))
+    o.append(txt(450, 148, "الأكواد + المعلّقة (pending) + صورة اللحظة: لفة، حمل، حرارة، سرعة", cls="svg-sm"))
+    # three code families
+    cols = [
+        ("P0171 / P0174", "خليط فقير",
+         ["LTFT موجب في السلانسيه", "وبيرجع صفر على 2500", "= تسريب هوا بعد الـMAF", "موجب في الحالتين", "= ضغط وقود أو MAF"]),
+        ("P0300 – P0304", "قطع شرارة",
+         ["بدّل الكويل أو البوجيه", "من أسطوانة سليمة", "لو الكود اتنقل معاهم", "= القطعة دي هي السبب"]),
+        ("P0420", "كفاءة الكتالست",
+         ["اقرا الحساس الخلفي", "ثابت أو متموج زي الأمامي", "= كتالست أو حساس خلفي", "قبل ما تغيّر الكتالست"]),
+    ]
+    for i, (code, meaning, lines) in enumerate(cols):
+        x = 40 + i * 280
+        o.append(f'<path d="M450 162 V180 H{x+130} V196" class="ln-d" marker-end="url(#awce)"/>')
+        o.append(f'<rect x="{x}" y="200" width="260" height="184" rx="10" class="box"/>')
+        o.append(f'<rect x="{x}" y="200" width="260" height="46" rx="10" class="box-a"/>')
+        o.append(txt(x + 130, 222, code, cls="svg-lbl", size="13"))
+        o.append(txt(x + 130, 240, meaning, cls="svg-sm"))
+        for j, line in enumerate(lines):
+            o.append(txt(x + 130, 272 + j * 22, line, cls="svg-sm"))
+    o.append('<rect x="30" y="404" width="840" height="46" rx="10" class="box-g"/>')
+    o.append(txt(450, 432, "الكود بيرجع بعد 50–100 كم لو المشكلة لسه موجودة — المسح مش إصلاح.", cls="svg-sm"))
+    o.append(txt(450, 478, "اللمبة رسالة، والكود عنوان، والأرقام الحية هي التفاصيل. الكود لوحده نادرًا بيقولك القطعة الغلط — اللي بيقولك هو صورة اللحظة والـtrims.", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["overheat_gauge"] = overheat_gauge()
+DIAGRAMS["check_engine_map"] = check_engine_map()
