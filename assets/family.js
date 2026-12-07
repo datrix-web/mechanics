@@ -207,22 +207,35 @@ export function fitShellToProfile(car, wrap, spec, sil){
     return -wb/2 + (x - xR) / Math.max(1e-4, xF - xR) * wb;
   };
 
-  const Mi = new THREE.Matrix4();
+  const fitDiag = { topSamp: [0.05,0.2,0.35,0.5,0.65,0.8,0.95].map(t => +topS[Math.min(NB-1, Math.round(t*NB))].toFixed(3)) };
+  const Mi = new THREE.Matrix4(), NM = new THREE.Matrix3();
+  const n3 = new THREE.Vector3();
   body.forEach(o => {
     ensureFloatPos(o.geometry);
     const p = o.geometry.attributes.position, M = o.matrixWorld;
     Mi.copy(M).invert();
+    NM.getNormalMatrix(M);
+    const nrm = o.geometry.attributes.normal;
+    const hasN = !!(nrm && nrm.count === p.count);
     for (let i = 0; i < p.count; i++){
       v3.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(M);
       const t = Math.min(1, Math.max(0, (v3.x - minX) / span));
       const yS = Math.max(1e-3, atBin(topS, v3.x) - minY);
       const ky = (topT(t) - y0) / yS;
       const kz = halfT(t) / Math.max(1e-4, atBin(halfS, v3.x));
+      const h = 0.01;
+      const kx = (xmap(v3.x + h) - xmap(v3.x - h)) / (2 * h);
+      if (hasN){
+        n3.set(nrm.getX(i), nrm.getY(i), nrm.getZ(i)).applyMatrix3(NM);
+        n3.set(n3.x / Math.max(1e-3, kx), n3.y / Math.max(1e-3, ky), n3.z / Math.max(1e-3, kz));
+        if (n3.lengthSq() > 1e-9) n3.normalize();
+        nrm.setXYZ(i, n3.x, n3.y, n3.z);
+      }
       v3.set(xmap(v3.x), y0 + (v3.y - minY) * ky, v3.z * kz).applyMatrix4(Mi);
       p.setXYZ(i, v3.x, v3.y, v3.z);
     }
     p.needsUpdate = true;
-    o.geometry.computeVertexNormals();
+    if (hasN) nrm.needsUpdate = true; else o.geometry.computeVertexNormals();
     o.geometry.computeBoundingBox();
     o.geometry.computeBoundingSphere();
   });
@@ -234,8 +247,7 @@ export function fitShellToProfile(car, wrap, spec, sil){
     node.getWorldPosition(wp);
     const t = Math.min(1, Math.max(0, (wp.x - minX) / span));
     const ky = (topT(t) - y0) / Math.max(1e-3, atBin(topS, wp.x) - minY);
-    node.scale.multiplyScalar(ky);
-    node.updateMatrix(); node.updateMatrixWorld(true);
+    (fitDiag.ky = fitDiag.ky || {})[k] = +ky.toFixed(3);
     const bb = new THREE.Box3().setFromObject(node);
     const c = bb.getCenter(new THREE.Vector3());
     const targetX = (k.charAt(6) === 'f') ? wb/2 : -wb/2;
@@ -253,7 +265,7 @@ export function fitShellToProfile(car, wrap, spec, sil){
   wrap.position.z -= (bbAll.min.z + bbAll.max.z) / 2;
   wrap.position.y -= bbAll.min.y;
   wrap.updateMatrixWorld(true);
-  try { window.__fit = { minX, maxX, minY, maxY, xF, xR, L, wb }; } catch(e){}
+  try { window.__fit = Object.assign({ minX, maxX, minY, maxY, xF, xR, L, wb }, fitDiag); } catch(e){}
   return true;
 }
 
