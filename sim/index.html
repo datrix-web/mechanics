@@ -435,6 +435,7 @@ function hidePanel(){
   if (current){ Object.values(current.parts).forEach(p => { p.obj.visible = true; }); applyExplode(); }
   if (current && current.car) current.car.position.y = 0;   // lower the lift when the panel closes
   liftRig.visible = false;
+  controls.maxPolarAngle = Math.PI * 0.495;
 }
 
 let highlight = [];
@@ -504,6 +505,8 @@ function isolateInner(k){
   const dir = new THREE.Vector3(horiz.x * 0.68 + side.x * 0.55, ey, horiz.z * 0.68 + side.z * 0.55).normalize();
   const dist = carSize.length() * (lowPart ? 1.05 : 1.3);
   controls.target.copy(best);
+  // the orbit controls stop just above the horizon by default; the lift view has to look up
+  controls.maxPolarAngle = lowPart ? Math.PI * 0.68 : Math.PI * 0.495;
   camera.position.copy(best).add(dir.multiplyScalar(dist));
   if (lowPart) camera.position.y = Math.max(0.45, best.y - 1.15);   // below the sill, looking up at the floor pan
   controls.update();   // hand the new position to the orbit controls, or the next frame snaps it back
