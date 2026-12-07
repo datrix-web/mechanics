@@ -435,6 +435,20 @@ export function fitBodyMesh(src, spec, mats){
     w.scale.set(k / Math.max(1e-4, ws.x), k / Math.max(1e-4, ws.y), k / Math.max(1e-4, ws.z));
     w.updateMatrixWorld(true);
   });
+  // The family shells carry no wheels of their own, so the car was standing on its sills with bare
+  // suspension arms showing. Lift the shell to a real ride height and bolt on round wheels at this
+  // model's real tyre radius, track and wheelbase, which is what the arches were cut for.
+  if (!wheelInfo.length){
+    const radius = spec.wr || 0.32, width = spec.ww || (radius * 0.72);
+    const halfTrack = (spec.track || (spec.W - 0.14)) / 2;
+    const clear = spec.clear || 0.14;
+    wrap.position.y += clear;
+    [-1, 1].forEach(ax => [-1, 1].forEach(sd => {
+      const wheel = makeWheel(radius, width, mats, true);
+      wheel.position.set(ax * spec.wb / 2, radius, sd * halfTrack);
+      wrap.add(wheel);
+    }));
+  }
   try { document.body.dataset.wheels = JSON.stringify({ info: wheelInfo, sc: root.scale.toArray(), span: [zLo2, zHi2] }); } catch(e){}
   return { root: wrap, bodyColor };
 }
