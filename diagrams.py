@@ -1439,3 +1439,43 @@ def coding_vs_adaptation():
 
 
 DIAGRAMS["coding_vs_adaptation"] = coding_vs_adaptation()
+
+# ---------- 31. remap: what changes and what it costs ----------
+def remap_limits():
+    o = ['<svg viewBox="0 0 900 420" role="img" aria-label="الفرق بين ريماپ محترم وريماپ بيبيع مخاطرة، ومقياس حرارة العادم" style="direction:ltr">', defs("rm")]
+    o.append('<rect x="470" y="34" width="400" height="222" rx="14" class="box-g"/>')
+    o.append(txt(670, 64, "ريماپ محترم", cls="svg-lbl", size="14"))
+    for k, t in enumerate(["يعدل الوقود والتوقيت وضغط التيربو",
+                           "الحمايات شغالة زي ما هي",
+                           "قياس EGT والعزم تحت الحمل",
+                           "15–25% زيادة على تيربو صغير"]):
+        o.append(txt(670, 96 + k * 30, t, cls="svg-sm", size="11"))
+    o.append(txt(670, 232, "وبيوقف عند حد التيربو والوقود", cls="svg-sm"))
+
+    o.append('<rect x="30" y="34" width="400" height="222" rx="14" class="box-w"/>')
+    o.append(txt(230, 64, "ريماپ بيبيع مخاطرة", cls="svg-lbl", size="14"))
+    for k, t in enumerate(["يقفل الحمايات عشان رقم الداينو",
+                           "يرفع الضغط من غير قياس حرارة",
+                           "أرقام على الداينو بس، مش على الطريق",
+                           "عمر الموتور هو التمن"]):
+        o.append(txt(230, 96 + k * 30, t, cls="svg-sm", size="11"))
+    o.append(txt(230, 232, "وأول اللي بيتأثر: التيربو والصمامات", cls="svg-sm"))
+
+    # EGT scale
+    o.append(txt(450, 286, "حرارة العادم عند مدخل التيربو (EGT)", cls="svg-lbl", size="12"))
+    o.append('<rect x="60" y="300" width="669" height="16" rx="8" fill="rgba(53,217,155,.45)"/>')
+    o.append('<rect x="729" y="300" width="111" height="16" rx="8" fill="rgba(255,86,86,.55)"/>')
+    for v, x in [(300, 60), (400, 172), (600, 395), (800, 618), (900, 729), (1000, 840)]:
+        o.append(f'<path d="M{x} 300 V318" stroke="rgba(120,180,255,.5)" stroke-width="1"/>')
+        o.append(txt(x, 336, str(v), cls="svg-sm", size="9.5"))
+    o.append('<path d="M729 292 V284" stroke="#ff5656" stroke-width="2"/>')
+    o.append(txt(729, 278, "الحد الآمن", cls="svg-sm", size="10"))
+
+    o.append('<rect x="30" y="360" width="840" height="44" rx="10" class="box"/>')
+    o.append(txt(450, 380, "على محرك غير تيربو الريماپ بيجيب 3–8% بس — وأغلب اللي بيحسّه السواق بيبقى من حساس الدوس والفتيس مش قدرة زيادة.", cls="svg-sm"))
+    o.append(txt(450, 398, "وأي ريماپ بيخرج العربية من ضمان المصنع.", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["remap_limits"] = remap_limits()
