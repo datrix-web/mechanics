@@ -66,12 +66,12 @@ function noiseTexture() {
 const NOISE = noiseTexture();
 
 const M = {
-  iron:   new THREE.MeshPhysicalMaterial({ color: 0x6e6a66, metalness: 0.8, roughness: 0.78, clearcoat: 0.1 }),
-  alu:    new THREE.MeshPhysicalMaterial({ color: 0x9a9ea3, metalness: 1.0, roughness: 0.36, clearcoat: 0.12, clearcoatRoughness: 0.5 }),
-  aluCast:new THREE.MeshPhysicalMaterial({ color: 0x9a9ea3, metalness: 0.85, roughness: 0.72 }),
-  steel:  new THREE.MeshPhysicalMaterial({ color: 0x8e939a, metalness: 1.0, roughness: 0.34, clearcoat: 0.15 }),
+  iron:   new THREE.MeshPhysicalMaterial({ color: 0x8d8983, metalness: 0.8, roughness: 0.78, clearcoat: 0.1 }),
+  alu:    new THREE.MeshPhysicalMaterial({ color: 0xc2c6cb, metalness: 1.0, roughness: 0.36, clearcoat: 0.12, clearcoatRoughness: 0.5 }),
+  aluCast:new THREE.MeshPhysicalMaterial({ color: 0xc0c4c9, metalness: 0.85, roughness: 0.72 }),
+  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb6bbc2, metalness: 1.0, roughness: 0.34, clearcoat: 0.15 }),
   chrome: new THREE.MeshPhysicalMaterial({ color: 0xd8dee6, metalness: 1.0, roughness: 0.08 }),
-  piston: new THREE.MeshPhysicalMaterial({ color: 0x9aa0a6, metalness: 1.0, roughness: 0.32 }),
+  piston: new THREE.MeshPhysicalMaterial({ color: 0xc4c9ce, metalness: 1.0, roughness: 0.32 }),
   ring:   new THREE.MeshPhysicalMaterial({ color: 0x2b3038, metalness: 1.0, roughness: 0.3 }),
   copper: new THREE.MeshPhysicalMaterial({ color: 0xb87333, metalness: 1.0, roughness: 0.28 }),
   bolt:   new THREE.MeshPhysicalMaterial({ color: 0x6d7883, metalness: 1.0, roughness: 0.35 }),
@@ -440,7 +440,7 @@ export function mount(host) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(W(), H());
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -457,7 +457,7 @@ export function mount(host) {
     t.mapping = THREE.EquirectangularReflectionMapping;
     scene.environment = pmrem.fromTexture(t, 0.02);
   }, undefined, fallbackEnv);
-  scene.environmentIntensity = 0.95;
+  scene.environmentIntensity = 1.35;
 
   const camera = new THREE.PerspectiveCamera(38, W() / H(), 0.5, 900);
   camera.position.set(46, 30, 52);
@@ -468,7 +468,7 @@ export function mount(host) {
   controls.maxDistance = 240;
   controls.target.set(-2, 0, 0);
 
-  const key = new THREE.DirectionalLight(0xfff2e0, 3.4);
+  const key = new THREE.DirectionalLight(0xfff2e0, 3.0);
   key.position.set(58, 96, 62);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
