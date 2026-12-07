@@ -40,6 +40,7 @@
  border:1px solid rgba(90,190,220,.35);padding:6px 12px;border-radius:9px}
 .plink:hover{background:rgba(90,190,220,.12)}
 .plabels{position:absolute;pointer-events:none;display:none}
+.canvasbox{position:relative;display:block;line-height:0}
 .tapshint{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;background:rgba(6,12,20,.9);border:1px solid rgba(25,198,255,.35);color:#bfe4f2;font-size:12px;padding:6px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
 .plabels span{position:absolute;transform:translate(-50%,-50%);background:rgba(6,10,14,.86);
  border:1px solid rgba(90,190,220,.38);color:#d8eef6;font-size:11px;line-height:1;padding:4px 7px;
@@ -103,8 +104,8 @@
     <div class="mspec" id="mspec"></div>
   </div>
   <div class="simtop" id="types"></div>
-  <canvas id="c3d"></canvas>
-  <div class="tapshint" id="tapshint">دوس على أي قطعة في العربية</div>
+  <div class="canvasbox"><canvas id="c3d"></canvas>
+  <div class="tapshint" id="tapshint">دوس على أي قطعة في العربية</div></div>
   <div id="shapebadge"><b>الشكل:</b> تقريبي — جسم عائلة مرخّص CC0 متحجّم على أبعاد الموديل، مش جسم المصنع</div>
 <div id="bodyload"><span class="sp"></span>بيتم تحميل جسم العربية الحقيقي…<b>لو الإنترنت بطيء، استنى لحظة</b></div>
   <div class="plabels" id="plabels"></div>
@@ -150,6 +151,7 @@ import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
+canvas.addEventListener('pointerdown', () => { const h = document.getElementById('tapshint'); if (h) h.style.display = 'none'; }, { once: true });
 const { renderer, scene, camera, controls, contact } = createViewer(canvas);
 try { initFamily(renderer); } catch(e) { console.warn('family init', e); }
 Object.assign(PART_INFO, {
