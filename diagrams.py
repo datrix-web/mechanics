@@ -422,3 +422,223 @@ def earth_points():
 
 DIAGRAMS["fuse_relay"] = fuse_relay()
 DIAGRAMS["earth_points"] = earth_points()
+
+
+# ---------- 10. three-wire sensor ----------
+def sensor_3wire():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 430" role="img" aria-label="حساس تلات أطراف: تغذية مرجعية وأرضي وإشارة، وقياس الإشارة بالأفوميتر" style="direction:ltr">', defs("s3")]
+    # ECU
+    o.append('<rect x="650" y="70" width="200" height="230" rx="12" class="box"/>')
+    o.append(txt(750, 100, "الكمبيوتر", cls="svg-lbl"))
+    o.append(txt(750, 122, "ECU", cls="svg-sm"))
+    # sensor body
+    o.append('<rect x="70" y="150" width="170" height="130" rx="12" class="box"/>')
+    o.append(txt(155, 140, "الحساس", cls="svg-lbl"))
+    # the three wires
+    o.append('<path d="M650 120 H560 V170 H240" class="ln-a"/>')
+    o.append('<path d="M650 215 H240" class="ln-a" stroke-width="3"/>')
+    o.append('<path d="M650 280 H460 V260 H240" class="ln"/>')
+    o.append(txt(500, 112, "5 فولت مرجعي", cls="svg-sm"))
+    o.append(txt(400, 205, "سلك الإشارة", cls="svg-sm"))
+    o.append(txt(340, 250, "أرضي مرجعي", cls="svg-sm"))
+    # variable resistor inside the sensor, fed from Vref to ground, wiper to signal
+    o.append('<path d="M240 170 H160 V192" class="ln-a"/>')
+    o.append('<rect x="140" y="192" width="40" height="48" rx="4" class="box-g"/>')
+    o.append('<path d="M160 240 V260 H240" class="ln"/>')
+    o.append('<path d="M240 215 H196" class="ln-a" stroke-width="2.5"/>')
+    o.append('<path d="M196 215 H180" stroke="#19c6ff" stroke-width="2.5" marker-end="url(#ars3)"/>')
+    o.append(txt(160, 292, "مقاومة متغيرة", cls="svg-sm"))
+    # meter across signal and ground reference
+    o.append('<circle cx="520" cy="215" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append('<circle cx="460" cy="260" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append('<circle cx="520" cy="330" r="30" fill="#08101b" stroke="#19c6ff" stroke-width="2"/>')
+    o.append(txt(520, 338, "V", cls="svg-lbl", size="17"))
+    o.append('<path d="M520 222 V300" class="ln-a" stroke-dasharray="6 5"/>')
+    o.append('<path d="M460 267 V392 H520 V360" class="ln" stroke-dasharray="6 5"/>')
+    o.append(txt(60, 412, "الأفوميتر على فولت DC", cls="svg-sm", anchor="start"))
+    # what the reading means
+    o.append('<rect x="650" y="320" width="200" height="46" rx="10" class="box-g"/>')
+    o.append(txt(750, 340, "إشارة بتتحرك", cls="svg-sm"))
+    o.append(txt(750, 358, "مع الحرارة أو اللفات", cls="svg-sm"))
+    o.append('<rect x="650" y="374" width="200" height="46" rx="10" class="box-w"/>')
+    o.append(txt(750, 394, "0 أو 5 فولت واقفة", cls="svg-sm"))
+    o.append(txt(750, 412, "سلك مقطوع أو قصر", cls="svg-sm"))
+    o.append(txt(30, 440, "أي حساس تلات أطراف: تغذية مرجعية وأرضي مرجعي وإشارة. لو الإشارة واقفة على طرف المدى، العطل في السلك أو الأرضي قبل الحساس نفسه.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---------- 11. ignition coil and plug ----------
+def ignition_coil():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 430" role="img" aria-label="كويل الإشعال: ملف ابتدائي وثانوي والبوجيه، وأماكن القياس" style="direction:ltr">', defs("ic")]
+    # battery
+    o.append('<rect x="30" y="230" width="150" height="88" rx="10" class="box"/>')
+    o.append(txt(105, 264, "بطارية", cls="svg-lbl"))
+    o.append(txt(105, 286, "12 فولت", cls="svg-sm"))
+    o.append('<circle cx="48" cy="230" r="5" fill="#ffb648"/>')
+    o.append('<circle cx="162" cy="230" r="5" fill="rgba(120,180,255,.8)"/>')
+    o.append(txt(40, 222, "+", cls="svg-sm", anchor="end"))
+    o.append(txt(176, 222, "−", cls="svg-sm", anchor="start"))
+    # negative post down to the body
+    o.append('<path d="M162 318 V326" class="ln"/>')
+    o.append('<path d="M136 328 H188" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M145 336 H179" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M154 344 H170" stroke="#8ea4c1" stroke-width="3"/>')
+    # feed and fuse
+    o.append('<path d="M48 230 V170 H230" class="ln-w" stroke-width="5"/>')
+    o.append('<rect x="230" y="148" width="110" height="44" rx="8" class="box-w"/>')
+    o.append(txt(285, 176, "فيوز", cls="svg-lbl"))
+    o.append('<path d="M340 170 H445 V150" class="ln-w" stroke-width="5"/>')
+    # coil body
+    o.append('<rect x="390" y="110" width="220" height="170" rx="12" class="box"/>')
+    o.append(txt(500, 134, "كويل الإشعال", cls="svg-lbl"))
+    o.append('<rect x="410" y="152" width="70" height="100" rx="6" class="box-g"/>')
+    o.append(txt(445, 208, "ابتدائي", cls="svg-sm"))
+    o.append('<rect x="520" y="152" width="70" height="100" rx="6" class="box-a"/>')
+    o.append(txt(555, 208, "ثانوي", cls="svg-sm"))
+    # primary to the switching module and earth
+    o.append('<path d="M445 252 V315 H520" class="ln" stroke-width="3"/>')
+    o.append('<rect x="520" y="280" width="170" height="70" rx="10" class="box-a"/>')
+    o.append(txt(605, 308, "وحدة الإشعال", cls="svg-sm"))
+    o.append(txt(605, 330, "بتقطع الأرضي", cls="svg-sm"))
+    o.append('<path d="M605 350 V362" class="ln"/>')
+    o.append('<path d="M583 364 H627" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M591 374 H619" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M599 384 H611" stroke="#8ea4c1" stroke-width="3"/>')
+    # secondary high tension to the plug
+    o.append('<path d="M555 152 V80 H800 V296" stroke="#ffb648" stroke-width="3" stroke-dasharray="7 5" fill="none"/>')
+    o.append(txt(620, 70, "20–40 ألف فولت", cls="svg-sm"))
+    # plug
+    o.append('<circle cx="800" cy="304" r="9" fill="rgba(255,182,72,.28)" stroke="#ffb648" stroke-width="2"/>')
+    o.append('<path d="M800 313 V326" stroke="#ffb648" stroke-width="3"/>')
+    o.append('<path d="M776 328 H824" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M800 328 V344" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append(txt(800, 372, "بوجيه", cls="svg-sm"))
+    o.append(txt(800, 392, "فتحة 0.7–1.1 مم", cls="svg-sm"))
+    # test point on the feed
+    o.append('<circle cx="445" cy="150" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append(txt(300, 118, "12 فولت والفقد أقل من 0.5", cls="svg-sm"))
+    # resistances
+    o.append('<rect x="30" y="350" width="230" height="44" rx="10" class="box-g"/>')
+    o.append(txt(145, 368, "الابتدائي: 0.5–1.5 أوم", cls="svg-sm"))
+    o.append(txt(145, 386, "بين طرفي الملف", cls="svg-sm"))
+    o.append('<rect x="270" y="350" width="250" height="44" rx="10" class="box-g"/>')
+    o.append(txt(395, 368, "الثانوي: 5–15 كيلو أوم", cls="svg-sm"))
+    o.append(txt(395, 386, "بين طرف الابتدائي والبوجيه", cls="svg-sm"))
+    o.append(txt(30, 432, "الابتدائي بياخد 12 فولت ولحظة قطعه بترفع الفولت في الثانوي لعشرات الآلاف اللي بتقفز شرارة البوجيه. قيس المقاومة والأفوميتر مفصول عن الدايرة.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---------- 12. multimeter modes ----------
+def meter_modes():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 430" role="img" aria-label="أوضاع الأفوميتر: الفولت في التوازي والمقاومة والدايرة مفصولة والأمبير في التوالي" style="direction:ltr">', defs("mm")]
+    for i, (title, sub, cls) in enumerate([("فولت ⎓", "توازي مع الحمل", "box-g"),
+                                           ("أوم Ω", "والدايرة مفصولة", "box-a"),
+                                           ("أمبير A", "توالي في الدايرة", "box-w")]):
+        x0 = 20 + i * 295
+        o.append(f'<rect x="{x0}" y="60" width="280" height="320" rx="12" fill="rgba(120,180,255,.04)" stroke="rgba(120,180,255,.22)"/>')
+        o.append(txt(x0 + 140, 90, title, cls="svg-lbl", size="16"))
+        o.append(txt(x0 + 140, 356, sub, cls="svg-sm"))
+    # --- panel A: volts, probes in parallel across the load
+    x = 20
+    o.append(f'<rect x="{x+20}" y="200" width="80" height="46" rx="6" class="box"/>')
+    o.append(txt(x + 60, 228, "بطارية", cls="svg-sm"))
+    o.append(f'<circle cx="{x+40}" cy="200" r="4" fill="#ffb648"/>')
+    o.append(f'<circle cx="{x+80}" cy="200" r="4" fill="rgba(120,180,255,.8)"/>')
+    o.append(f'<rect x="{x+165}" y="200" width="80" height="46" rx="6" class="box"/>')
+    o.append(txt(x + 205, 228, "حمل", cls="svg-sm"))
+    o.append(f'<path d="M{x+40} 200 V168 H{x+180} V200" class="ln-w" stroke-width="4"/>')
+    o.append(f'<path d="M{x+245} 200 V250 H{x+80} V200" class="ln"/>')
+    o.append(f'<circle cx="{x+140}" cy="130" r="24" fill="#08101b" stroke="#19c6ff" stroke-width="2"/>')
+    o.append(txt(x + 140, 137, "V", cls="svg-lbl", size="15"))
+    o.append(f'<path d="M{x+140} 154 V168" class="ln-a" stroke-dasharray="5 4"/>')
+    o.append(f'<path d="M{x+164} 130 H{x+245} V250" class="ln-a" stroke-dasharray="5 4"/>')
+    # --- panel B: ohms, circuit dead
+    x = 315
+    o.append(f'<rect x="{x+20}" y="200" width="70" height="40" rx="6" fill="rgba(120,140,160,.10)" stroke="rgba(120,140,160,.45)" stroke-dasharray="4 4"/>')
+    o.append(f'<path d="M{x+28} 208 L{x+82} 232" stroke="#ff7b52" stroke-width="3"/>')
+    o.append(f'<path d="M{x+82} 208 L{x+28} 232" stroke="#ff7b52" stroke-width="3"/>')
+    o.append(txt(x + 55, 262, "مفصولة", cls="svg-sm"))
+    o.append(f'<rect x="{x+150}" y="196" width="100" height="44" rx="6" class="box-g"/>')
+    o.append(txt(x + 200, 222, "سلك", cls="svg-sm"))
+    o.append(f'<circle cx="{x+200}" cy="130" r="24" fill="#08101b" stroke="#19c6ff" stroke-width="2"/>')
+    o.append(txt(x + 200, 137, "Ω", cls="svg-lbl", size="15"))
+    o.append(f'<path d="M{x+188} 152 V196" class="ln-a" stroke-dasharray="5 4"/>')
+    o.append(f'<path d="M{x+212} 152 V196" class="ln-a" stroke-dasharray="5 4"/>')
+    # --- panel C: amps, in series
+    x = 610
+    o.append(f'<rect x="{x+16}" y="200" width="76" height="46" rx="6" class="box"/>')
+    o.append(txt(x + 54, 228, "بطارية", cls="svg-sm"))
+    o.append(f'<circle cx="{x+34}" cy="200" r="4" fill="#ffb648"/>')
+    o.append(f'<circle cx="{x+74}" cy="200" r="4" fill="rgba(120,180,255,.8)"/>')
+    o.append(f'<circle cx="{x+140}" cy="128" r="24" fill="#08101b" stroke="#19c6ff" stroke-width="2"/>')
+    o.append(txt(x + 140, 135, "A", cls="svg-lbl", size="15"))
+    o.append(f'<path d="M{x+34} 200 V128 H{x+116}" class="ln-w" stroke-width="4"/>')
+    o.append(f'<path d="M{x+164} 128 H{x+210} V200" class="ln-w" stroke-width="4"/>')
+    o.append(f'<rect x="{x+180}" y="200" width="70" height="46" rx="6" class="box"/>')
+    o.append(txt(x + 215, 228, "حمل", cls="svg-sm"))
+    o.append(f'<path d="M{x+250} 200 V250 H{x+74} V200" class="ln"/>')
+    o.append(txt(30, 412, "الفولت بيتقاس في التوازي والحمل موصّل، والمقاومة والاستمرارية والدايرة مفصولة عن الكهربا، والأمبير في التوالي عشان التيار يعدي جوّه الأفوميتر.", cls="svg-sm", anchor="start"))
+    o.append(txt(30, 436, "أشهر حرقة فيوز داخلي: الأفوميتر سايبه على وضع الأمبير وتقيس بيه فولت على البطارية.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---------- 13. smart charging with LIN control ----------
+def smart_charge():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 440" role="img" aria-label="الشحن الذكي: دينامو بمنظّم بيتحكم فيه الكمبيوتر وحساس على كابل البطارية" style="direction:ltr">', defs("sc")]
+    # alternator
+    o.append('<rect x="50" y="140" width="190" height="150" rx="12" class="box"/>')
+    o.append(txt(145, 168, "دينامو", cls="svg-lbl"))
+    o.append('<rect x="70" y="200" width="150" height="66" rx="8" class="box-g"/>')
+    o.append(txt(145, 226, "المنظّم", cls="svg-sm"))
+    o.append(txt(145, 248, "بيتحكم في الفولت", cls="svg-sm"))
+    # battery
+    o.append('<rect x="700" y="140" width="160" height="96" rx="10" class="box"/>')
+    o.append(txt(780, 176, "بطارية", cls="svg-lbl"))
+    o.append(txt(780, 198, "AGM", cls="svg-sm"))
+    o.append('<circle cx="718" cy="140" r="5" fill="#ffb648"/>')
+    o.append('<circle cx="842" cy="140" r="5" fill="rgba(120,180,255,.8)"/>')
+    # B+ cable
+    o.append('<path d="M240 165 H700" class="ln-w" stroke-width="5"/>')
+    o.append(txt(470, 152, "كابل B+ سميك", cls="svg-sm"))
+    # negative through the battery sensor to the body
+    o.append('<path d="M842 140 V250 H780 V282" class="ln"/>')
+    o.append('<rect x="700" y="282" width="160" height="62" rx="8" class="box-a"/>')
+    o.append(txt(780, 306, "حساس البطارية", cls="svg-sm"))
+    o.append(txt(780, 328, "تيار · فولت · حرارة", cls="svg-sm"))
+    o.append('<path d="M780 344 V382" class="ln"/>')
+    o.append('<rect x="600" y="382" width="270" height="14" rx="6" fill="rgba(120,180,255,.10)" stroke="rgba(120,180,255,.35)"/>')
+    o.append(txt(640, 416, "جسم العربية", cls="svg-sm", anchor="start"))
+    # ECU and the two control lines
+    o.append('<rect x="380" y="270" width="200" height="90" rx="12" class="box"/>')
+    o.append(txt(480, 300, "الكمبيوتر", cls="svg-lbl"))
+    o.append(txt(480, 322, "بيدير الشحن", cls="svg-sm"))
+    o.append('<path d="M240 240 H380" stroke="#ffb648" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>')
+    o.append(txt(310, 230, "LIN", cls="svg-sm"))
+    o.append('<path d="M700 310 H580" stroke="#ffb648" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>')
+    o.append(txt(640, 300, "LIN", cls="svg-sm"))
+    # test point on the B+ at the battery
+    o.append('<circle cx="660" cy="165" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append(txt(600, 132, "13.2–15.0 فولت متغير", cls="svg-sm"))
+    # readings
+    o.append('<rect x="50" y="306" width="290" height="44" rx="10" class="box-g"/>')
+    o.append(txt(195, 324, "الفولت بيتحرك بالتصميم", cls="svg-sm"))
+    o.append(txt(195, 342, "مش عطل", cls="svg-sm"))
+    o.append('<rect x="50" y="358" width="290" height="44" rx="10" class="box-w"/>')
+    o.append(txt(195, 376, "ثابت على 12.2 دايمًا", cls="svg-sm"))
+    o.append(txt(195, 394, "الشحن واقف", cls="svg-sm"))
+    o.append(txt(30, 448, "الدينامو مش بيفضل على 14.4: الكمبيوتر بيقول للمنظّم يطلع فولت قد إيه، وحساس على كابل البطارية السالب بيقيس التيار والحرارة.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["sensor_3wire"] = sensor_3wire()
+DIAGRAMS["ignition_coil"] = ignition_coil()
+DIAGRAMS["meter_modes"] = meter_modes()
+DIAGRAMS["smart_charge"] = smart_charge()
