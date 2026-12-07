@@ -847,3 +847,88 @@ def fuel_trim():
 
 DIAGRAMS["brake_bleed"] = brake_bleed()
 DIAGRAMS["fuel_trim"] = fuel_trim()
+
+
+# ---------- 18. control loop ----------
+def ecu_loop():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 440" role="img" aria-label="حلقة التحكم: حساس وكمبيوتر وأمر ونتيجة وقياس" style="direction:ltr">', defs("el")]
+    # the four stages
+    o.append('<rect x="60" y="90" width="170" height="72" rx="10" class="box"/>')
+    o.append(txt(145, 120, "الحساسات", cls="svg-lbl"))
+    o.append(txt(145, 142, "قراءة الواقع", cls="svg-sm"))
+    o.append('<rect x="350" y="90" width="200" height="72" rx="10" class="box-a"/>')
+    o.append(txt(450, 118, "الكمبيوتر", cls="svg-lbl"))
+    o.append(txt(450, 140, "بيقارن بالخريطة", cls="svg-sm"))
+    o.append('<rect x="660" y="90" width="190" height="72" rx="10" class="box"/>')
+    o.append(txt(755, 118, "الأمر", cls="svg-lbl"))
+    o.append(txt(755, 140, "بخاخ · كويل · بوابة", cls="svg-sm"))
+    o.append('<rect x="350" y="300" width="200" height="72" rx="10" class="box"/>')
+    o.append(txt(450, 330, "النتيجة", cls="svg-lbl"))
+    o.append(txt(450, 352, "عزم · حرارة · عادم", cls="svg-sm"))
+    # the loop arrows
+    o.append('<path d="M230 126 H344" class="ln-a" stroke-width="3" marker-end="url(#arel)"/>')
+    o.append(txt(288, 112, "إشارة", cls="svg-sm"))
+    o.append('<path d="M550 126 H654" class="ln-a" stroke-width="3" marker-end="url(#arel)"/>')
+    o.append(txt(602, 112, "أمر", cls="svg-sm"))
+    o.append('<path d="M755 162 V240 H550 V294" class="ln-a" stroke-width="3" marker-end="url(#arel)"/>')
+    o.append(txt(800, 246, "فعل", cls="svg-sm"))
+    o.append('<path d="M350 336 H145 V168" class="ln-a" stroke-width="3" marker-end="url(#arel)"/>')
+    o.append(txt(230, 320, "قياس تاني", cls="svg-sm"))
+    # where the loop breaks
+    o.append('<rect x="30" y="386" width="270" height="44" rx="10" class="box-g"/>')
+    o.append(txt(165, 413, "تغذية 12 فولت ثابتة", cls="svg-sm"))
+    o.append('<rect x="315" y="386" width="270" height="44" rx="10" class="box-g"/>')
+    o.append(txt(450, 413, "أرضي أقل من 0.1 فولت", cls="svg-sm"))
+    o.append('<rect x="600" y="386" width="270" height="44" rx="10" class="box-g"/>')
+    o.append(txt(735, 413, "مرجع 5 فولت ±0.2", cls="svg-sm"))
+    o.append(txt(30, 462, "الحلقة دي هي اللي بتفك أي عطل كنترول: لو الإشارة الداخلة صح والأمر طالع والخريطة معقولة، العطل في التنفيذ أو في الأرضي والتغذية — مش في الكمبيوتر.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---------- 19. CAN bus ----------
+def can_bus():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 500" role="img" aria-label="شبكة CAN: سلكين ومقاومتين 120 أوم وقياس 60 أوم" style="direction:ltr">', defs("cb")]
+    # the two bus wires
+    o.append('<path d="M60 140 H870" stroke="#ffb648" stroke-width="3" fill="none"/>')
+    o.append('<path d="M60 180 H870" stroke="#19c6ff" stroke-width="3" fill="none"/>')
+    o.append(txt(300, 130, "CAN H", cls="svg-sm"))
+    o.append(txt(300, 202, "CAN L", cls="svg-sm"))
+    # the two 120 ohm terminators, between the pair
+    o.append('<rect x="322" y="144" width="20" height="32" rx="4" class="box-w"/>')
+    o.append('<rect x="850" y="144" width="20" height="32" rx="4" class="box-w"/>')
+    o.append(txt(332, 226, "120 أوم", cls="svg-sm"))
+    o.append(txt(838, 226, "120 أوم", cls="svg-sm"))
+    # units hanging on the pair, each tapped on both wires
+    units = [("مقبس OBD", 30, 110, "طرف 6 و14", 85), ("الكمبيوتر ECU", 170, 140, "ECU", 240),
+             ("فتيس TCM", 350, 130, "TCM", 415), ("فرامل ABS", 500, 130, "ABS", 565),
+             ("بودي BCM", 650, 130, "BCM", 715)]
+    for name, x, w, sub, tx in units:
+        o.append(f'<rect x="{x}" y="240" width="{w}" height="80" rx="8" class="box"/>')
+        o.append(txt(x + w / 2, 272, name, cls="svg-sm"))
+        o.append(txt(x + w / 2, 294, sub, cls="svg-sm"))
+        o.append(f'<path d="M{tx} 240 V140" class="ln" stroke-width="2"/>')
+        o.append(f'<circle cx="{tx}" cy="180" r="4" fill="#19c6ff"/>')
+        o.append(f'<circle cx="{tx}" cy="140" r="4" fill="#ffb648"/>')
+    # meter across the pair, at the far end
+    o.append('<circle cx="790" cy="395" r="26" fill="#08101b" stroke="#19c6ff" stroke-width="2"/>')
+    o.append(txt(790, 402, "Ω", cls="svg-lbl", size="15"))
+    o.append('<path d="M782 140 V369" class="ln-a" stroke-dasharray="6 5"/>')
+    o.append('<path d="M798 180 V369" class="ln-a" stroke-dasharray="6 5"/>')
+    o.append(txt(700, 402, "والكونتاكت مقفول", cls="svg-sm", anchor="end"))
+    # readings
+    o.append('<rect x="30" y="432" width="270" height="44" rx="10" class="box-g"/>')
+    o.append(txt(165, 459, "60 أوم = الشبكة سليمة", cls="svg-sm"))
+    o.append('<rect x="315" y="432" width="270" height="44" rx="10" class="box-w"/>')
+    o.append(txt(450, 459, "120 أوم = مقاومة مقطوعة من طرف", cls="svg-sm"))
+    o.append('<rect x="600" y="432" width="270" height="44" rx="10" class="box-a"/>')
+    o.append(txt(735, 459, "0 أوم = قصر بين السلكين", cls="svg-sm"))
+    o.append(txt(30, 508, "الشبكة سلكين مجدولين بيشيلوا كل الوحدات، وفي آخر كل طرف مقاومة 120 أوم. قيس بين طرف 6 و14 والكونتاكت مقفول: 60 أوم معناه الطرفين موجودين.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["ecu_loop"] = ecu_loop()
+DIAGRAMS["can_bus"] = can_bus()
