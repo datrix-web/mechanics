@@ -8,6 +8,7 @@ SITE = "ENG:Datrix"
 SITE_URL = "https://datrix-web.github.io/mechanics"
 
 from content import SECTIONS, LESSONS as _BASE_LESSONS, SITE_DESC, HOME
+from section_intro import SECTION_INTRO, FOOT
 from curriculum_lessons import NEW_LESSONS
 LESSONS = _BASE_LESSONS + [l for l in NEW_LESSONS if l['slug'] not in {x['slug'] for x in _BASE_LESSONS}]
 import cars as carmod
@@ -233,12 +234,27 @@ def render_section(sec):
     rows = []
     for i, l in enumerate(ls, 1):
         rows.append(f'<a class="row" href="../{l["slug"]}/"><span class="n">{i:02d}</span><div><h4>{esc(l["title"])}</h4><p>{esc(l["sub"])}</p></div><span class="tag ready">{l.get("level","متوسط")}</span></a>')
+    it = SECTION_INTRO.get(sec["id"], {})
+    intro_html = "".join(f'<p>{esc(x)}</p>' for x in it.get("intro", []))
+    start_html = ""
+    st = it.get("start")
+    if st:
+        lt = next((l["title"] for l in ls if l["slug"] == st["slug"]), "")
+        if lt:
+            start_html = (f'<div class="callout key"><b class="t">ابدأ من هنا</b>'
+                          f'<a href="../{st["slug"]}/"><strong>{esc(lt)}</strong></a> — {esc(st["why"])}</div>')
+    learn_html = ""
+    if it.get("learn"):
+        learn_html = ('<h2>اللي هتعرفه في القسم</h2><ul>' +
+                      "".join(f'<li>{esc(x)}</li>' for x in it["learn"]) + '</ul>')
+    foot = f'<p class="note-small">{esc(FOOT)}</p>' if it else ""
     body = f"""<main class="wrap lesson">
 <div class="crumb"><a href="{root}index.html">الرئيسية</a> / <span>{esc(sec["title"])}</span></div>
 <h1>{esc(sec["title"])}</h1>
 <p class="sub">{esc(sec["desc"])}</p>
 <div class="tags"><span>{len(ls)} درس جاهز</span></div>
-<div class="prose"><div class="rows" style="margin-top:26px">{''.join(rows)}</div></div>
+<div class="prose">{intro_html}{start_html}{learn_html}{foot}
+<h2>كل دروس القسم</h2><div class="rows" style="margin-top:18px">{''.join(rows)}</div></div>
 </main>"""
     return head(f'{sec["title"]} — {SITE}', sec["desc"], root, sec["id"]) + nav(sec["id"], root) + body + footer(root)
 
