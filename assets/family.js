@@ -150,22 +150,25 @@ export function buildFamily(src, spec, opts = {}){
     wrap.updateMatrixWorld(true);
   }
 
+  // centre the body on x/z and leave y alone: the wheels set the ground line
   let bb = new THREE.Box3().setFromObject(wrap);
-  wrap.position.set(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+  wrap.position.set(-(bb.min.x + bb.max.x) / 2, 0, -(bb.min.z + bb.max.z) / 2);
   wrap.updateMatrixWorld(true);
 
+  // The arch opening belongs to the body, so the tyre has to be sized by the body's own vertical
+  // scale, not by the catalogue tyre radius: that is what makes the wheel fill its arch instead of
+  // looking like a castor. Wheels stay round (uniform k) and the car sits on the tyre contact patch.
+  const k = sy;
   const halfTrack = (spec.track ? spec.track / 1000 : spec.W * 0.86) / 2;
-  Object.keys(wheelNodes).forEach(k => {
-    const node = wheelNodes[k];
-    const ws = wheelSize[k] || { r: 0.33, w: 0.24 };
-    const isFront = k.charAt(6) === 'f';
-    const target = new THREE.Vector3(isFront ? spec.wb / 2 : -spec.wb / 2, spec.wr,
-      (k.endsWith('l') ? 1 : -1) * halfTrack);
+  Object.keys(wheelNodes).forEach(kk => {
+    const node = wheelNodes[kk];
+    const ws = wheelSize[kk] || { r: 0.33, w: 0.24 };
+    const rW = ws.r * k;
+    const p = new THREE.Vector3(); node.getWorldPosition(p);   // the donor's own axle line
+    const target = new THREE.Vector3(p.x, rW, (kk.endsWith('l') ? 1 : -1) * halfTrack);
     const parentInv = new THREE.Matrix4().copy(node.parent.matrixWorld).invert();
     node.position.copy(target.clone().applyMatrix4(parentInv));
-    node.scale.set((spec.ww / Math.max(1e-3, ws.w)) / sx,
-                   (spec.wr / Math.max(1e-3, ws.r)) / sy,
-                   (spec.wr / Math.max(1e-3, ws.r)) / sz);
+    node.scale.set(k / sx, k / sy, k / sz);
     node.updateMatrix(); node.updateMatrixWorld(true);
     // consistent rubber and alloys whatever the donor called them
     node.traverse(o => {
@@ -177,6 +180,10 @@ export function buildFamily(src, spec, opts = {}){
       else if (/caliper/i.test(n)) o.material = opts.mats.red;
     });
   });
+  // ride height: lift the body only if the shell itself is under the ground line the tyres define
+  wrap.updateMatrixWorld(true);
+  const ground = new THREE.Box3().setFromObject(wrap);
+  if (ground.min.y < -0.005) wrap.position.y -= ground.min.y;
   wrap.updateMatrixWorld(true);
 
   const parts = {};
