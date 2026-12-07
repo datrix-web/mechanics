@@ -1643,3 +1643,244 @@ def dealer_tool_matrix():
 
 
 DIAGRAMS["dealer_tool_matrix"] = dealer_tool_matrix()
+
+
+# ================= lessons still without a drawing (2026-12-07) =================
+
+def _b(x, y, w, h, cls="box", rx=10):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" class="{cls}"/>'
+
+def _t(x, y, s, cls="svg-sm", anchor="middle", size=None, ltr=False):
+    st = ' style="direction:ltr"' if ltr else ''
+    sz = f' font-size="{size}"' if size else ''
+    return f'<text x="{x}" y="{y}" class="{cls}" text-anchor="{anchor}"{sz}{st}>{s}</text>'
+
+def _arr(d, mid="n"):
+    return f'<path d="{d}" class="ln-d" marker-end="url(#aw{mid})"/>'
+
+
+def ohm_law():
+    W, H = 900, 420
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="قانون أوم: الجهد والتيار والمقاومة، والتوالي والتوازي">', defs("oh")]
+    cards = [("الجهد (فولت)", "V = I × R"), ("التيار (أمبير)", "I = V ÷ R"), ("المقاومة (أوم)", "R = V ÷ I")]
+    for i, (lab, f) in enumerate(cards):
+        x = 30 + i * 290
+        o.append(_b(x, 30, 260, 100, "box"))
+        o.append(_t(x + 130, 62, lab, "svg-sm"))
+        o.append(_t(x + 130, 105, f, "svg-lbl", size=22, ltr=True))
+    o.append(_b(30, 160, 400, 170, "box"))
+    o.append(_t(230, 190, "توالي: المقاومة بتتجمع", "svg-lbl"))
+    o.append(f'<path d="M70 265 H130 M130 265 H190" class="ln-d"/>')
+    o.append(_b(60, 240, 60, 50, "box-a"))
+    o.append(_t(90, 270, "12.6V", "svg-sm", ltr=True))
+    o.append(_b(190, 250, 60, 30, "box"))
+    o.append(_t(220, 271, "R1", "svg-sm", ltr=True))
+    o.append(f'<path d="M250 265 H300" class="ln-d"/>')
+    o.append(_b(300, 250, 60, 30, "box"))
+    o.append(_t(330, 271, "R2", "svg-sm", ltr=True))
+    o.append(f'<path d="M360 265 H390 V310 H90 V290" class="ln-d"/>')
+    o.append(_t(230, 322, "توالي: المقاومة بتتجمع والتيار واحد في نفس المسار", "svg-sm"))
+    o.append(_b(470, 160, 400, 170, "box"))
+    o.append(_t(670, 190, "توازي: المقاومة بتقل", "svg-lbl"))
+    o.append(_b(500, 240, 60, 50, "box-a"))
+    o.append(_t(530, 270, "12.6V", "svg-sm", ltr=True))
+    o.append(f'<path d="M560 265 H620 M620 220 V310" class="ln-d"/>')
+    o.append(_b(620, 205, 70, 30, "box"))
+    o.append(_t(655, 226, "R1", "svg-sm", ltr=True))
+    o.append(_b(620, 295, 70, 30, "box"))
+    o.append(_t(655, 316, "R2", "svg-sm", ltr=True))
+    o.append(f'<path d="M690 220 H740 V310 H690 M740 265 H770" class="ln-d"/>')
+    o.append(_t(670, 348, "توازي: المقاومة بتقل وكل مسار بياخد تياره", "svg-sm"))
+    o.append(_b(30, 355, 840, 46, "box-g"))
+    o.append(_t(450, 384, "مثال: بطارية 12.6 فولت ولمبة 3 أوم تعطي تيار 4.2 أمبير. زوّد المقاومة والتيار بيقل.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def six_steps():
+    W, H = 900, 380
+    steps = [("١", "اسمع الشكوى", "إمتى بتحصل، وبعد إيه، ومن إمتى"),
+             ("٢", "افهم المنظومة", "إيه اللي لازم يحصل عشان الحاجة تشتغل"),
+             ("٣", "اقرا الأكواد والبيانات", "الكود عنوان، والـfreeze frame تفاصيل"),
+             ("٤", "اختار القياس الحاسم", "قياس واحد يفرّق بين احتمالين"),
+             ("٥", "قيس وقارن", "القراية مقابل المدى، مش مقابل إحساسك"),
+             ("٦", "أصلح وأكّد", "صلّح السبب، وبعدين أعِد نفس القياس")]
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="منهج التشخيص في ست خطوات">', defs("ss")]
+    for i, (n, name, sub) in enumerate(steps):
+        col, row = i % 3, i // 3
+        x = 20 + col * 295
+        y = 30 + row * 150
+        o.append(_b(x, y, 270, 110, "box"))
+        o.append(_b(x, y, 46, 110, "box-a", 10))
+        o.append(_t(x + 23, y + 68, n, "svg-lbl", size=24))
+        o.append(_t(x + 158, y + 45, name, "svg-lbl", size=15))
+        o.append(_t(x + 158, y + 78, sub, "svg-sm"))
+        if col < 2:
+            o.append(_arr(f"M{x+272} {y+55} H{x+290}", "ss"))
+    o.append(_arr("M740 145 V170 H155 V196", "ss"))
+    o.append(_b(20, 300, 860, 50, "box-g"))
+    o.append(_t(450, 331, "القاعدة: كل خطوة بتضيّق الاحتمالات. تغيير قطعة قبل القياس مش تشخيص — ده تخمين بفلوس.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def misfire_swap():
+    W, H = 900, 400
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="خطوات عزل الميسفاير بتبديل الكويل والبخاخ">', defs("ms")]
+    o.append(_b(300, 20, 300, 56, "box-a"))
+    o.append(_t(450, 55, "P0302 — ميسفاير أسطوانة 2", "svg-lbl", size=15))
+    o.append(_arr("M450 76 V110", "ms"))
+    o.append(_b(280, 112, 340, 56, "box"))
+    o.append(_t(450, 146, "بدّل الكويل مع أسطوانة سليمة", "svg-lbl", size=14))
+    o.append(_arr("M450 168 V200", "ms"))
+    o.append(_b(330, 202, 240, 46, "box-w"))
+    o.append(_t(450, 231, "الكود اتنقل مع الكويل؟", "svg-sm"))
+    o.append(_arr("M370 248 V270 H180 V300", "ms"))
+    o.append(_arr("M530 248 V270 H720 V300", "ms"))
+    o.append(_b(40, 302, 280, 56, "box-g"))
+    o.append(_t(180, 326, "أيوه — الكويل هو السبب", "svg-lbl", size=14))
+    o.append(_t(180, 348, "غيّر الكويل ورجّع البوجيه", "svg-sm"))
+    o.append(_b(560, 302, 320, 56, "box"))
+    o.append(_t(720, 326, "لأ — بدّل البخاخ بنفس الطريقة", "svg-lbl", size=14))
+    o.append(_t(720, 348, "اتنقل؟ البخاخ · متقلش؟ ضغط أو ميكانيكا", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def scope_anatomy():
+    W, H = 900, 380
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="قراءة الموجة على الأوسيلوسكوب: فولت لكل قسم، زمن لكل قسم، والدور">', defs("sa")]
+    o.append(_b(20, 20, 620, 250, "box", 12))
+    for i in range(1, 10):
+        x = 20 + i * 62
+        o.append(f'<path d="M{x} 20 V270" stroke="rgba(55,214,176,.14)" stroke-width="1"/>')
+    for j in range(1, 5):
+        y = 20 + j * 50
+        o.append(f'<path d="M20 {y} H640" stroke="rgba(55,214,176,.14)" stroke-width="1"/>')
+    pts = []
+    x = 30
+    for cyc in range(3):
+        pts += [(x, 220), (x + 18, 220), (x + 18, 60), (x + 40, 60), (x + 40, 220)]
+        x += 60
+        pts += [(x, 220), (x + 6, 220), (x + 6, 34), (x + 12, 34), (x + 12, 220)]
+        x += 60
+    o.append('<polyline fill="none" stroke="#ffd166" stroke-width="2.4" points="' + " ".join(f"{a},{b}" for a, b in pts) + '"/>')
+    o.append(_t(90, 250, "dwell: الكويل متأرض", "svg-sm", anchor="start"))
+    o.append(_t(300, 40, "ساكنة", "svg-sm", anchor="start"))
+    o.append(_t(640, 40, "V/div", "svg-sm", anchor="end", ltr=True))
+    o.append(_t(640, 300, "time/div", "svg-sm", anchor="end", ltr=True))
+    notes = [("الفولت لكل قسم", "بيرفع أو بيوطّي الموجة على الشاشة — مش بيغيّرها"),
+             ("الزمن لكل قسم", "بيوسّع النبضة أو بيضغطها عشان تشوف تفاصيلها"),
+             ("الدور (trigger)", "بيثبّت الموجة عشان تبان واقفة مش بتجري"),
+             ("القاعدة المستقرة", "شكل الموجة ثابت = دايرة سليمة · الشكل بيرقص = عيب")]
+    for i, (h, s) in enumerate(notes):
+        y = 30 + i * 90
+        o.append(_b(660, y, 220, 76, "box"))
+        o.append(_t(770, y + 30, h, "svg-lbl", size=13))
+        o.append(_t(770, y + 56, s, "svg-sm"))
+    o.append(_b(20, 320, 860, 46, "box-g"))
+    o.append(_t(450, 349, "الأفوميتر بيقولك متوسط، والأوسيلوسكوب بيقولك الشكل. النبضة الغايبة والقصيرة بتفرّق بين عطل كهربي وعطل ميكانيكي.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def torque_zones():
+    W, H = 900, 330
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="مناطق عزم الربط: مشدود ناقص، العزم الصح، وزيادة بتكسر المسمار">', defs("tz")]
+    zones = [(40, 250, "rgba(90,140,200,.25)", "مش مشدود كفاية", "بيفك بالاهتزاز ويسيّب تسريب"),
+             (290, 300, "rgba(53,217,155,.25)", "العزم الصح", "المسمار بيشد لطوله المرن ويثبت"),
+             (590, 270, "rgba(200,80,80,.28)", "زيادة عن اللازم", "المسمار بيستطيل ويقطم — أو الصامولة بتقشّر")]
+    for x, w, fill, name, note in zones:
+        o.append(f'<rect x="{x}" y="120" width="{w}" height="52" rx="10" fill="{fill}" stroke="#1b2a3d"/>')
+        o.append(_t(x + w / 2, 152, name, "svg-lbl", size=14))
+        o.append(_t(x + w / 2, 200, note, "svg-sm"))
+    o.append(_t(450, 90, "عزم الربط = قوة × مسافة (نيوتن متر)", "svg-lbl", size=16))
+    o.append(f'<path d="M40 172 H860" class="ln-d"/>')
+    o.append(_b(40, 225, 860, 46, "box"))
+    o.append(_t(450, 254, "المفتاح الديناميكي بيطقطق لما يوصل للرقم: الطقطقة إشارة توقف. والرقم من كتالوج العربية مش من الإحساس.", "svg-sm"))
+    o.append(_b(40, 278, 860, 40, "box-g"))
+    o.append(_t(450, 304, "بعد كل استخدام فك ضغط السوستة — المفتاح المخزّن مشدود بيفقد دقته.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def lift_points():
+    W, H = 900, 360
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="نقاط الرفع الأربعة والفرق بين الكوريك والستاند">', defs("lp")]
+    o.append(_b(40, 50, 420, 250, "box", 22))
+    o.append(_t(250, 90, "من تحت العربية", "svg-lbl", size=15))
+    for (cx, cy, lab) in [(90, 120, "١"), (410, 120, "٢"), (90, 250, "٣"), (410, 250, "٤")]:
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="16" fill="rgba(53,217,155,.18)" stroke="#37d6b0" stroke-width="2"/>')
+        o.append(_t(cx, cy + 6, lab, "svg-lbl", size=13))
+    o.append(_t(250, 180, "نقاط الرفع = أطراف الشاسيه", "svg-sm"))
+    o.append(_t(250, 205, "مش الصاج ولا الكارتير ولا ماسورة العادم", "svg-sm"))
+    o.append(_b(500, 50, 360, 110, "box"))
+    o.append(_t(680, 82, "الكوريك: للتبديل بس", "svg-lbl", size=14))
+    o.append(_t(680, 110, "شغّال على نقطة واحدة — بيميل لو العربية اتحركت", "svg-sm"))
+    o.append(_t(680, 138, "عمره ما يبقى بديل الستاند", "svg-sm"))
+    o.append(_b(500, 190, 360, 110, "box-g"))
+    o.append(_t(680, 222, "الستاند: للشغل تحت العربية", "svg-lbl", size=14))
+    o.append(_t(680, 250, "اتنين على الأقل، على نقطة ثابتة، والعربية مستوية", "svg-sm"))
+    o.append(_t(680, 278, "وحط عجلة احتياطية تحت الشاسيه كتأمين", "svg-sm"))
+    o.append(_b(40, 312, 820, 40, "box-w"))
+    o.append(_t(450, 338, "أي شغل تحت العربية بستاند — مش بالكوريك. الكوريك بيفشل فجأة من غير إنذار.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def fluid_colors():
+    W, H = 900, 300
+    fluids = [("#d99a2b", "زيت المحرك", "بني غامق = وقت التغيير · لَبَني = مية في الزيت"),
+              ("#c0392b", "زيت الفتيس", "أحمر فاتح سليم · بني محروق = حرارة"),
+              ("#2ecc71", "مية الردياتير", "أخضر أو وردي حسب النوع — متخلطهمش"),
+              ("#e8d17a", "زيت الفرامل", "أصفر فاتح · غامق = رطوبة ووقت تغيير"),
+              ("#3aa0ff", "مية المساحات", "أزرق أو أصفر — مش مية حنفية")]
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="ألوان سوائل العربية ومعنى كل لون">', defs("fc")]
+    for i, (col, name, note) in enumerate(fluids):
+        x = 20 + i * 174
+        o.append(_b(x, 30, 160, 190, "box"))
+        o.append(f'<rect x="{x+16}" y="46" width="128" height="52" rx="8" fill="{col}" opacity=".85"/>')
+        o.append(_t(x + 80, 128, name, "svg-lbl", size=14))
+        for j, part in enumerate(note.split(" · ")):
+            o.append(_t(x + 80, 158 + j * 22, part, "svg-sm"))
+    o.append(_b(20, 238, 860, 44, "box-g"))
+    o.append(_t(450, 266, "اللون والمستوى بيقولوا إن كان فيه خلط أو حرارة أو رطوبة — قبل ما السائل يبوّظ القطعة.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+def service_grid():
+    W, H = 900, 340
+    cols = ["كل 5 آلاف", "10 آلاف", "20 ألف", "40 ألف", "80 ألف"]
+    rows = [("زيت المحرك والفلتر", [1, 0, 0, 0, 0]),
+            ("فلتر الهوا", [0, 1, 0, 0, 0]),
+            ("فلتر البنزين", [0, 0, 1, 0, 0]),
+            ("البوجيهات", [0, 0, 0, 1, 0]),
+            ("سير الكاتينة أو المجموعة", [0, 0, 0, 0, 1]),
+            ("زيت الفتيس", [0, 0, 0, 1, 0])]
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="جدول الصيانة حسب المسافة: إيه اللي بيتغير كل كام كيلو">', defs("sg")]
+    x0, step = 300, 118
+    for i, c in enumerate(cols):
+        o.append(_t(x0 + i * step + 59, 44, c, "svg-lbl", size=13))
+    for r, (name, due) in enumerate(rows):
+        y = 66 + r * 42
+        o.append(f'<rect x="20" y="{y-22}" width="860" height="36" rx="8" fill="rgba(120,180,255,.045)"/>')
+        o.append(_t(280, y, name, "svg-sm", anchor="end"))
+        for i, d in enumerate(due):
+            cx = x0 + i * step + 59
+            if d:
+                o.append(f'<circle cx="{cx}" cy="{y-6}" r="11" fill="rgba(53,217,155,.9)"/>')
+                o.append(f'<path d="M{cx-5} {y-6} l3 3 l6 -7" stroke="#04140d" stroke-width="2" fill="none" stroke-linecap="round"/>')
+            else:
+                o.append(f'<circle cx="{cx}" cy="{y-6}" r="6" fill="none" stroke="rgba(140,160,185,.35)" stroke-width="1.4"/>')
+    o.append(_b(20, 300, 860, 34, "box-g"))
+    o.append(_t(450, 323, "الأرقام دي دليل عام — جدول عربيتك في الكتالوج هو الحكم، خصوصًا في الزيوت والسيور.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+for _k, _f in [("ohm_law", ohm_law), ("six_steps", six_steps), ("misfire_swap", misfire_swap),
+               ("scope_anatomy", scope_anatomy), ("torque_zones", torque_zones),
+               ("lift_points", lift_points), ("fluid_colors", fluid_colors),
+               ("service_grid", service_grid)]:
+    DIAGRAMS[_k] = _f()
