@@ -50,7 +50,7 @@ def head(title, desc, root, active=None, extra=""):
 """
 
 def nav(active, root):
-    items = [("", "الرئيسية", "home"), ("path/", "ابدأ من الصفر", "path"), ("cars/", "العربيات", "cars")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
+    items = [("", "الرئيسية", "home"), ("path/", "ابدأ من الصفر", "path"), ("challenge/", "تحدي الأعطال", "challenge"), ("cars/", "العربيات", "cars")] + [(f'{s["id"]}/', s["short"], s["id"]) for s in SECTIONS]
     out = []
     for href, label, key in items:
         cls = ' class="on"' if key == active else ""
@@ -301,6 +301,10 @@ def main():
     import pathpage as _pp
     _pd = BASE / "path"; _pd.mkdir(exist_ok=True)
     (_pd / "index.html").write_text(_pp.page(head, nav, footer, "../", LESSONS), encoding="utf-8")
+    # the fault challenge
+    import challenge as _ch
+    _cd = BASE / "challenge"; _cd.mkdir(exist_ok=True)
+    (_cd / "index.html").write_text(_ch.page(head, nav, footer, "../"), encoding="utf-8")
     # catalog
     import json as _json
     from catalog import ALL_MODELS as _AM
@@ -349,7 +353,7 @@ def main():
     urls = ([f"{SITE_URL}/"] + [f"{SITE_URL}/{l['slug']}/" for l in LESSONS]
             + [f"{SITE_URL}/{s['id']}/" for s in SECTIONS]
             + [f"{SITE_URL}/cars/", f"{SITE_URL}/cars/all/", f"{SITE_URL}/cars/specs/"] + [f"{SITE_URL}/cars/{m['slug']}/" for _mk, m in carmod.ALL_MODELS]
-            + [f"{SITE_URL}/sim/", f"{SITE_URL}/path/"])
+            + [f"{SITE_URL}/sim/", f"{SITE_URL}/path/", f"{SITE_URL}/challenge/"])
     seen = set(); urls = [u for u in urls if not (u in seen or seen.add(u))]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     (BASE / "sitemap.xml").write_text(sm, encoding="utf-8")
