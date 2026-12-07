@@ -1519,3 +1519,44 @@ def trans_fluid_order():
 
 
 DIAGRAMS["trans_fluid_order"] = trans_fluid_order()
+
+# ---------- 33. oil leak: read from top down ----------
+def oil_leak_map():
+    o = ['<svg viewBox="0 0 900 420" role="img" aria-label="أماكن تسريب الزيت على المحرك من فوق لتحت" style="direction:ltr">', defs("ol")]
+    o.append(txt(370, 34, "أعلى نقطة مبلولة هي المصدر — اقرا من فوق لتحت", cls="svg-lbl", size="13"))
+
+    o.append('<rect x="180" y="96" width="380" height="200" rx="10" fill="#0d1726" stroke="rgba(120,180,255,.35)" stroke-width="1.4"/>')
+    o.append('<rect x="204" y="66" width="332" height="30" rx="7" fill="rgba(25,198,255,.12)" stroke="rgba(25,198,255,.5)" stroke-width="1.3"/>')
+    for k in range(3):
+        o.append(f'<path d="M{244 + k*90} 70 V92" stroke="rgba(120,180,255,.35)" stroke-width="1.2"/>')
+    o.append('<path d="M204 296 H536 L506 340 H234 Z" fill="rgba(255,182,72,.1)" stroke="rgba(255,182,72,.45)" stroke-width="1.3"/>')
+    o.append('<circle cx="166" cy="250" r="24" fill="#0b1522" stroke="#19c6ff" stroke-width="1.4"/>')
+    o.append('<circle cx="166" cy="250" r="9" fill="rgba(25,198,255,.25)" stroke="#19c6ff" stroke-width="1"/>')
+    for cx in (280, 350, 420, 490):
+        o.append(f'<path d="M{cx} 150 V250" stroke="rgba(120,180,255,.16)" stroke-width="1.2" stroke-dasharray="4 6"/>')
+    o.append('<rect x="570" y="150" width="96" height="150" rx="8" fill="#0b1522" stroke="rgba(120,180,255,.35)" stroke-width="1.3"/>')
+    o.append(txt(618, 230, "الفتيس", cls="svg-sm", size="10"))
+
+    pts = [(240, 96, "1"), (500, 80, "2"), (198, 200, "3"), (560, 236, "4"), (300, 318, "5"), (486, 330, "6")]
+    for x, y, n in pts:
+        o.append(f'<circle cx="{x}" cy="{y}" r="12" fill="#19c6ff" stroke="#061019" stroke-width="1.5"/>')
+        o.append(f'<text x="{x}" y="{y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#061019">{n}</text>')
+
+    o.append('<rect x="690" y="60" width="200" height="286" rx="12" class="box"/>')
+    leg = [("1", "غطاء الصمامات"), ("2", "PCV وخرطوم التهوية"), ("3", "السيل الأمامي (كرنك)"),
+           ("4", "السيل الخلفي"), ("5", "جوان حوض الزيت"), ("6", "فلتر الزيت والطبة")]
+    for k, (n, t) in enumerate(leg):
+        y = 92 + k * 38
+        o.append(f'<circle cx="862" cy="{y-4}" r="10" fill="rgba(25,198,255,.18)" stroke="rgba(25,198,255,.6)" stroke-width="1"/>')
+        o.append(f'<text x="862" y="{y}" text-anchor="middle" font-size="10" font-weight="700" fill="#9fd8ff">{n}</text>')
+        o.append(txt(840, y, t, cls="svg-sm", size="10.5", anchor="end"))
+    o.append(txt(790, 330, "الخلفي أغلى إصلاح: بيفك الفتيس", cls="svg-sm", size="9.5"))
+
+    o.append('<rect x="30" y="362" width="840" height="46" rx="10" class="box-g"/>')
+    o.append(txt(450, 382, "نظّف وجفّف → شغّل 10 دقايق واقف → امشي 5 كم وارجع → اقرا من تحت بضوء قوي.", cls="svg-sm"))
+    o.append(txt(450, 400, "نقطة كل يوم = راقب · نقطة كل ساعة = صلّح · وافحص PCV وضغط الكارتير قبل أي جوان جديد.", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["oil_leak_map"] = oil_leak_map()
