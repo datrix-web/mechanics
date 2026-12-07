@@ -377,4 +377,48 @@ def fuse_relay():
 
 
 DIAGRAMS["charge_circuit"] = charge_circuit()
+# ---------- 9. earth points ----------
+def earth_points():
+    W, H = 900, 450
+    o = [f'<svg viewBox="0 30 {W} 400" role="img" aria-label="قياس الأرضي: سقوط الفولت بين نقطة أرضي الحمل وقطب البطارية السالب" style="direction:ltr">', defs("ep")]
+    # battery
+    o.append('<rect x="40" y="180" width="150" height="92" rx="10" class="box"/>')
+    o.append(txt(115, 216, "بطارية", cls="svg-lbl"))
+    o.append(txt(115, 238, "12 فولت", cls="svg-sm"))
+    o.append('<circle cx="58" cy="180" r="5" fill="#ffb648"/>')
+    o.append('<circle cx="172" cy="180" r="5" fill="rgba(120,180,255,.8)"/>')
+    o.append(txt(196, 186, "−", cls="svg-lbl", size="15"))
+    # chassis rail
+    o.append('<rect x="40" y="330" width="800" height="16" rx="6" fill="rgba(120,180,255,.10)" stroke="rgba(120,180,255,.35)"/>')
+    o.append(txt(60, 372, "جسم العربية (الشاسيه) — هو الأرضي", cls="svg-sm", anchor="start"))
+    # battery negative strap down to the chassis
+    o.append('<path d="M172 180 V246 H214 V330" class="ln-w" stroke-width="4"/>')
+    o.append(txt(228, 262, "شريط أرضي البطارية", cls="svg-sm", anchor="start"))
+    # the load and its earth bolt
+    o.append('<rect x="560" y="120" width="140" height="64" rx="10" class="box"/>')
+    o.append(txt(630, 150, "الحمل", cls="svg-lbl"))
+    o.append(txt(630, 170, "لمبة · موتور · حساس", cls="svg-sm"))
+    o.append('<path d="M560 152 H470 V120" class="ln-w" stroke-width="4"/>')
+    o.append(txt(470, 108, "+12 فولت", cls="svg-sm", anchor="middle"))
+    o.append('<path d="M700 152 H760 V330" class="ln"/>')
+    o.append('<circle cx="760" cy="330" r="9" fill="rgba(255,120,80,.25)" stroke="#ff7b52" stroke-width="2"/>')
+    o.append(txt(778, 300, "مسمار أرضي الحمل", cls="svg-sm", anchor="start"))
+    # meter across: from the load earth bolt to the battery negative post
+    o.append('<path d="M760 300 L760 250 H470 V214 H196" class="ln-a" stroke-dasharray="6 5"/>')
+    o.append('<circle cx="470" cy="250" r="26" fill="#08101b" stroke="#19c6ff" stroke-width="2"/>')
+    o.append(txt(470, 256, "V", cls="svg-lbl", size="16"))
+    o.append(txt(470, 300, "الأفوميتر على فولت DC", cls="svg-sm"))
+    # the two readings
+    o.append('<rect x="470" y="360" width="180" height="42" rx="10" class="box-g"/>')
+    o.append(txt(560, 378, "أرضي سليم", cls="svg-sm"))
+    o.append(txt(560, 394, "أقل من 0.2 فولت", cls="svg-lbl"))
+    o.append('<rect x="664" y="360" width="176" height="42" rx="10" class="box-w"/>')
+    o.append(txt(752, 378, "أرضي وحش", cls="svg-sm"))
+    o.append(txt(752, 394, "أكتر من 0.2 فولت", cls="svg-lbl"))
+    o.append(txt(40, 424, "قيس والحمل شغّال: لو الفولت بين نقطة الأرضي وقطب البطارية السالب عدّى 0.2 فولت، الأرضي هو العطل — نضّفه أو غيّر المسمار.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
 DIAGRAMS["fuse_relay"] = fuse_relay()
+DIAGRAMS["earth_points"] = earth_points()
