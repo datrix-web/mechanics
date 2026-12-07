@@ -51,7 +51,8 @@ def index_page(head, nav, footer, root="../"):
 <h1>كتالوج العربيات</h1>
 <p class="sub">{len(MAKES)} ماركة و{len(ALL_MODELS)} موديل بأرقامها المنشورة. اختار ماركة أو اكتب اسم العربية.</p>
 <div class="tags"><span>الأبعاد الحقيقية</span><span>القدرة والعزم</span><span>ناقل الحركة والدفع</span></div>
-<p style="margin:14px 0 0"><a class="chip on" href="all/" style="display:inline-block;text-decoration:none">كل ماركة وكل موديل (407 ماركة · 4834 موديل) ←</a></p>
+<p style="margin:14px 0 0"><a class="chip on" href="all/" style="display:inline-block;text-decoration:none">كل ماركة وكل موديل (407 ماركة · 4834 موديل) ←</a>
+<a class="chip on" href="specs/" style="display:inline-block;text-decoration:none;margin-inline-start:8px">مواصفات المحرك والفتيس والاستهلاك من EPA ←</a></p>
 <div class="carsbar">
   <input id="q" type="search" placeholder="اكتب ماركة أو موديل…" aria-label="بحث">
   <button class="chip on" data-make="all">الكل</button>
