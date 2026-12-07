@@ -145,6 +145,9 @@ const liftRig = new THREE.Group();
 }
 // the underside is in the car's own shadow: this is the inspection lamp you would hold under it
 const underLight = new THREE.PointLight(0xeef4fb, 0.75, 7.0, 1.6);
+const bayLight = new THREE.PointLight(0xfff2dc, 1.1, 3.2);
+bayLight.visible = false;
+scene.add(bayLight);
 underLight.position.set(0, 1.30, 0);
 liftRig.add(underLight);
 liftRig.visible = false;
@@ -521,6 +524,7 @@ function hidePanel(){
   if (current && current.car) current.car.position.y = 0;   // lower the lift when the panel closes
   hideUnderDetail();
   liftRig.visible = false;
+  bayLight.visible = false;
   controls.maxPolarAngle = Math.PI * 0.495;
 }
 
@@ -555,7 +559,8 @@ const shellFadeSaved = [];
 function setShellFade(on){
   if (on){
     if (shellFadeSaved.length) return;
-    ['body', 'glass', 'roof', 'doors', 'trunk'].forEach(key => {
+    if (current.parts.glass) current.parts.glass.obj.visible = false;
+    ['body', 'roof', 'doors', 'trunk'].forEach(key => {
       const p = current.parts[key]; if (!p) return;
       p.obj.traverse(o => {
         if (!o.isMesh || !o.material) return;
@@ -564,7 +569,7 @@ function setShellFade(on){
           if (m.userData.__faded) return;
           shellFadeSaved.push([m, m.transparent, m.opacity, m.depthWrite]);
           m.userData.__faded = true;
-          m.transparent = true; m.opacity = 0.14; m.depthWrite = false;
+          m.transparent = true; m.opacity = 0.09; m.depthWrite = false;
         });
       });
     });
@@ -591,6 +596,14 @@ function isolateInner(k){
   if (k === 'engine' && current.parts.hood) current.parts.hood.obj.visible = false;
   // a sealed shell hides the bay from every outside angle, so the engine view fades the body instead
   setShellFade(k === 'engine');
+  if (k === 'engine' && current.parts.engine){
+    const eb = new THREE.Box3().setFromObject(current.parts.engine.obj);
+    if (!eb.isEmpty()){
+      const ec = eb.getCenter(new THREE.Vector3());
+      bayLight.position.set(ec.x, eb.max.y + 0.55, ec.z);
+      bayLight.visible = true;
+    }
+  } else bayLight.visible = false;
   if (current.car) current.car.position.y = 0;   // drop the lift before measuring
   liftRig.visible = false;
   const p = current.parts[k];
