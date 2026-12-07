@@ -56,6 +56,10 @@
   .probe.red .tip{background:var(--red)}
   .probe.black .tip{background:#e8f0f8}
   .probe span{margin-inline-start:auto;color:var(--ink3);font-size:12px;text-align:end;max-width:56%}
+  .levels{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;align-items:center;font-size:12.5px;color:var(--ink3)}
+  .lvl{font-family:inherit;font-size:12px;font-weight:800;color:var(--ink2);background:#0d1a28;border:1px solid var(--line2);border-radius:999px;padding:6px 11px;cursor:pointer;min-height:34px}
+  .lvl.on{background:#0d2a24;border-color:var(--teal);color:var(--teal)}
+  .hint.hide{display:none}
   .sfrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .hint{font-size:12.5px;color:var(--ink3);line-height:1.9;margin:8px 0 0;position:static;inset:auto;bottom:auto;background:none;border:0;padding:0;pointer-events:auto}
   .veh{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;color:var(--ink3);margin-bottom:10px;padding-bottom:9px;border-bottom:1px dashed var(--line)}
@@ -136,6 +140,7 @@
     </dl>
     <div class="complaint">المحرك بيلف (كرانك) ومش بيدور. مفيش لمبة أعطال على التابلوه، والعربية واقفة من امبارح. العميل بيقول آخر مرة مشيت بيها كانت طبيعية.</div>
     <div class="engstatus" id="engstatus">العربية واقفة في الورشة. ابدأ القياس.</div>
+    <div class="levels" id="levels"></div>
     <div class="sfrow">
       <button class="btn pri" id="startBtn" type="button">شغّل العربية</button>
       <button class="btn" id="submitBtn" type="button">سلّم أمر الشغل</button>
@@ -273,6 +278,7 @@
     replaced: [],
     measurements: [],
     attempts: 0,
+    level: 'basic',
     started: false,
     finished: false
   };
@@ -403,6 +409,24 @@
   $('mO').addEventListener('click', ()=>{ state.mode = 'OHM'; paintPins(); paintMeter(); });
   $('mClear').addEventListener('click', ()=>{ state.red = null; state.black = null; paintPins(); paintMeter(); });
 
+  // ---------- difficulty ----------
+  const LEVELS = [
+    {id:'basic', name:'مبتدئ', codes:true, live:99, hints:true},
+    {id:'advanced', name:'متقدم', codes:true, live:3, hints:false},
+    {id:'expert', name:'خبير', codes:false, live:0, hints:false}
+  ];
+  function level(){ return LEVELS.find(l=>l.id===state.level) || LEVELS[0]; }
+  function paintLevels(){
+    $('levels').innerHTML = '<span>المستوى</span>' + LEVELS.map(l=>
+      '<button class="lvl' + (l.id===state.level?' on':'') + '" data-lvl="' + l.id + '" type="button">' + l.name + '</button>').join('');
+    document.querySelectorAll('[data-lvl]').forEach(b=>b.addEventListener('click', ()=>{ setLevel(b.dataset.lvl); }));
+  }
+  function setLevel(id){
+    state.level = id;
+    document.querySelectorAll('.hint').forEach(h=>h.classList.toggle('hide', !level().hints));
+    paintLevels(); paintScan();
+  }
+
   // ---------- scan tool ----------
   const MODULES = [
     {id:'ecm', name:'المحرك ECM'},
@@ -436,6 +460,12 @@
 
   function paintScan(){
     paintVeh(); paintMods();
+    const lv = level();
+    if (!lv.codes){
+      $('dtclist').innerHTML = '<div class="dtc"><span style="color:#ffcf7a">السكانر مش متاح في المستوى ده — قيس بنفسك</span></div>';
+      $('livedata').innerHTML = '';
+      return;
+    }
     const dtc = codesFor(activeModule);
     $('dtclist').innerHTML = dtc.length
       ? dtc.map(([c,n])=>'<div class="dtc"><code>'+c+'</code><span>'+n+'</span></div>').join('')
@@ -455,6 +485,10 @@
         '<div>فتح البخاخ</div><div><b>' + (state.started ? '2.9 ms' : '0 ms') + '</b></div>';
     } else {
       $('livedata').innerHTML = '<div>الوحدة دي سليمة</div><div><b>—</b></div>';
+    }
+    if (lv.live < 99){
+      const rows = $('livedata').children;
+      for (let i = rows.length - 1; i >= lv.live * 2; i--) rows[i].remove();
     }
   }
 
@@ -533,7 +567,7 @@
       '</div>' +
       '<div style="margin-top:12px;color:#9fb3c8;font-size:13px;line-height:1.9">مسار القياسات: ' +
         (state.measurements.length ? state.measurements.join(' · ') : 'مفيش') + '</div>' +
-      '<div style="margin-top:6px;color:#7f97ae;font-size:12.5px">محاولات التشغيل: ' + state.attempts + '</div>' +
+      '<div style="margin-top:6px;color:#7f97ae;font-size:12.5px">محاولات التشغيل: ' + state.attempts + ' · المستوى: ' + level().name + '</div>' +
       '<button class="btn pri" style="margin-top:12px" onclick="location.reload()">جرّب تاني</button>';
     box.scrollIntoView({behavior:'smooth', block:'start'});
     paintParts();
@@ -653,7 +687,7 @@
 
   (function loop(){ drawScope(); requestAnimationFrame(loop); })();
 
-  paintPins(); paintMeter(); paintScan(); paintParts();
+  paintLevels(); paintPins(); paintMeter(); paintScan(); paintParts();
 })();
 </script>
 </body>
