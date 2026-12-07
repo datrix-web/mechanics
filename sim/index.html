@@ -109,7 +109,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=45';
-import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=1a';
+import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=1b';
 import { MODELS } from '../assets/models.js?v=5b0a2fb5';
 
 const canvas = document.getElementById('c3d');
@@ -504,10 +504,7 @@ function applyExplode(){
 function buildPartList(){
   const el = document.getElementById('plist');
   el.innerHTML = '';
-  // a bay under a bonnet that cannot come off is not a view: no hood part, no engine chip
-  const hasHood = !!(current.parts && current.parts.hood);
   Object.keys(current.parts).sort().forEach(k => {
-    if (k === 'engine' && !hasHood) return;
     const info = PART_INFO[k]; if (!info) return;
     const b = document.createElement('button');
     b.textContent = info.ar;
@@ -583,7 +580,7 @@ function setShellFade(on){
 function isolateInner(k){
   const info = PART_INFO[k]; if (!info || !current) return;
   // some licensed bodies do not carry every part; never leave the page on a dead link
-  if (!current.parts[k] || (k === 'engine' && !current.parts.hood)){
+  if (!current.parts[k]){
     const alt = ['body', 'brakes', 'interior', 'steering'].find(x => current.parts[x]);
     window.__missingPart = k;
     if (!alt) return;
