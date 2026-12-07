@@ -744,3 +744,106 @@ def parasitic_draw():
 
 DIAGRAMS["light_circuit"] = light_circuit()
 DIAGRAMS["parasitic_draw"] = parasitic_draw()
+
+
+# ---------- 16. brake hydraulic circuit and bleed order ----------
+def brake_bleed():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 450" role="img" aria-label="دايرة الفرامل الهيدروليكية وترتيب تطهير الهوا" style="direction:ltr">', defs("bb")]
+    # pedal
+    o.append('<path d="M60 250 L104 190" stroke="#8ea4c1" stroke-width="4" stroke-linecap="round"/>')
+    o.append('<rect x="46" y="246" width="34" height="14" rx="5" class="box"/>')
+    o.append(txt(74, 288, "الدواسة", cls="svg-sm"))
+    # master cylinder and reservoir
+    o.append('<rect x="120" y="172" width="120" height="58" rx="8" class="box"/>')
+    o.append(txt(180, 206, "الماستر", cls="svg-lbl"))
+    o.append('<path d="M104 200 H120" class="ln-w" stroke-width="4"/>')
+    o.append('<rect x="140" y="108" width="90" height="46" rx="6" class="box-g"/>')
+    o.append(txt(185, 136, "خزان السايل", cls="svg-sm"))
+    o.append('<path d="M185 154 V172" class="ln"/>')
+    # the car, four wheels
+    o.append('<rect x="400" y="66" width="400" height="256" rx="24" fill="rgba(120,180,255,.04)" stroke="rgba(120,180,255,.25)"/>')
+    o.append(txt(600, 56, "العربية من فوق", cls="svg-sm"))
+    wheels = [(700, 116, "3", "أمامي يمين"), (480, 116, "4", "أمامي شمال"),
+              (700, 286, "1", "خلفي يمين"), (480, 286, "2", "خلفي شمال")]
+    for x, y, n, name in wheels:
+        o.append(f'<circle cx="{x}" cy="{y}" r="26" fill="rgba(255,182,72,.10)" stroke="#ffb648" stroke-width="2"/>')
+        o.append(txt(x, y + 6, n, cls="svg-lbl", size="15"))
+        o.append(txt(x, y + 46, name, cls="svg-sm"))
+    # lines from the master junction to the four wheels
+    o.append('<path d="M240 200 H330 V116 H452" class="ln-w" stroke-width="3"/>')
+    o.append('<path d="M330 200 V286 H452" class="ln-w" stroke-width="3"/>')
+    o.append('<path d="M330 116 H672" class="ln-w" stroke-width="3"/>')
+    o.append('<path d="M330 286 H672" class="ln-w" stroke-width="3"/>')
+    # bleed screw and bottle at the first wheel
+    o.append('<circle cx="726" cy="286" r="8" fill="rgba(53,217,155,.2)" stroke="#35d99b" stroke-width="2"/>')
+    o.append('<path d="M734 286 H790 V330" class="ln-a" stroke-dasharray="5 4"/>')
+    o.append('<rect x="770" y="330" width="56" height="62" rx="6" fill="rgba(25,198,255,.10)" stroke="rgba(25,198,255,.45)"/>')
+    o.append(txt(798, 408, "زجاجة", cls="svg-sm"))
+    o.append(txt(800, 274, "صمام التهوية", cls="svg-sm", anchor="start"))
+    # readings
+    o.append('<rect x="40" y="330" width="300" height="46" rx="10" class="box-g"/>')
+    o.append(txt(190, 358, "دواسة صلبة ومش بتنزل = مفيش هوا", cls="svg-sm"))
+    o.append('<rect x="40" y="386" width="300" height="46" rx="10" class="box-w"/>')
+    o.append(txt(190, 414, "دواسة طرية = هوا لسه أو تسريب", cls="svg-sm"))
+    o.append(txt(30, 464, "الترتيب من الأبعد عن الماستر للأقرب: خلفي يمين ← خلفي شمال ← أمامي يمين ← أمامي شمال. الترتيب بيختلف من موديل للتاني، والعربيات اللي فيها ABS بتحتاج جهاز أو وضع خدمة للتطهير.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---------- 17. fuel trim ----------
+def fuel_trim():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 450" role="img" aria-label="حلقة الوقود: ماف وبوابة وبخاخات وحساس أكسجين، والكمبيوتر بيعدّل بالـfuel trim" style="direction:ltr">', defs("ft")]
+    # intake chain
+    chain = [("فلتر هوا", 30, 110), ("حساس ماف", 152, 90), ("بوابة", 254, 80), ("مانيفولد", 346, 104)]
+    for name, x, w in chain:
+        o.append(f'<rect x="{x}" y="100" width="{w}" height="58" rx="8" class="box"/>')
+        o.append(txt(x + w / 2, 134, name, cls="svg-sm"))
+    o.append('<path d="M140 129 H152" class="ln-w" stroke-width="3"/>')
+    o.append('<path d="M242 129 H254" class="ln-w" stroke-width="3"/>')
+    o.append('<path d="M334 129 H346" class="ln-w" stroke-width="3"/>')
+    o.append('<path d="M450 129 H486" class="ln-w" stroke-width="3"/>')
+    # engine and exhaust
+    o.append('<rect x="486" y="86" width="140" height="96" rx="10" class="box-a"/>')
+    o.append(txt(556, 128, "المحرك", cls="svg-lbl"))
+    o.append(txt(556, 150, "حريق الخليط", cls="svg-sm"))
+    o.append('<path d="M626 129 H680" class="ln" stroke-width="3"/>')
+    o.append('<rect x="680" y="100" width="110" height="58" rx="8" class="box"/>')
+    o.append(txt(735, 126, "حساس O2", cls="svg-sm"))
+    o.append(txt(735, 144, "بيقيس الأكسجين", cls="svg-sm"))
+    o.append('<path d="M790 129 H840" class="ln" stroke-width="3" marker-end="url(#arft)"/>')
+    o.append(txt(826, 112, "عادم", cls="svg-sm"))
+    # injector command
+    o.append('<path d="M556 182 V220" class="ln-a" stroke-width="3" marker-end="url(#arft)"/>')
+    o.append(txt(542, 206, "نبضة بخاخ", cls="svg-sm", anchor="end"))
+    # ECU
+    o.append('<rect x="400" y="222" width="300" height="86" rx="12" class="box"/>')
+    o.append(txt(550, 252, "الكمبيوتر ECU", cls="svg-lbl"))
+    o.append(txt(550, 276, "بيعدّل زمن الحقن على قراءة O2", cls="svg-sm"))
+    o.append('<path d="M688 158 V222" class="ln-a" stroke-width="3" marker-end="url(#arft)"/>')
+    # trims
+    o.append('<rect x="712" y="222" width="158" height="40" rx="8" class="box-g"/>')
+    o.append(txt(791, 247, "STFT قصير المدى", cls="svg-sm"))
+    o.append('<rect x="712" y="268" width="158" height="40" rx="8" class="box-g"/>')
+    o.append(txt(791, 293, "LTFT طويل المدى", cls="svg-sm"))
+    # the scale
+    o.append('<rect x="30" y="336" width="840" height="26" rx="6" fill="rgba(120,180,255,.06)" stroke="rgba(120,180,255,.25)"/>')
+    o.append('<rect x="30" y="336" width="210" height="26" rx="6" fill="rgba(255,123,82,.20)"/>')
+    o.append('<rect x="240" y="336" width="420" height="26" fill="rgba(53,217,155,.16)"/>')
+    o.append('<rect x="660" y="336" width="210" height="26" rx="6" fill="rgba(255,182,72,.20)"/>')
+    o.append(txt(140, 354, "غني −25%", cls="svg-sm"))
+    o.append(txt(450, 354, "مظبوط −5% إلى +5%", cls="svg-sm"))
+    o.append(txt(765, 354, "فقير +25%", cls="svg-sm"))
+    # conclusions
+    o.append('<rect x="30" y="382" width="400" height="46" rx="10" class="box-w"/>')
+    o.append(txt(230, 410, "بيتحسن مع اللفة العالية = تسريب هوا بعد الماف", cls="svg-sm"))
+    o.append('<rect x="450" y="382" width="420" height="46" rx="10" class="box-a"/>')
+    o.append(txt(660, 410, "بيسوء أو ثابت = ضغط بنزين أو بخاخ مسدود", cls="svg-sm"))
+    o.append(txt(30, 460, "الـtrim هو تعديل الكمبيوتر لزمن الحقن عشان يوصّل الخليط للرقم اللي عايزه. اقراه في السلانسيه وبعدها على 2500 لفة، والفرق بين القراءتين هو اللي بيقولك تسريب هوا ولا نقص بنزين.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["brake_bleed"] = brake_bleed()
+DIAGRAMS["fuel_trim"] = fuel_trim()
