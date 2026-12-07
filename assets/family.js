@@ -341,20 +341,45 @@ export function buildFamily(src, spec, opts = {}){
   };
   const bayX = CL * 0.28;
   const bayY = sb + CH * 0.30;
-  putB(new THREE.BoxGeometry(CL * 0.17, CH * 0.24, WID * 0.34), M_IRON, bayX, bayY, 0);                  // block
-  putB(new THREE.BoxGeometry(CL * 0.16, 0.06, WID * 0.30), M_CAMCOVER, bayX, bayY + CH * 0.15, 0);        // cam cover
-  for (let i = 0; i < 4; i++) {                                                                          // intake runners
-    putB(new THREE.CylinderGeometry(0.022, 0.022, WID * 0.13, 8), M_RUBBER,
-         bayX + (i - 1.5) * CL * 0.035, bayY + CH * 0.10, -WID * 0.20);
-  }
-  putB(new THREE.BoxGeometry(CL * 0.13, 0.07, WID * 0.12), M_CAMCOVER, bayX, bayY + CH * 0.11, -WID * 0.27); // plenum
-  putB(new THREE.BoxGeometry(CL * 0.14, 0.08, WID * 0.10), M_COPPER, bayX, bayY + CH * 0.02, WID * 0.20);  // exhaust manifold side
-  putB(new THREE.BoxGeometry(0.20, 0.16, 0.16), M_BATT, bayX - CL * 0.16, bayY + CH * 0.02, WID * 0.22);  // battery
-  putB(new THREE.BoxGeometry(0.19, 0.02, 0.15), M_BATTTOP, bayX - CL * 0.16, bayY + CH * 0.02 + 0.09, WID * 0.22); // battery top
-  putB(new THREE.CylinderGeometry(0.05, 0.05, 0.10, 10), M_ALLOY, bayX - CL * 0.16, bayY + CH * 0.12, WID * 0.22);
-  putB(new THREE.BoxGeometry(0.12, 0.10, 0.12), M_FLUID, bayX - CL * 0.20, bayY + CH * 0.08, -WID * 0.24); // reservoir
-  putB(new THREE.BoxGeometry(CL * 0.10, 0.12, WID * 0.18), M_RUBBER, bayX + CL * 0.14, bayY + CH * 0.06, WID * 0.02); // airbox
-  putB(new THREE.CylinderGeometry(CH * 0.09, CH * 0.09, 0.03, 14), M_STEEL, bayX + CL * 0.09, bayY, 0, Math.PI / 2); // crank pulley
+  // block and rotating assembly
+  putB(new THREE.BoxGeometry(CL * 0.15, CH * 0.13, WID * 0.29), M_IRON, bayX, bayY - CH * 0.10, 0);        // crankcase
+  putB(new THREE.BoxGeometry(CL * 0.16, CH * 0.16, WID * 0.30), M_IRON, bayX, bayY + CH * 0.02, 0);        // block
+  putB(new THREE.BoxGeometry(CL * 0.17, 0.07, WID * 0.32), M_STEEL, bayX, bayY + CH * 0.13, 0);            // head
+  putB(new THREE.BoxGeometry(CL * 0.15, 0.05, WID * 0.28), M_CAMCOVER, bayX, bayY + CH * 0.18, 0);         // cam cover
+  for (let i = 0; i < 3; i++)                                                                              // cam cover ribs
+    putB(new THREE.BoxGeometry(CL * 0.12, 0.012, 0.014), M_CAMCOVER, bayX, bayY + CH * 0.21, (i - 1) * WID * 0.08);
+  // intake side: plenum with a runner down to each port
+  putB(new THREE.BoxGeometry(CL * 0.16, CH * 0.09, WID * 0.10), M_CAMCOVER, bayX, bayY + CH * 0.17, -WID * 0.24); // plenum
+  for (let i = 0; i < 4; i++)
+    putB(new THREE.CylinderGeometry(0.020, 0.020, WID * 0.12, 8), M_RUBBER,
+         bayX + (i - 1.5) * CL * 0.036, bayY + CH * 0.16, -WID * 0.16, 0);
+  // exhaust side: four branches into one collector, then down to the downpipe
+  for (let i = 0; i < 4; i++)
+    putB(new THREE.CylinderGeometry(0.017, 0.017, WID * 0.09, 8), M_COPPER,
+         bayX + (i - 1.5) * CL * 0.036, bayY + CH * 0.06, WID * 0.17, 0);
+  putB(new THREE.BoxGeometry(CL * 0.10, CH * 0.07, WID * 0.07), M_COPPER, bayX, bayY + CH * 0.02, WID * 0.20); // collector
+  // front of the engine: pulleys, belt, accessories
+  putB(new THREE.CylinderGeometry(CH * 0.10, CH * 0.10, 0.03, 16), M_STEEL, bayX + CL * 0.10, bayY, 0, Math.PI / 2); // crank pulley
+  putB(new THREE.CylinderGeometry(0.055, 0.055, 0.10, 12), M_ALLOY, bayX + CL * 0.05, bayY + CH * 0.05, -WID * 0.20, 0); // alternator
+  putB(new THREE.CylinderGeometry(0.050, 0.050, 0.11, 12), M_IRON, bayX + CL * 0.02, bayY - CH * 0.02, -WID * 0.17, 0); // a/c compressor
+  putB(new THREE.TorusGeometry(CH * 0.115, 0.011, 6, 18), M_RUBBER, bayX + CL * 0.11, bayY + CH * 0.01, -WID * 0.05, Math.PI / 2); // belt
+  // battery with two posts, fuse box, washer bottle, coolant bottle
+  putB(new THREE.BoxGeometry(0.21, 0.17, 0.17), M_BATT, bayX - CL * 0.16, bayY + CH * 0.03, WID * 0.21);
+  putB(new THREE.BoxGeometry(0.20, 0.02, 0.16), M_BATTTOP, bayX - CL * 0.16, bayY + CH * 0.03 + 0.095, WID * 0.21);
+  putB(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8), M_COPPER, bayX - CL * 0.16 + 0.07, bayY + CH * 0.03 + 0.11, WID * 0.21 + 0.05);
+  putB(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8), M_STEEL, bayX - CL * 0.16 - 0.07, bayY + CH * 0.03 + 0.11, WID * 0.21 + 0.05);
+  putB(new THREE.BoxGeometry(0.13, 0.09, 0.13), M_RUBBER, bayX - CL * 0.16, bayY + CH * 0.03, WID * 0.05);  // fuse box
+  putB(new THREE.BoxGeometry(0.09, 0.10, 0.09), M_BATTTOP, bayX - CL * 0.20, bayY + CH * 0.02, -WID * 0.24); // washer bottle
+  putB(new THREE.BoxGeometry(0.11, 0.11, 0.11), M_FLUID, bayX - CL * 0.21, bayY + CH * 0.06, -WID * 0.13);  // coolant bottle
+  // airbox and its pipe to the plenum
+  putB(new THREE.BoxGeometry(CL * 0.10, 0.12, WID * 0.16), M_RUBBER, bayX + CL * 0.15, bayY + CH * 0.10, WID * 0.02);
+  putB(new THREE.CylinderGeometry(0.028, 0.028, WID * 0.14, 8), M_RUBBER, bayX + CL * 0.10, bayY + CH * 0.17, -WID * 0.10, 0);
+  // radiator top hose and the two strut towers that frame the bay
+  putB(new THREE.CylinderGeometry(0.022, 0.022, CL * 0.13, 8), M_RUBBER, bayX + CL * 0.13, bayY + CH * 0.16, WID * 0.13, Math.PI / 2);
+  putB(new THREE.BoxGeometry(0.09, CH * 0.34, 0.09), M_DARK, bayX + CL * 0.17, bayY + CH * 0.10, WID * 0.31);
+  putB(new THREE.BoxGeometry(0.09, CH * 0.34, 0.09), M_DARK, bayX + CL * 0.17, bayY + CH * 0.10, -WID * 0.31);
+  // dipstick
+  putB(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 6), M_COPPER, bayX - CL * 0.02, bayY + CH * 0.14, WID * 0.12, 0);
   car.add(bay);
   bay.traverse(o => { o.userData.part = 'engine'; });
   parts.engine = { obj: bay, dir: toRoot([0.55, 0.6, 0]), home: new THREE.Vector3(0, 0, 0) };
