@@ -317,7 +317,11 @@ def main():
             head(title, f"مواصفات {mk['ar']} {m['ar']} {m['year']} وأرقامها، ومجسم 3D بأبعادها.", "../../", "cars")
             + nav("cars", "../../") + carmod.model_page(mk, m, head, nav, footer, "../../") + footer("../../"), encoding="utf-8")
     # sitemap
-    urls = [f"{SITE_URL}/"] + [f"{SITE_URL}/{l['slug']}/" for l in LESSONS] + [f"{SITE_URL}/{s['id']}/" for s in SECTIONS]
+    urls = ([f"{SITE_URL}/"] + [f"{SITE_URL}/{l['slug']}/" for l in LESSONS]
+            + [f"{SITE_URL}/{s['id']}/" for s in SECTIONS]
+            + [f"{SITE_URL}/cars/"] + [f"{SITE_URL}/cars/{m['slug']}/" for _mk, m in carmod.ALL_MODELS]
+            + [f"{SITE_URL}/sim/"])
+    seen = set(); urls = [u for u in urls if not (u in seen or seen.add(u))]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
     (BASE / "sitemap.xml").write_text(sm, encoding="utf-8")
     print(f"OK pages={len(LESSONS)+len(SECTIONS)+1}")
