@@ -522,9 +522,7 @@ function hidePanel(){
   hideUnderDetail();
   liftRig.visible = false;
   bayLight.visible = false;
-  // the studio floor is a low-roughness mirror: it throws a bright patch of the key light behind
-  // the car, which is hidden while the body is solid and obvious once the body is a ghost
-  setFloorRough(k === 'engine');
+  setFloorRough(false);   // the studio floor goes back to its own finish when the panel closes
   controls.maxPolarAngle = Math.PI * 0.495;
 }
 
