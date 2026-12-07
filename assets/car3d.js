@@ -535,7 +535,7 @@ export function buildCar(spec, mats){
   }
   const widthKeys = [[0, W*0.40],[0.07, W*0.455],[0.18, W*0.50],[0.80, W*0.50],[0.94, W*0.475],[1, W*0.42]];
   /* ----- body shell: extruded side profile with real wheel arches ----- */
-  const archR = wr + 0.055;
+  const archR = wr + 0.035;
   const shape = new THREE.Shape();
   const N = 48;
   shape.moveTo(-halfL, y0);
@@ -589,7 +589,7 @@ export function buildCar(spec, mats){
   // bumpers + sills
   bodyGrp.add(box(0.14, 0.20, W*0.86, mats.paintDark, -halfL+0.05, y0+0.13, 0));
   bodyGrp.add(box(0.14, 0.20, W*0.86, mats.paintDark,  halfL-0.05, y0+0.13, 0));
-  bodyGrp.add(box(L*0.40, 0.06, W*0.62, mats.paintDark, 0, y0+0.01, 0));
+  bodyGrp.add(box(L*0.40, 0.06, W*0.62, mats.paintDark, 0, y0+0.05, 0));
   addPart('body', bodyGrp, [0, 1.9, 0]);
 
   /* ----- greenhouse: glass loft + roof + pillars ----- */
@@ -613,7 +613,7 @@ export function buildCar(spec, mats){
        the bonnet, the boot lid and the roof are cut straight out of it ----- */
     const xC0 = -halfL + c0*L, xC1 = -halfL + c1*L, xMid = (xC0+xC1)/2;
     const glassGeo = sliceFaces(bodyGeo, (x,y,z,nx,ny,nz) =>
-      y > belt+0.03 && Math.abs(ny) < 0.62 && x > xC0-0.03 && x < xC1+0.03 && Math.abs(x-xMid) > 0.05, 0.006);
+      y > belt-0.04 && Math.abs(ny) < 0.62 && x > xC0-0.03 && x < xC1+0.03 && Math.abs(x-xMid) > 0.05, 0.006);
     addPart('glass', mesh(glassGeo, mats.glass), [0, 1.5, 0]);
     const roofGeo = sliceFaces(bodyGeo, (x,y,z,nx,ny,nz) =>
       ny > 0.60 && y > belt && x >= xC0-0.02 && x <= xC1+0.02, 0.004);
@@ -664,9 +664,9 @@ export function buildCar(spec, mats){
     const hx1 = xd0+(xd1-xd0)*0.34, hx2 = xd0+(xd1-xd0)*0.84, hy = belt-0.11;
     doors.add(box(0.14,0.026,0.016, mats.chrome, hx1, hy, s2*seamZ(hx1, hy)*1.004));
     doors.add(box(0.14,0.026,0.016, mats.chrome, hx2, hy, s2*seamZ(hx2, hy)*1.004));
-    const mx = xa + 0.06, my = belt - 0.01, mz = seamZ(mx, my);
-    doors.add(box(0.035,0.030,0.075, mats.paintDark, mx, my, s2*(mz+0.035)));
-    doors.add(box(0.075,0.055,0.045, mats.paintDark, mx, my+0.01, s2*(mz+0.085)));
+    const mx = xa + 0.04, my = belt - 0.055, mz = seamZ(mx, my);
+    doors.add(box(0.030,0.026,0.055, mats.paintDark, mx, my+0.005, s2*(mz+0.028)));
+    doors.add(box(0.070,0.050,0.040, mats.paintDark, mx, my+0.02, s2*(mz+0.070)));
   });
   addPart('doors', doors, [0,0,1.7]);
 
