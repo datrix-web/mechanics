@@ -84,34 +84,40 @@ export function buildFamily(src, spec, opts = {}){
 
   const bb0 = new THREE.Box3().setFromObject(root);
   const size0 = bb0.getSize(new THREE.Vector3());
-  // donors are modelled with width on x, height on y, length on z
-  const sx = spec.W / size0.x, sy = spec.H / size0.y, sz = spec.L / size0.z;
+  // work out which horizontal axis carries the length (donors are not all modelled the same way)
+  const lenOnZ = size0.z >= size0.x;
+  const sx = lenOnZ ? spec.W / size0.x : spec.L / size0.x;
+  const sz = lenOnZ ? spec.L / size0.z : spec.W / size0.z;
+  const sy = spec.H / size0.y;
   const S = new THREE.Matrix4().makeScale(sx, sy, sz);
 
-  // donor axle positions (front / rear) after the scale, so the arches land on the real wheelbase
-  const fz = [], rz = [];
+  const ax = lenOnZ ? 'z' : 'x';                       // length axis in donor space
+  const lo = (lenOnZ ? bb0.min.z : bb0.min.x) * (lenOnZ ? sz : sx);
+  const hi = (lenOnZ ? bb0.max.z : bb0.max.x) * (lenOnZ ? sz : sx);
+
+  // donor axle positions along the length axis, so the arches land on the real wheelbase
+  const fAx = [], rAx = [];
   root.traverse(o => {
     const n = o.name || '';
     if (/^wheel_/i.test(n)){
       const p = new THREE.Vector3(); o.getWorldPosition(p); p.applyMatrix4(S);
-      (/f/i.test(n.slice(6, 8)) ? fz : rz).push(p.z);
+      (/f/i.test(n.slice(6, 8)) ? fAx : rAx).push(lenOnZ ? p.z : p.x);
     }
   });
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
-  const a = bb0.min.z * sz, d = bb0.max.z * sz;
-  let b = fz.length ? mean(fz) : a + (d - a) * 0.24;
-  let c = rz.length ? mean(rz) : a + (d - a) * 0.76;
+  let b = fAx.length ? mean(fAx) : lo + (hi - lo) * 0.24;
+  let c = rAx.length ? mean(rAx) : lo + (hi - lo) * 0.76;
   if (b > c){ const t = b; b = c; c = t; }
   const over = Math.max(0.1, spec.L - spec.wb);
-  const B = a + over * 0.45, C = B + spec.wb;
-  const remap = z => {
-    if (z <= b) return a + (B - a) * ((z - a) / Math.max(1e-6, b - a));
-    if (z <= c) return B + (C - B) * ((z - b) / Math.max(1e-6, c - b));
-    return C + (d - C) * ((z - c) / Math.max(1e-6, d - c));
+  const B = lo + over * 0.45, C = B + spec.wb;
+  const remap = v => {
+    if (v <= b) return lo + (B - lo) * ((v - lo) / Math.max(1e-6, b - lo));
+    if (v <= c) return B + (C - B) * ((v - b) / Math.max(1e-6, c - b));
+    return C + (hi - C) * ((v - c) / Math.max(1e-6, hi - c));
   };
 
-  // bake every mesh into one space: donor -> scaled -> length remapped -> length on x, front at +x
-  const rot = new THREE.Matrix4().makeRotationY(-Math.PI / 2);
+  // bake every mesh into one space: donor -> scaled -> length remapped -> length on z
+  const toZ = new THREE.Matrix4().makeRotationY(Math.PI / 2);   // (x,y,z) -> (z, y, -x)
   const meshes = [];
   root.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position) meshes.push(o); });
   const baked = meshes.map(o => {
@@ -120,19 +126,33 @@ export function buildFamily(src, spec, opts = {}){
     const pos = g.attributes.position, v = new THREE.Vector3();
     for (let i = 0; i < pos.count; i++){
       v.fromBufferAttribute(pos, i);
-      if (v.z > a && v.z < d) v.z = remap(v.z);
+      const t = lenOnZ ? v.z : v.x;
+      if (t > lo && t < hi){
+        const nt = remap(t);
+        if (lenOnZ) v.z = nt; else v.x = nt;
+      }
       pos.setXYZ(i, v.x, v.y, v.z);
     }
-    g.applyMatrix4(rot);
+    if (!lenOnZ) g.applyMatrix4(toZ);
     g.computeVertexNormals();
     return { g, m: o.material, part: partOf(o) };
   });
 
-  // ground it and centre it
-  const box = new THREE.Box3();
-  baked.forEach(x => { x.g.computeBoundingBox(); box.union(x.g.boundingBox); });
-  const dx = -(box.min.x + box.max.x) / 2, dy = -box.min.y, dz = -(box.min.z + box.max.z) / 2;
-  baked.forEach(x => x.g.applyMatrix4(new THREE.Matrix4().makeTranslation(dx, dy, dz)));
+  // ground it, centre it, and turn it so the front faces +x
+  const norm = (list) => {
+    const box = new THREE.Box3();
+    list.forEach(x => { x.g.computeBoundingBox(); box.union(x.g.boundingBox); });
+    return box;
+  };
+  let box = norm(baked);
+  let frontX = 0, nF = 0;
+  baked.forEach(x => { if (x.part === 'wheel_fl' || x.part === 'wheel_fr'){ x.g.computeBoundingBox(); frontX += (x.g.boundingBox.min.x + x.g.boundingBox.max.x) / 2; nF++; } });
+  const flip = nF && frontX / nF < 0;
+  const turn = new THREE.Matrix4().makeRotationY(flip ? Math.PI : 0).multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2));
+  baked.forEach(x => x.g.applyMatrix4(turn));
+  box = norm(baked);
+  const shift = new THREE.Matrix4().makeTranslation(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+  baked.forEach(x => x.g.applyMatrix4(shift));
 
   // wheels: make each one round again and put it on this car's real radius, width and track
   const halfTrack = (spec.track ? spec.track / 1000 : spec.W * 0.86) / 2;
