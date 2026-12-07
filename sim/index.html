@@ -858,7 +858,12 @@ if (_pp){
   pendingPart = _pp;
   let tries = 0;
   const t = setInterval(() => {
-    if (current && current.parts && current.parts[_pp]){ clearInterval(t); pendingPart = null; isolate(_pp); }
+    if (current && current.parts && current.parts[_pp]){
+      // the licensed body arrives after the first build and its load resets the view, so the
+      // lesson's part is opened twice: once now, once after the body has settled
+      if (!t._first){ t._first = true; isolate(_pp); }
+      else { clearInterval(t); pendingPart = null; isolate(_pp); }
+    }
     else if (++tries > 240) clearInterval(t);   // up to a minute: the licensed body can be slow on a cold cache
   }, 250);
 }
@@ -883,6 +888,7 @@ window.__parts = () => Object.fromEntries(Object.entries(current.parts).map(([k,
   return [k, { n: p.obj.children.length, vis: p.obj.visible,
                min: b.min.toArray().map(v => +v.toFixed(2)), max: b.max.toArray().map(v => +v.toFixed(2)) }];
 }));
+window.__iso = (k) => { isolate(k); return k; };   // debug hook: open a part deterministically
 window.__pick = (x, y) => {          // debug hook: what is actually under a screen point
   const r = new THREE.Raycaster();
   const rect = renderer.domElement.getBoundingClientRect();
