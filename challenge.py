@@ -268,6 +268,11 @@ CSS = """<style>
 .board{width:100%;border-collapse:collapse;font-size:13px}
 .board th,.board td{padding:7px 8px;border-bottom:1px solid #101d2b;text-align:right;color:#c3d0de}
 .board th{color:#7f90a4;font-weight:600}
+.authbox{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #1b2a3d;border-radius:14px;background:#080d15;padding:12px 14px;margin:0 0 14px}
+.authbox .who{color:#9fb3c8;font-size:13px;line-height:1.8}
+.authbox .who b{color:#e8f0f8}
+.authbox .err{color:#ffb4b4;font-size:12.5px;flex-basis:100%}
+.muted{color:#7f90a4}
 </style>"""
 
 JS = r"""<script>
@@ -353,6 +358,7 @@ function finish(){
     '<p style="color:#8fa2b6;font-size:13px;line-height:1.9;text-align:right;margin-top:10px">'+S.fault.why+'</p>'+
     '<p><button class="tbtn" id="again">عطل جديد</button></p></div>';
   saveScore(score);
+  if (window.__engOnScore) window.__engOnScore(score, S.level);
   box.scrollIntoView({behavior:'smooth', block:'center'});
   el('again').onclick = function(){ start(S.level); };
 }
@@ -441,6 +447,8 @@ def page(head, nav, footer, root):
 <div class="callout" style="margin:16px 0"><b class="t">إيه الحقيقي وإيه الموديل</b>
 كل قراءة هنا <strong>محسوبة بموديل</strong> مبني على أرقام الدروس: جهد البطارية والشحن، مقاومة الكويل، عرض نبضة البخاخ، عداد الميسفاير، والـfuel trim. مفيش ECU حقيقي ولا عربية حقيقية ورا الشاشة، وده تمرين على المنطق والقياس — أرقام عربيتك إنت من كتالوجها.</div>
 
+<div class="authbox" id="authbox"></div>
+
 <div class="tools" style="margin-bottom:14px">
 <button class="tbtn" id="lvl1">المستوى 1 · عطل واضح</button>
 <button class="tbtn" id="lvl2">المستوى 2 · محتاج قياس</button>
@@ -484,8 +492,13 @@ def page(head, nav, footer, root):
     <div class="parts" id="parts"></div>
   </div>
   <div class="panel" style="margin-top:14px">
-    <h3>لوحة النتائج</h3>
-    <p style="color:#ffcf7a;font-size:12px;margin:0 0 10px">محلية على جهازك — مش ترتيب عالمي.</p>
+    <h3>الترتيب العالمي</h3>
+    <p style="color:#7fd7c4;font-size:12px;margin:0 0 10px">أعلى ٢٠ درجة من كل اللاعبين المسجلين بجوجل.</p>
+    <table class="board"><thead><tr><th>#</th><th>اللاعب</th><th>الدرجة</th></tr></thead><tbody id="gboard"><tr><td colspan="3" class="muted">بيحمّل…</td></tr></tbody></table>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3>نتايجك على الجهاز</h3>
+    <p style="color:#ffcf7a;font-size:12px;margin:0 0 10px">محلية على جهازك — بتتسجل حتى من غير حساب.</p>
     <table class="board"><thead><tr><th>#</th><th>الدرجة</th><th>المستوى</th><th>التاريخ</th></tr></thead><tbody id="board"></tbody></table>
   </div>
 </div>
@@ -497,4 +510,5 @@ def page(head, nav, footer, root):
 </main>"""
     title = "تحدي الأعطال — ENG:Datrix"
     desc = "عطل مخفي في العربية، أفوميتر وأوسيلوسكوب وجهاز أعطال، تفك وتركب قطع، ثلاث مستويات صعوبة، درجة، وأسئلة بتصعب تدريجيًا."
-    return (head(title, desc, root, "challenge") + nav("challenge", root) + CSS + body + footer(root) + js)
+    mod = '<script type="module" src="../assets/challenge-auth.js?v=1"></script>'
+    return (head(title, desc, root, "challenge") + nav("challenge", root) + CSS + body + footer(root) + js + mod)
