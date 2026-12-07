@@ -568,22 +568,28 @@ function setShellFade(on){
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         mats.forEach(m => {
           if (m.userData.__ghost) return;
-          shellGhost.push([m, m.transparent, m.opacity, m.depthWrite, m.side, m.color ? m.color.getHex() : null]);
+          shellGhost.push([m, m.transparent, m.opacity, m.depthWrite, m.side, m.color ? m.color.getHex() : null, m.envMapIntensity, m.clearcoat]);
           m.userData.__ghost = true;
           m.transparent = true;
           // glass covers the whole cabin: at any real opacity its four panels stack into a pale
           // wash over the bay, so it goes almost clear and dark
           m.opacity = (key === 'interior') ? 0.05 : (key === 'glass' ? 0.035 : 0.115);
           if (key === 'glass' && m.color) m.color.multiplyScalar(0.35);
+          // the paint is a clearcoated physical material with a bright studio reflection: kept on
+          // the ghost it sheets pale light over everything behind it, so the reflection goes
+          if (m.envMapIntensity != null) m.envMapIntensity = 0.25;
+          if (m.clearcoat != null) m.clearcoat = 0.1;
           m.depthWrite = false;
           m.side = THREE.DoubleSide;
         });
       });
     });
   } else {
-    shellGhost.forEach(([m, t, o, d, sd, c]) => {
+    shellGhost.forEach(([m, t, o, d, sd, c, e, cc]) => {
       m.transparent = t; m.opacity = o; m.depthWrite = d; m.side = sd; m.userData.__ghost = false;
       if (c != null && m.color) m.color.setHex(c);
+      if (e != null) m.envMapIntensity = e;
+      if (cc != null) m.clearcoat = cc;
     });
     shellGhost.length = 0;
   }
