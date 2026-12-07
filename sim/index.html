@@ -143,8 +143,8 @@ const liftRig = new THREE.Group();
     [-0.98, 0.98].forEach(z => add(new THREE.BoxGeometry(0.18, 0.07, 0.18), glow, x, LIFT_H + 0.01, z));
   });
 }
-const underLight = new THREE.PointLight(0xd8e8f5, 2.4, 7.5, 1.6);
-underLight.position.set(0, 0.45, 0);
+const underLight = new THREE.PointLight(0xcfe2f0, 1.0, 7.5, 1.6);
+underLight.position.set(0, 0.25, 0);
 liftRig.add(underLight);
 liftRig.visible = false;
 scene.add(liftRig);
@@ -153,9 +153,9 @@ scene.add(liftRig);
 // would show a black slab. These are simple shapes standing in for the floor pan, subframes, tank and
 // exhaust line: a diagram, not scanned geometry (the site says so on the lesson page).
 const underMat = {
-  pan:  new THREE.MeshStandardMaterial({color:0x8b96a2, metalness:0.55, roughness:0.5}),
-  pipe: new THREE.MeshStandardMaterial({color:0xb3bdc6, metalness:0.9, roughness:0.28}),
-  dark: new THREE.MeshStandardMaterial({color:0x5b6672, metalness:0.45, roughness:0.65})
+  pan:  new THREE.MeshStandardMaterial({color:0x5c6773, metalness:0.5, roughness:0.62}),
+  pipe: new THREE.MeshStandardMaterial({color:0x9fa9b3, metalness:0.9, roughness:0.3}),
+  dark: new THREE.MeshStandardMaterial({color:0x3f4a55, metalness:0.45, roughness:0.7})
 };
 function ensureUnderDetail(car){
   if (car.userData.under){ car.userData.under.visible = true; return; }
@@ -190,7 +190,7 @@ function ensureUnderDetail(car){
     if (alongX) m.rotation.z = Math.PI / 2; else m.rotation.x = Math.PI / 2;
     g.add(m); return m;
   };
-  box(new THREE.BoxGeometry(L * 0.72, 0.05, W * 0.70), underMat.pan, 0, panY, 0);                    // floor pan
+  box(new THREE.BoxGeometry(L * 0.64, 0.05, W * 0.62), underMat.pan, 0, panY, 0);                    // floor pan
   box(new THREE.BoxGeometry(L * 0.64, 0.10, W * 0.16), underMat.dark, 0, panY + 0.05, 0);            // transmission tunnel
   box(new THREE.BoxGeometry(L * 0.045, 0.13, W * 0.72), underMat.dark, L * 0.29, panY - 0.03, 0);     // front subframe
   box(new THREE.BoxGeometry(L * 0.045, 0.13, W * 0.66), underMat.dark, -L * 0.29, panY - 0.03, 0);    // rear subframe
@@ -565,7 +565,7 @@ function isolateInner(k){
   // a part that lives under the car needs a low camera, otherwise the body hides it
   const ey = lowPart ? -0.22 : 0.62;
   const dir = new THREE.Vector3(horiz.x * 0.68 + side.x * 0.55, ey, horiz.z * 0.68 + side.z * 0.55).normalize();
-  const dist = carSize.length() * (lowPart ? 1.16 : 1.3);
+  const dist = carSize.length() * (lowPart ? 1.34 : 1.3);
   controls.target.copy(best);
   // the orbit controls stop just above the horizon by default; the lift view has to look up
   controls.maxPolarAngle = lowPart ? Math.PI * 0.68 : Math.PI * 0.495;
