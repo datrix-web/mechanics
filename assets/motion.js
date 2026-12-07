@@ -24,3 +24,23 @@
     });
   }, {passive:true});
 })();
+
+/* click-to-play video: the poster is one image, the YouTube player only loads when it is asked for */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.ytf');
+  if (!b) return;
+  var id = b.getAttribute('data-id'), t = b.getAttribute('data-title') || '';
+  var f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&modestbranding=1&autoplay=1';
+  f.title = t;
+  f.setAttribute('loading', 'lazy');
+  f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+  f.setAttribute('allowfullscreen', '');
+  f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block';
+  b.parentNode.replaceChild(f, b);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  var b = document.activeElement;
+  if (b && b.classList && b.classList.contains('ytf')) { e.preventDefault(); b.click(); }
+});
