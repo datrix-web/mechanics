@@ -147,7 +147,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=61';
+import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, fitBodyMesh } from '../assets/car3d.js?v=62';
 import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=28';
 import { MODELS } from '../assets/models.js?v=8c57d7d9';
 
@@ -536,8 +536,11 @@ function load(spec){
   // deterministic camera presets for comparison shots: ?view=side|front|three
   const _view = new URLSearchParams(location.search).get('view');
   if (_view === 'side'){
-    // a long lens, so the comparison shot is close to the flat side elevation a photo shows
-    camera.fov = 9; camera.position.set(0, _H * 0.50, d * 4.6);
+    // a long lens, so the comparison shot is close to the flat side elevation a photo shows, and
+    // far enough back that the whole car fits the frame whatever the canvas aspect is
+    camera.fov = 12;
+    const _dz = (L * 0.55) / (Math.tan(camera.fov * Math.PI / 360) * Math.max(1.1, camera.aspect));
+    camera.position.set(0, _H * 0.52, _dz);
     controls.target.set(0, _H * 0.46, 0);
     camera.updateProjectionMatrix();
   } else if (_view === 'front'){
