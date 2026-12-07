@@ -45,6 +45,7 @@
   <b>اقرا ده الأول، عشان تعرف الفرق:</b> الـ33 موديل في <a href="../../cars/">كتالوج العربيات</a> عندهم أبعاد المصنع الحقيقية ومواصفات كاملة وصفحة لكل واحد. القائمة هنا هي القاعدة الرسمية الكاملة، وأي موديل فيها بيفتح في المحاكاة بجسم عيلته (سيدان، هاتشباك، SUV، بيك أب، فان) وبأبعاد العيلة، مش بأرقام المصنع. عيلة الجسم هنا مقدّرة من اسم الموديل، فممكن تغلط في الموديلات الغريبة، وبتقدر تغيّر العيلة من شرايط الجسم في صفحة المحاكاة.
 </div>
 
+<div class="vbar" id="quick" style="margin-bottom:6px"></div>
 <div class="vbar">
   <input id="q" type="search" placeholder="اكتب ماركة أو موديل…" aria-label="بحث">
   <select id="mk" aria-label="اختيار ماركة"><option value="all">كل الماركات</option></select>
@@ -95,10 +96,23 @@ function render(reset){
   moreBtn.textContent = 'عرض المزيد (' + (list.length - shown).toLocaleString('ar-EG') + ' فاضل)';
 }
 
+const POPULAR = ['Toyota','Hyundai','Kia','Nissan','Chevrolet','Fiat','Renault','Peugeot','Mercedes-Benz','BMW','MG','BYD','Mitsubishi','Suzuki','Honda','Skoda','Seat','Opel','Volkswagen','Ford'];
 fetch('../../assets/vpic.json').then(r => r.json()).then(rows => {
   DATA = rows;
   flat = [];
   rows.forEach(([make, models]) => models.forEach(m => flat.push({ make, model: m })));
+  // the makes people actually search for first, the rest stay alphabetical below them
+  const rank = m => { const i = POPULAR.findIndex(p => p.toLowerCase() === m.toLowerCase()); return i < 0 ? 999 : i; };
+  flat.sort((a, b) => (rank(a.make) - rank(b.make)) || a.make.localeCompare(b.make) || a.model.localeCompare(b.model));
+  const qb = document.getElementById('quick');
+  POPULAR.forEach(name => {
+    if (!rows.some(([m]) => m.toLowerCase() === name.toLowerCase())) return;
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = name;
+    b.onclick = () => { document.getElementById('mk').value = rows.find(([m]) => m.toLowerCase() === name.toLowerCase())[0];
+      [...qb.children].forEach(c => c.classList.remove('on')); b.classList.add('on'); render(true); };
+    qb.appendChild(b);
+  });
   const sel = document.getElementById('mk');
   rows.forEach(([make, models]) => {
     const o = document.createElement('option');
