@@ -117,6 +117,9 @@
   .engstatus{margin-top:10px;font-size:13.5px;line-height:1.9;color:var(--ink2);min-height:20px}
   .engstatus.ok{color:var(--teal);font-weight:700}
   .engstatus.bad{color:var(--red);font-weight:700}
+  #circ3{display:none}
+  #circ3 .pin text{direction:ltr;unicode-bidi:isolate}
+  #circ3 svg{display:block}
   .sffoot{border-top:1px solid var(--line);margin-top:26px;padding:18px 0;color:var(--ink3);font-size:12.5px;text-align:center;line-height:1.9}
   @media (max-width:860px){
     .sfgrid,.sfgrid2,.sfdock{grid-template-columns:1fr}
@@ -212,6 +215,57 @@
     <g class="pin" data-pin="STRAP" data-name="طرف الشريط الأرضي"><circle class="hit" cx="368" cy="360" r="18"/><circle class="dot" cx="368" cy="360" r="9"/><text x="350" y="356" text-anchor="end">أرضي الطرمبة</text></g>
     <g class="pin" data-pin="CH" data-name="أرضي الشاسيه"><circle class="hit" cx="368" cy="436" r="18"/><circle class="dot" cx="368" cy="436" r="9"/><text x="350" y="432" text-anchor="end">GND</text></g>
   </svg>
+
+  <svg id="circ3" viewBox="0 0 400 520" aria-label="دايرة الإشعال والحقن: بطارية، فيوز، كويل، بخاخ، حساس كرنك، كنترول">
+    <!-- wires -->
+    <path class="wire" d="M100 80 H130"/>
+    <path class="wire" d="M200 80 H225 V260"/>
+    <path class="wire" d="M225 140 H255"/>
+    <path class="wire" d="M225 260 H255"/>
+    <path class="wire" d="M370 177 H382 V440 H360"/>
+    <path class="wire" d="M370 297 H394 V460 H360"/>
+    <path class="wire" d="M60 110 V150"/>
+    <path class="wire" d="M70 320 V400"/>
+    <path class="wire" d="M105 320 V400"/>
+    <path class="wire" d="M140 320 V400"/>
+    <!-- battery -->
+    <rect class="box comp" data-comp="battery3" x="20" y="50" width="80" height="60" rx="8"/>
+    <text class="lbl" x="60" y="86" text-anchor="middle" font-size="12">بطارية 12.5V</text>
+    <!-- fuse -->
+    <rect class="box comp" data-comp="fuse3" x="130" y="62" width="70" height="36" rx="4"/>
+    <text class="lbl2" x="165" y="48" text-anchor="middle">فيوز 10A</text>
+    <!-- coil -->
+    <rect class="box comp" data-comp="coil3" x="240" y="140" width="130" height="75" rx="8"/>
+    <text class="lbl" x="305" y="185" text-anchor="middle">كويل إشعال</text>
+    <!-- injector -->
+    <rect class="box comp" data-comp="injector" x="240" y="260" width="130" height="75" rx="8"/>
+    <text class="lbl" x="305" y="305" text-anchor="middle">بخاخ (رشاش)</text>
+    <!-- crank sensor -->
+    <rect class="box comp" data-comp="ckp" x="40" y="230" width="130" height="90" rx="8" id="ckpBox"/>
+    <text class="lbl" x="105" y="258" text-anchor="middle" id="ckpLbl">حساس الكرنك</text>
+    <text class="lbl2" x="70" y="312" text-anchor="middle">5V</text>
+    <text class="lbl2" x="105" y="312" text-anchor="middle">SIG</text>
+    <text class="lbl2" x="140" y="312" text-anchor="middle">GND</text>
+    <!-- ecu -->
+    <rect class="box comp" data-comp="ecu3" x="60" y="400" width="300" height="90" rx="8"/>
+    <text class="lbl" x="200" y="450" text-anchor="middle">كنترول المحرك (ECM)</text>
+    <!-- ground -->
+    <line x1="46" y1="150" x2="74" y2="150" stroke="#3f5b76" stroke-width="3"/>
+    <line x1="52" y1="158" x2="68" y2="158" stroke="#3f5b76" stroke-width="3"/>
+    <line x1="57" y1="166" x2="63" y2="166" stroke="#3f5b76" stroke-width="3"/>
+
+    <!-- pins -->
+    <g class="pin" data-pin="BAT" data-name="قطب البطارية +"><circle class="hit" cx="110" cy="80" r="18"/><circle class="dot" cx="110" cy="80" r="9"/><text x="110" y="66" text-anchor="middle">B+</text></g>
+    <g class="pin" data-pin="FU" data-name="بعد الفيوز"><circle class="hit" cx="215" cy="80" r="18"/><circle class="dot" cx="215" cy="80" r="9"/><text x="215" y="66" text-anchor="middle">FU</text></g>
+    <g class="pin" data-pin="COIL_P" data-name="كويل + (تغذية)"><circle class="hit" cx="255" cy="140" r="18"/><circle class="dot" cx="255" cy="140" r="8"/><text x="236" y="134" text-anchor="end">IG+</text></g>
+    <g class="pin" data-pin="COIL_N" data-name="كويل − (أمر الكنترول)"><circle class="hit" cx="370" cy="177" r="18"/><circle class="dot" cx="370" cy="177" r="8"/><text x="366" y="198" text-anchor="end">IG−</text></g>
+    <g class="pin" data-pin="INJ_P" data-name="بخاخ + (تغذية)"><circle class="hit" cx="255" cy="260" r="18"/><circle class="dot" cx="255" cy="260" r="8"/><text x="236" y="254" text-anchor="end">INJ+</text></g>
+    <g class="pin" data-pin="INJ_N" data-name="بخاخ − (أمر الكنترول)"><circle class="hit" cx="370" cy="297" r="18"/><circle class="dot" cx="370" cy="297" r="8"/><text x="366" y="318" text-anchor="end">INJ−</text></g>
+    <g class="pin" data-pin="CKP_PWR" data-name="تغذية حساس الكرنك"><circle class="hit" cx="70" cy="320" r="18"/><circle class="dot" cx="70" cy="320" r="8"/></g>
+    <g class="pin" data-pin="CKP_SIG" data-name="إشارة حساس الكرنك"><circle class="hit" cx="105" cy="320" r="18"/><circle class="dot" cx="105" cy="320" r="8"/></g>
+    <g class="pin" data-pin="CKP_GND" data-name="أرضي حساس الكرنك"><circle class="hit" cx="140" cy="320" r="18"/><circle class="dot" cx="140" cy="320" r="8"/></g>
+    <g class="pin" data-pin="CH" data-name="أرضي الشاسيه"><circle class="hit" cx="60" cy="130" r="18"/><circle class="dot" cx="60" cy="130" r="8"/><text x="76" y="134" text-anchor="start">GND</text></g>
+  </svg>
 </section>
 
 <div class="compinfo" id="compinfo" hidden></div>
@@ -242,7 +296,7 @@
     <span class="grp">القناة 1 <b class="ch1" id="ch1lbl">مش موصولة</b></span>
     <span class="grp">القناة 2 <b class="ch2" id="ch2lbl">مش موصولة</b></span>
     <span class="grp">V/div <button class="sbtn" data-vd="0.5" type="button">0.5</button><button class="sbtn" data-vd="2" type="button">2</button><button class="sbtn on" data-vd="5" type="button">5</button></span>
-    <span class="grp">Time/div <button class="sbtn" data-td="2" type="button">2ms</button><button class="sbtn on" data-td="5" type="button">5ms</button><button class="sbtn" data-td="10" type="button">10ms</button></span>
+    <span class="grp">Time/div <button class="sbtn" data-td="2" type="button">2ms</button><button class="sbtn on" data-td="5" type="button">5ms</button><button class="sbtn" data-td="10" type="button">10ms</button><button class="sbtn" data-td="20" type="button">20ms</button><button class="sbtn" data-td="50" type="button">50ms</button></span>
     <button class="sbtn" id="acBtn" type="button">AC (شيل المستمر)</button>
     <button class="sbtn on" id="runBtn" type="button">شغّال</button>
   </div>
@@ -289,10 +343,15 @@
   const R_STRAP_FAULT = 6.00;  // the fault: the pump's ground strap has gone high-resistance
   const R_STRAP_OK = 0.05;     // a healthy strap
   const R_COIL = 75;           // relay coil 85-86
+  const R_COIL_PRI = 0.90;     // ignition coil primary, IG+ to IG-
+  const R_INJ = 12.4;          // injector winding, INJ+ to INJ-
 
   // two scenarios on the same circuit: the pump's ground strap gone high-resistance,
   // or the relay coil open so the contacts never close
-  const SCENARIO = (new URLSearchParams(location.search).get('s') === 'coil') ? 'coil' : 'strap';
+  const SCENARIO = (() => {
+    const q = new URLSearchParams(location.search).get('s');
+    return (q === 'coil' || q === 'ckp') ? q : 'strap';
+  })();
 
   const state = {
     scenario: SCENARIO,
@@ -301,6 +360,7 @@
     red: null, black: null,
     selected: 'red',
     strapOk: false,
+    ckpOk: false,
     replaced: [],
     measurements: [],
     attempts: 0,
@@ -313,16 +373,32 @@
     BAT:'قطب البطارية +', FU:'بعد الفيوز', R30:'بنطة 30 (ريلاي)', R87:'بنطة 87 (ريلاي)',
     R86:'بنطة 86 (كويل)', R85:'بنطة 85 (كويل)', 'P+':'طرف الطرمبة +', 'P-':'طرف الطرمبة −',
     CH:'أرضي الشاسيه', STRAP:'أرضي الطرمبة',
-    ECU_CMD:'أمر الطرمبة من الكنترول (86)', ECU_GND:'أرضي الكنترول (85)', ECU_FEED:'تغذية الطرمبة (87)'
+    ECU_CMD:'أمر الطرمبة من الكنترول (86)', ECU_GND:'أرضي الكنترول (85)', ECU_FEED:'تغذية الطرمبة (87)',
+    COIL_P:'كويل + (تغذية)', COIL_N:'كويل − (أمر الكنترول)', INJ_P:'بخاخ + (تغذية)', INJ_N:'بخاخ − (أمر الكنترول)',
+    CKP_PWR:'تغذية حساس الكرنك (5V)', CKP_SIG:'إشارة حساس الكرنك', CKP_GND:'أرضي حساس الكرنك',
+    ECU_IG:'أمر الكويل من الكنترول', ECU_INJ:'أمر البخاخ من الكنترول', ECU_CKP:'إشارة الكرنك عند الكنترول'
   };
 
   const $ = id => document.getElementById(id);
   const strapR = () => (state.scenario === 'strap' && !state.strapOk) ? R_STRAP_FAULT : R_STRAP_OK;
-  const fixed = () => state.scenario === 'strap' ? state.strapOk : state.relayOk;
-  const fixPart = () => state.scenario === 'strap' ? 'strap' : 'relay';
+  const fixed = () => state.scenario === 'strap' ? state.strapOk
+                     : state.scenario === 'coil' ? state.relayOk : state.ckpOk;
+  const fixPart = () => state.scenario === 'strap' ? 'strap'
+                     : state.scenario === 'coil' ? 'relay' : 'ckp';
 
   // node voltages, ignition on, relay closed (the pump is being fed)
   function voltages(){
+    if (state.scenario === 'ckp'){
+      // ignition/injection circuit, key on. The ECU feeds the coil and the injector,
+      // and pulls the crank signal line up to 5 V. With no rpm it never drives either.
+      const bat = BATT, fu = bat - 0.05;
+      const sig = state.ckpOk ? 2.5 : 5.0;      // healthy: a square wave averaging ~2.5 V
+      const injN = state.ckpOk ? 12.2 : fu;     // healthy: pulsed, so the average drops a little
+      const coilN = state.ckpOk ? 12.3 : fu;
+      return { BAT:bat, FU:fu, COIL_P:fu, COIL_N:coilN, INJ_P:fu, INJ_N:injN,
+               CKP_PWR:5.0, CKP_SIG:sig, CKP_GND:0, CH:0, I:0,
+               ECU_IG:coilN, ECU_INJ:injN, ECU_CKP:sig };
+    }
     if (!state.relayOk){
       // coil open: the ECU commands it, the contacts never close, no current reaches the pump
       return { BAT:BATT, FU:BATT, R30:BATT, R87:0, 'P+':0, 'P-':0, STRAP:0, CH:0, R86:BATT, R85:0, I:0,
@@ -341,7 +417,12 @@
   // resistance between two pins, ignition off (relay contacts open): one radial path, so the sum is exact
   function resistance(a, b){
     if (!a || !b || a === b) return null;
-    const edges = [
+    const edges = state.scenario === 'ckp' ? [
+      ['BAT','FU', R_FUSE], ['FU','COIL_P', 0], ['COIL_P','COIL_N', R_COIL_PRI],
+      ['FU','INJ_P', 0], ['INJ_P','INJ_N', R_INJ],
+      ['BAT','CH', R_BATT],
+      ['CKP_PWR','CKP_SIG', null], ['CKP_SIG','CKP_GND', null]   // module side: nothing to read with an ohmmeter
+    ] : [
       ['BAT','FU', R_FUSE], ['FU','R30', 0],
       ['R30','R87', null],              // contacts open with the ignition off
       ['R87','P+', R_RELAY], ['P+','P-', R_PUMP],
@@ -450,16 +531,24 @@
     strap: {dd:'المارش بيلف كويس، بس المحرك مش بيدور خالص',
             body:'المحرك بيلف (كرانك) ومش بيدور. مفيش لمبة أعطال على التابلوه، والعربية واقفة من امبارح. العميل بيقول آخر مرة مشيت بيها كانت طبيعية.'},
     coil:  {dd:'المارش بيلف، مفيش صوت طرمبة، والمحرك مش بيدور',
-            body:'المحرك بيلف ومش بيدور. العميل بيقول إنه مبقاش يسمع صوت الطرمبة وهي بتزقزق قبل التدوير زي زمان، ومفيش أي لمبة أعطال. العربية واقفة من يومين.'}
+            body:'المحرك بيلف ومش بيدور. العميل بيقول إنه مبقاش يسمع صوت الطرمبة وهي بتزقزق قبل التدوير زي زمان، ومفيش أي لمبة أعطال. العربية واقفة من يومين.'},
+    ckp:   {dd:'المارش بيلف بسرعة عادية، مفيش شرقة ولا محاولة دوران',
+            body:'المحرك بيلف (كرانك) بسرعة عادية، بس مفيش أي شرقة ولا محاولة دوران، ولمبة الأعطال منورة. العربية واقفة من أسبوع، ومحدش لمسها. الطرمبة بتشتغل وضغط الوقود سليم.'}
   };
   function paintScen(){
     $('scen').innerHTML = '<span>السيناريو</span>' +
       '<button class="scn' + (state.scenario==='strap'?' on':'') + '" data-scn="strap" type="button">١ · أرضي الطرمبة</button>' +
-      '<button class="scn' + (state.scenario==='coil'?' on':'') + '" data-scn="coil" type="button">٢ · كويل الريلاي</button>';
+      '<button class="scn' + (state.scenario==='coil'?' on':'') + '" data-scn="coil" type="button">٢ · كويل الريلاي</button>' +
+      '<button class="scn' + (state.scenario==='ckp'?' on':'') + '" data-scn="ckp" type="button">٣ · إشارة الكرنك</button>';
     document.querySelectorAll('[data-scn]').forEach(b=>b.addEventListener('click', ()=>{
       if (b.dataset.scn === state.scenario) return;
       location.search = '?s=' + b.dataset.scn;
     }));
+    $('circ').style.display = state.scenario === 'ckp' ? 'none' : '';
+    $('circ3').style.display = state.scenario === 'ckp' ? 'block' : 'none';
+    document.querySelector('.sfcard.wo .hint').textContent = state.scenario === 'ckp'
+      ? 'الدايرة اللي تحت هي دايرة الإشعال والحقن: بطارية، فيوز، كويل، بخاخ، وحساس كرنك واصل بالكنترول. الأرقام محسوبة من الدايرة، والإشارات على الأسيلوسكوب بتظهر وقت التدوير.'
+      : 'الدايرة اللي تحت هي دايرة ضخ البنزين بس: بطارية، فيوز، ريلاي، طرمبة، وأرضي. المقياس بيحسب من الدايرة، مش أرقام محفوظة.';
     $('wocomplaint').textContent = SCEN_TEXT[state.scenario].dd;
     $('complaint').textContent = SCEN_TEXT[state.scenario].body;
   }
@@ -492,6 +581,10 @@
   let activeModule = 'ecm';
 
   function codesFor(id){
+    if (state.scenario === 'ckp'){
+      if (id !== 'ecm') return [];
+      return state.ckpOk ? [] : [['P0335','دايرة حساس الكرنك — مفيش إشارة'], ['P0300','ميسفاير عشوائي (نتيجة)']];
+    }
     if (id === 'ecm') return fixed() ? [] : [['P0230','دايرة الطرمبة الأساسية'], ['P0087','ضغط الوقود منخفض']];
     return [];
   }
@@ -526,6 +619,25 @@
       ? dtc.map(([c,n])=>'<div class="dtc"><code>'+c+'</code><span>'+n+'</span></div>').join('')
       : '<div class="dtc"><span style="color:#37d6b0">مفيش أكواد مسجّلة في الوحدة دي</span></div>';
     const v = voltages();
+    if (state.scenario === 'ckp'){
+      if (activeModule === 'ecm'){
+        $('livedata').innerHTML =
+          '<div>دوران المحرك</div><div><b>0 rpm</b></div>' +
+          '<div>حالة الطرمبة</div><div><b>ON</b></div>' +
+          '<div>ضغط الوقود</div><div><b>3.4 bar</b></div>' +
+          '<div>فتح البخاخ</div><div><b>0 ms</b></div>' +
+          '<div>تقديم الإشعال</div><div><b>—</b></div>' +
+          '<div>جهد البطارية</div><div><b>' + v.BAT.toFixed(1) + ' V</b></div>' +
+          '<div>حرارة المية</div><div><b>88 °م</b></div>';
+      } else {
+        $('livedata').innerHTML = '<div>الوحدة دي سليمة</div><div><b>—</b></div>';
+      }
+      if (lv.live < 99){
+        const rows = $('livedata').children;
+        for (let i = rows.length - 1; i >= lv.live * 2; i--) rows[i].remove();
+      }
+      return;
+    }
     const press = fixed() ? (state.started ? '3.5 bar' : '3.4 bar') : (state.scenario === 'strap' ? '0.4 bar' : '0.0 bar');
     const rpm = state.started ? '820 rpm' : '0 rpm';
     const pumpV = (v['P+'] - v['P-']);
@@ -548,15 +660,22 @@
   }
 
   // ---------- parts ----------
-  const PARTS = [
+  const PARTS_PUMP = [
     {id:'strap', name:'شريط أرضي للطرمبة', price:'120 ج'},
     {id:'relay', name:'ريلاي طرمبة بنزين', price:'260 ج'},
     {id:'pump',  name:'طرمبة بنزين كاملة', price:'1,850 ج'},
     {id:'fuse',  name:'فيوز 15A', price:'15 ج'}
   ];
+  const PARTS_IGN = [
+    {id:'ckp',      name:'حساس كرنك (CKP)', price:'480 ج'},
+    {id:'injector', name:'بخاخ (رشاش)',      price:'1,100 ج'},
+    {id:'coil',     name:'كويل إشعال',        price:'1,400 ج'},
+    {id:'fuse',     name:'فيوز 10A',          price:'15 ج'}
+  ];
+  const partsFor = () => state.scenario === 'ckp' ? PARTS_IGN : PARTS_PUMP;
 
   function paintParts(){
-    $('parts').innerHTML = PARTS.map(p=>{
+    $('parts').innerHTML = partsFor().map(p=>{
       const done = state.replaced.includes(p.id);
       return '<div class="part"><div><div class="nm">'+p.name+'</div><div class="pr">'+p.price+'</div></div>'+
         '<button class="btn" data-part="'+p.id+'"'+(done||state.finished?' disabled':'')+'>'+(done?'اتغيرت':'تغيير')+'</button></div>';
@@ -574,6 +693,14 @@
       $('engstatus').className = 'engstatus';
       $('engstatus').textContent = 'اتغيّر ريلاي الطرمبة. دوس «شغّل العربية» وجرّب.';
       logLine('تغيير: ريلاي طرمبة بنزين (260 ج)');
+    } else if (id === 'ckp'){
+      state.ckpOk = true;
+      $('ckpBox').setAttribute('stroke', '#37d6b0');
+      $('ckpLbl').setAttribute('fill', '#37d6b0');
+      $('ckpLbl').textContent = 'حساس الكرنك (جديد)';
+      $('engstatus').className = 'engstatus';
+      $('engstatus').textContent = 'اتغيّر حساس الكرنك. دوس «شغّل العربية» وجرّب.';
+      logLine('تغيير: حساس كرنك CKP (480 ج)');
     } else if (id === 'strap'){
       state.strapOk = true;
       $('strapBox').setAttribute('stroke', '#37d6b0');
@@ -583,7 +710,7 @@
       $('engstatus').textContent = 'اتغيّر الشريط الأرضي. دوس «شغّل العربية» وجرّب.';
       logLine('تغيير: شريط أرضي للطرمبة (120 ج)');
     } else {
-      logLine('تغيير: ' + (PARTS.find(p=>p.id===id)||{}).name + ' — لسه العطل زي ما هو');
+      logLine('تغيير: ' + (partsFor().find(p=>p.id===id)||{}).name + ' — لسه العطل زي ما هو');
     }
     paintParts(); paintScan(); paintMeter();
   }
@@ -596,14 +723,18 @@
     if (fixed()){
       state.started = true;
       st.className = 'engstatus ok';
-      st.textContent = 'المحرك دار ✔ — الطرمبة بقت بتاخد كهربا كاملة.';
+      st.textContent = state.scenario === 'ckp'
+        ? 'المحرك دار ✔ — الكنترول بقى شايف إشارة الكرنك وبقى يفتح البخاخ ويضرب شرارة.'
+        : 'المحرك دار ✔ — الطرمبة بقت بتاخد كهربا كاملة.';
       paintScan();
       setTimeout(finish, 900);
     } else {
       st.className = 'engstatus bad';
       st.textContent = state.scenario === 'strap'
         ? 'المارش بيلف… والمحرك مش بيدور. ضغط الوقود لسه واطي.'
-        : 'المارش بيلف… والمحرك مش بيدور. مفيش ضغط وقود خالص — الطرمبة مش شغالة.';
+        : state.scenario === 'coil'
+        ? 'المارش بيلف… والمحرك مش بيدور. مفيش ضغط وقود خالص — الطرمبة مش شغالة.'
+        : 'المارش بيلف… والمحرك مش بيدور. مفيش آر بي إم خالص على السكانر — الكنترول مش شايف دوران، فمش بيفتح بخاخ ولا بيدي شرارة.';
       paintScan();
     }
   }
@@ -619,7 +750,9 @@
     box.innerHTML =
       '<h2>أمر الشغل خلص</h2>' +
       '<div class="big">' + (state.started ? 'العربية دارت ✔' : 'العربية لسه مش بتدور') + '</div>' +
-      '<div style="color:#9fb3c8;font-size:14px;line-height:1.9">' + (state.scenario === 'strap'
+      '<div style="color:#9fb3c8;font-size:14px;line-height:1.9">' + (state.scenario === 'ckp'
+        ? 'السبب: حساس الكرنك مبقاش يطلّع إشارة. تغذيته 5 فولت وأرضيه سليمين، والمقاومة بين أطرافه OL — وده طبيعي في حساس هول، مش دليل عطل. اللي فضحه الأسيلوسكوب: الإشارة واقفة على 5 فولت ثابتة وقت التدوير، مش موجة مربعة بتتبدل. الكنترول من غير آر بي إم مش بيفتح بخاخ ولا بيدي أمر كويل، فالبخاخ والكويل سليمين (12.4Ω و0.9Ω) بس ساكتين. عمر الفوميتر لوحده ما كانش هيوصل للحل.'
+        : state.scenario === 'strap'
         ? 'السبب: شريط الأرضي بتاع الطرمبة مقاومته بقت عالية (' + R_STRAP_FAULT.toFixed(1) + 'Ω بدل ' + R_STRAP_OK.toFixed(2) + 'Ω)، فمعظم الجهد كان بيقع عليه والطرمبة مكانتش بتاخد غير جزء صغير، فضغط الوقود نزل ووصل لحد 0.4 بار — مش كفاية إن المحرك يدور.'
         : 'السبب: كويل ريلاي الطرمبة مقطوع. الكنترول كان بيدي أمر (12.5 فولت على 86) لكن الكويل مقطوع فمفيش تيار، والتلامس 30-87 عمره ما قفل، فالطرمبة مكانتش بتوصلها كهربا خالص وضغط الوقود صفر.') + '</div>' +
       '<div class="cols">' +
@@ -644,6 +777,10 @@
     fuse:    {name:'الفيوز 15A', what:'حماية للدايرة: لو التيار زاد عن 15 أمبير بيقطع ويمنع حريق. لو محروق، مفيش جهد خالص بعديه.', pins:['FU'], part:'fuse'},
     relay:   {name:'ريلاي الطرمبة', what:'مفتاح كهربي: كويل 85-86 بيتغذى من الكنترول فيقفل التلامس 30-87 ويوصل الكهربا للطرمبة. الكويل لوحده مش بيحرك الطرمبة.', pins:['30','87','85','86'], part:'relay'},
     pump:    {name:'طرمبة البنزين', what:'موتور جوه التنك. محتاج جهد كامل (حوالي 12 فولت) عشان يلف بالسرعة الصح ويطلع 3.5 بار. أقل من كده = ضغط واطي والعربية مش بتدور.', pins:['P+','P-'], part:'pump'},
+    ckp:     {name:'حساس الكرنك (CKP)', what:'حساس هول على ترس الكرنك: بيدّي الكنترول موجة مربعة 0-5 فولت، عدد نبضاتها = سرعة المحرك، وفيه سنة مكسورة عشان الكنترول يعرف وضع المكبس. تغذيته 5 فولت وأرضيه من الكنترول. من غير إشارته الكنترول مش بيعرف المحرك بيلف، فمش بيفتح بخاخ ولا بيدي شرارة.', pins:['5V','SIG','GND'], part:'ckp'},
+    injector:{name:'البخاخ (الرشاش)', what:'ملف 12.4 أوم بيفتح بالمغناطيس لما الكنترول يوصّل طرفه السالب بالأرض. الطرف الموجب متغذي 12.5 فولت دايمًا مع الكونتاكت. البخاخ السليم لازم يبان عليه أمر متقطع على طرفه السالب وقت التدوير.', pins:['INJ+','INJ−'], part:'injector'},
+    coil3:   {name:'كويل الإشعال', what:'الابتدائي 0.9 أوم بين IG+ و IG−. الكنترول بيأرّض IG− مدة صغيرة (dwell) فيبني مجال مغناطيسي، ولما يقطع التيار المجال ينهار فتطلع الشرارة من الثانوي. من غير أمر على IG− مفيش شرارة.', pins:['IG+','IG−'], part:'coil'},
+    ecu3:    {name:'كنترول المحرك (ECM)', what:'بيقرأ إشارة الكرنك، ويحسب منها السرعة ووضع المكبس، وبعدين يفتح البخاخ ويأمر الكويل. لو الإشارة واقفة، مفيش آر بي إم، ومفيش أمر بخاخ ولا كويل — وده بيخلي البخاخ والكويل يبانوا «ساكتين» وهما سليمين.', pins:['أمر الكويل','أمر البخاخ','إشارة الكرنك'], part:null},
     strap:   {name:'شريط الأرضي', what:'وصلة أرضي بين طرف الطرمبة السالب والشاسيه. لازم مقاومته قريبة من الصفر. لو بقت عالية، الجهد بيقع عليه والطرمبة بتاخد جزء صغير من الكهربا.', pins:['أرضي الطرمبة','GND'], part:'strap'}
   };
   let pickedComp = null;
@@ -672,11 +809,17 @@
   document.querySelectorAll('.comp').forEach(e=>e.addEventListener('click', ()=> showComp(e.dataset.comp)));
 
   // ---------- break-out box ----------
-  const BOB_PINS = [
+  const BOB_PINS_PUMP = [
     {key:'ECU_CMD', label:'أمر الطرمبة 86'},
     {key:'ECU_GND', label:'أرضي الكنترول 85'},
     {key:'ECU_FEED', label:'تغذية الطرمبة 87'}
   ];
+  const BOB_PINS_IGN = [
+    {key:'ECU_IG',  label:'أمر الكويل'},
+    {key:'ECU_INJ', label:'أمر البخاخ'},
+    {key:'ECU_CKP', label:'إشارة الكرنك'}
+  ];
+  const bobPins = () => state.scenario === 'ckp' ? BOB_PINS_IGN : BOB_PINS_PUMP;
   state.bob = false;
 
   function paintBob(){
@@ -688,7 +831,7 @@
       ? 'مركّب — دوس على أي طرف تحط عليه الطرف المختار'
       : 'مش مركّب — أطراف الكنترول مش متاحة للقياس';
     if (!state.bob) return;
-    box.innerHTML = BOB_PINS.map(b=>{
+    box.innerHTML = bobPins().map(b=>{
       const cls = state.red===b.key ? ' hot' : (state.black===b.key ? ' cold' : '');
       return '<button class="bobpin'+cls+'" data-bob="'+b.key+'" type="button">'+b.label+'</button>';
     }).join('');
@@ -715,9 +858,40 @@
     const ph = (t * f) % 1;
     return (pin === 'STRAP' || pin === 'P-') ? -amp * (1 - 2*ph) : amp * (1 - 2*ph);
   }
+  function ckpSignal(pin, t){
+    const v = voltages();
+    const running = state.ckpOk;
+    const rpm = running ? (state.started ? 820 : 200) : 0;   // cranking 200 rpm
+    if (pin === 'CKP_SIG' || pin === 'ECU_CKP'){
+      if (!rpm) return 5.0;                                   // pull-up, no switching
+      const f = rpm / 60 * 36;                                // 36-1 wheel
+      const ph = (t * f) % 1;
+      return ph < 0.5 ? 5.0 : 0.35;
+    }
+    if (pin === 'INJ_N' || pin === 'ECU_INJ'){
+      if (!rpm) return v.INJ_N;                               // driver silent
+      const per = 60 / rpm;                                   // one event per revolution
+      const ph = (t / per) % 1;
+      return ph < (0.004 / per) ? 0.6 : 12.4;
+    }
+    if (pin === 'COIL_N' || pin === 'ECU_IG'){
+      if (!rpm) return v.COIL_N;                              // driver silent
+      const per = 60 / rpm, dwell = 0.003 / per;
+      const ph = (t / per) % 1;
+      if (ph < dwell) return 0.6;                             // dwell
+      if (ph < dwell + 0.002 / per) return 55;                // flyback spike
+      return 12.4;
+    }
+    return null;
+  }
   function sample(pin, t){
     if (!pin) return null;
     const base = voltages()[pin] ?? 0;
+    if (state.scenario === 'ckp'){
+      const s = ckpSignal(pin, t);
+      if (s === null) return sc.ac ? 0 : base;
+      return sc.ac ? s - base : s;
+    }
     return (sc.ac ? 0 : base) + ripple(pin, t);
   }
 
