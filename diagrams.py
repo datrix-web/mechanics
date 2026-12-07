@@ -642,3 +642,105 @@ DIAGRAMS["sensor_3wire"] = sensor_3wire()
 DIAGRAMS["ignition_coil"] = ignition_coil()
 DIAGRAMS["meter_modes"] = meter_modes()
 DIAGRAMS["smart_charge"] = smart_charge()
+
+
+# ---------- 14. lighting circuit ----------
+def light_circuit():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 460" role="img" aria-label="دايرة إنارة: فيوز ومفتاح ولمبة وأرضي، وسقوط الفولت على التغذية" style="direction:ltr">', defs("lc")]
+    # battery
+    o.append('<rect x="30" y="200" width="150" height="88" rx="10" class="box"/>')
+    o.append(txt(105, 234, "بطارية", cls="svg-lbl"))
+    o.append(txt(105, 256, "12 فولت", cls="svg-sm"))
+    o.append('<circle cx="48" cy="200" r="5" fill="#ffb648"/>')
+    o.append('<circle cx="162" cy="200" r="5" fill="rgba(120,180,255,.8)"/>')
+    o.append(txt(38, 192, "+", cls="svg-sm", anchor="end"))
+    o.append(txt(176, 192, "−", cls="svg-sm", anchor="start"))
+    # negative strap to the body
+    o.append('<path d="M162 200 V240 H210 V330" class="ln" stroke-width="3"/>')
+    # chassis
+    o.append('<rect x="30" y="330" width="840" height="14" rx="6" fill="rgba(120,180,255,.10)" stroke="rgba(120,180,255,.35)"/>')
+    o.append(txt(50, 372, "جسم العربية — الأرضي المشترك", cls="svg-sm", anchor="start"))
+    # feed: fuse then switch then lamp
+    o.append('<path d="M48 200 V150 H240" class="ln-w" stroke-width="5"/>')
+    o.append('<rect x="240" y="128" width="110" height="44" rx="8" class="box-w"/>')
+    o.append(txt(295, 156, "فيوز 15 أمبير", cls="svg-sm"))
+    o.append('<path d="M350 150 H430" class="ln-w" stroke-width="4"/>')
+    o.append('<rect x="430" y="128" width="120" height="44" rx="8" class="box-a"/>')
+    o.append(txt(490, 156, "مفتاح", cls="svg-lbl"))
+    o.append('<path d="M550 150 H670" class="ln-w" stroke-width="4"/>')
+    # lamp
+    o.append('<circle cx="700" cy="150" r="26" fill="rgba(255,182,72,.14)" stroke="#ffb648" stroke-width="2"/>')
+    o.append('<path d="M682 132 L718 168" stroke="#ffb648" stroke-width="2"/>')
+    o.append('<path d="M718 132 L682 168" stroke="#ffb648" stroke-width="2"/>')
+    o.append('<path d="M700 176 V272" class="ln"/>')
+    o.append('<path d="M676 274 H724" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M684 284 H716" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append('<path d="M692 294 H708" stroke="#8ea4c1" stroke-width="3"/>')
+    o.append(txt(760, 150, "اللمبة", cls="svg-sm", anchor="start"))
+    # voltage drop across the feed, probes at both ends of the same wire
+    o.append('<circle cx="390" cy="150" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append('<circle cx="620" cy="150" r="7" fill="rgba(53,217,155,.25)" stroke="#35d99b" stroke-width="2"/>')
+    o.append('<circle cx="505" cy="236" r="28" fill="#08101b" stroke="#19c6ff" stroke-width="2"/>')
+    o.append(txt(505, 244, "V", cls="svg-lbl", size="16"))
+    o.append('<path d="M390 157 V210 H479" class="ln-a" stroke-dasharray="6 5"/>')
+    o.append('<path d="M620 157 V210 H531" class="ln-a" stroke-dasharray="6 5"/>')
+    o.append(txt(505, 288, "سقوط الفولت على السلك", cls="svg-sm"))
+    # readings
+    o.append('<rect x="330" y="358" width="290" height="42" rx="10" class="box-g"/>')
+    o.append(txt(475, 384, "أقل من 0.5 فولت = السلك والوصلة سليمين", cls="svg-sm"))
+    o.append('<rect x="330" y="406" width="290" height="42" rx="10" class="box-w"/>')
+    o.append(txt(475, 432, "أكتر = سلك رفيع أو طرف مسموم أو أرضي مصدّي", cls="svg-sm"))
+    o.append(txt(30, 474, "لمبة مش نوّرة: الفيوز بالاستمرارية أولًا، وبعدها المفتاح، وبعدها سقوط الفولت على التغذية (أقل من 0.5) وعلى الأرضي (أقل من 0.2). اللمبة آخر حاجة تشك فيها.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---------- 15. parasitic draw ----------
+def parasitic_draw():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 30 {W} 460" role="img" aria-label="قياس التيار السارق: أفوميتر في التوالي على الكابل السالب بعد ما الوحدات تنام" style="direction:ltr">', defs("pd")]
+    # battery
+    o.append('<rect x="700" y="100" width="160" height="96" rx="10" class="box"/>')
+    o.append(txt(780, 136, "بطارية", cls="svg-lbl"))
+    o.append(txt(780, 158, "60 أمبير/ساعة", cls="svg-sm"))
+    o.append('<circle cx="718" cy="100" r="5" fill="#ffb648"/>')
+    o.append('<circle cx="842" cy="196" r="5" fill="rgba(120,180,255,.8)"/>')
+    o.append(txt(708, 92, "+", cls="svg-sm", anchor="end"))
+    o.append(txt(856, 200, "−", cls="svg-sm", anchor="start"))
+    # B+ bus feeding the loads, each through its own fuse
+    o.append('<path d="M718 100 V60 H250 V334" class="ln-w" stroke-width="4"/>')
+    o.append(txt(430, 50, "خط +12 دايم (على الفيوزات)", cls="svg-sm"))
+    loads = [("وحدة صوت / شاشة", 110, "فيوز 15"), ("لمبة الشنطة", 210, "فيوز 7.5"), ("كاميرا أو جهاز تتبع", 310, "فيوز 5")]
+    for name, y, fuse in loads:
+        o.append(f'<path d="M250 {y+24} H320" class="ln-w" stroke-width="3"/>')
+        o.append(f'<rect x="320" y="{y}" width="86" height="48" rx="6" class="box-w"/>')
+        o.append(txt(363, y + 29, fuse, cls="svg-sm"))
+        o.append(f'<path d="M406 {y+24} H470" class="ln-w" stroke-width="3"/>')
+        o.append(f'<rect x="470" y="{y}" width="170" height="48" rx="6" class="box"/>')
+        o.append(txt(555, y + 29, name, cls="svg-sm"))
+        o.append(f'<path d="M640 {y+24} H660" class="ln"/>')
+    # earth bus to the body
+    o.append('<path d="M660 134 V392" class="ln"/>')
+    o.append('<rect x="380" y="392" width="500" height="14" rx="6" fill="rgba(120,180,255,.10)" stroke="rgba(120,180,255,.35)"/>')
+    o.append(txt(600, 430, "جسم العربية", cls="svg-sm", anchor="start"))
+    # ammeter in series in the negative cable
+    o.append('<path d="M842 196 V240 H808" class="ln-w" stroke-width="4"/>')
+    o.append('<circle cx="780" cy="240" r="28" fill="#08101b" stroke="#19c6ff" stroke-width="2"/>')
+    o.append(txt(780, 247, "A", cls="svg-lbl", size="16"))
+    o.append('<path d="M752 240 H720 V392" class="ln-w" stroke-width="4"/>')
+    o.append(txt(780, 292, "أفوميتر على 10 أمبير — في التوالي", cls="svg-sm"))
+    # readings
+    o.append('<rect x="30" y="110" width="190" height="58" rx="10" class="box-g"/>')
+    o.append(txt(125, 134, "20–50 مللي أمبير", cls="svg-sm"))
+    o.append(txt(125, 156, "بعد 30–60 دقيقة = سليم", cls="svg-sm"))
+    o.append('<rect x="30" y="182" width="190" height="58" rx="10" class="box-w"/>')
+    o.append(txt(125, 206, "أكتر من 50 مللي أمبير", cls="svg-sm"))
+    o.append(txt(125, 228, "فيه دايرة مش بتنام", cls="svg-sm"))
+    o.append(txt(30, 474, "القياس بعد ما الوحدات تنام. اشيل فيوز فيوز والفيوز اللي ينزل معاه الرقم هو الدايرة المسؤولة — ومتفتحش باب وإنت على وضع الأمبير.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+DIAGRAMS["light_circuit"] = light_circuit()
+DIAGRAMS["parasitic_draw"] = parasitic_draw()
