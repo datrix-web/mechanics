@@ -583,3 +583,17 @@ DEEP["dealer-tools"] = [
  ]),
  ("warn", "قبل أي برمجة", "اسأل: هل فيه نسخة أصلية محفوظة؟ وهل البطارية مشحونة وشاحن مثبت؟ وهل الوظيفة دي ليها دعم لموديل العربية بالتحديد؟ تلات أسئلة بتوفر موديولات محروقة."),
 ]
+
+
+def _insert_after_table(key, block):
+    lst = DEEP.setdefault(key, [])
+    for i, b in enumerate(lst):
+        if b[0] == "table":
+            lst.insert(i + 1, block)
+            return
+    lst.append(block)
+
+
+_insert_after_table("turbo", ("svg", "turbo_path", """ + repr(CAP_T) + """))
+_insert_after_table("no-start", ("svg", "no_start", """ + repr(CAP_N) + """))
+_insert_after_table("fuel-injection", ("svg", "fuel_path", """ + repr(CAP_F) + """))

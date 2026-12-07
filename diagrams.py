@@ -887,6 +887,109 @@ def ecu_loop():
     return "".join(o)
 
 
+# ---------- 20. turbo path ----------
+def turbo_path():
+    W, H = 900, 450
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="مسار الهوا والعادم في محرك تيربو" style="direction:ltr">', defs("tb")]
+    A = 'url(#artb)'
+    o.append('<rect x="20" y="45" width="120" height="66" rx="8" class="box"/>')
+    o.append(txt(80, 78, "فلتر هوا", cls="svg-sm"))
+    o.append(f'<path d="M140 78 H196" class="ln-a" stroke-width="3" marker-end="{A}"/>')
+    o.append('<circle cx="240" cy="78" r="36" fill="#08101b" stroke="#19c6ff" stroke-width="3"/>')
+    o.append(txt(240, 74, "ضاغط", cls="svg-sm"))
+    o.append(txt(240, 92, "compressor", cls="svg-sm", size="9"))
+    o.append(f'<path d="M276 78 H340" class="ln-a" stroke-width="3" marker-end="{A}"/>')
+    o.append('<rect x="340" y="45" width="170" height="66" rx="8" class="box"/>')
+    o.append(txt(425, 72, "إنتركولر", cls="svg-sm"))
+    o.append(txt(425, 94, "بيبرّد الهوا المضغوط", cls="svg-sm", size="10"))
+    o.append(f'<path d="M510 78 H560" class="ln-a" stroke-width="3" marker-end="{A}"/>')
+    o.append('<rect x="560" y="45" width="120" height="66" rx="8" class="box"/>')
+    o.append(txt(620, 72, "بوابة", cls="svg-sm"))
+    o.append(txt(620, 92, "throttle", cls="svg-sm", size="9"))
+    o.append(f'<path d="M680 78 H730" class="ln-a" stroke-width="3" marker-end="{A}"/>')
+    o.append('<rect x="730" y="25" width="150" height="120" rx="10" class="box-a"/>')
+    o.append(txt(805, 78, "المحرك", cls="svg-lbl"))
+    o.append(txt(805, 102, "أسطوانات", cls="svg-sm"))
+    o.append('<path d="M805 145 V300 H282" stroke="#ffb648" stroke-width="3" fill="none" marker-end="url(#awtb)"/>')
+    o.append('<circle cx="240" cy="300" r="36" fill="#08101b" stroke="#ffb648" stroke-width="3"/>')
+    o.append(txt(240, 296, "توربين", cls="svg-sm"))
+    o.append(txt(240, 314, "turbine", cls="svg-sm", size="9"))
+    o.append('<path d="M204 300 H150" stroke="#ffb648" stroke-width="3" fill="none" marker-end="url(#awtb)"/>')
+    o.append('<rect x="20" y="267" width="130" height="66" rx="8" class="box"/>')
+    o.append(txt(85, 294, "الشكمان", cls="svg-sm"))
+    o.append(txt(85, 314, "عادم خارج", cls="svg-sm", size="10"))
+    o.append('<path d="M240 114 V264" stroke="#5b7a9e" stroke-width="3" stroke-dasharray="7 6" fill="none"/>')
+    o.append(txt(252, 196, "عمود واحد", cls="svg-sm", anchor="start"))
+    o.append(txt(430, 186, "الهوا بيدخل من فوق", cls="svg-sm", size="10"))
+    o.append(txt(430, 204, "والعادم بيرجع من تحت", cls="svg-sm", size="10"))
+    o.append('<rect x="20" y="368" width="420" height="54" rx="10" class="box-g"/>')
+    o.append(txt(230, 400, "هوا أكتر + بنزين أكتر = عزم أكتر", cls="svg-sm"))
+    o.append('<rect x="460" y="368" width="420" height="54" rx="10" class="box-w"/>')
+    o.append(txt(670, 390, "الضغط الزايد بيتحدد ببوابة العادم", cls="svg-sm"))
+    o.append(txt(670, 410, "(wastegate) أو فان متغير", cls="svg-sm"))
+    o.append(txt(20, 444, "العادم هو اللي بيلف التوربين، والتوربين على نفس عمود الضاغط — مفيش سير ولا موتور كهربا.", cls="svg-sm", anchor="start"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---------- 21. no start: three pillars ----------
+def no_start():
+    W, H = 900, 380
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="أركان التشغيل التلاتة: شرارة ووقود وضغط" style="direction:ltr">', defs("ns")]
+    cols = [("شرارة · Spark", ["افصل الكويل وحط بوجيه", "على جسم معدني نضيف", "لازم شرارة زرقا قوية", "صفرا أو ضعيفة = كويل/بوجيه", "مفيش خالص = إشارة أو كويل"]),
+            ("وقود · Fuel", ["رشّة سبراي في المنيفولد", "دارت ثواني ووقفت = بنزين", "اسمع الطرمبة عند الكونتاكت", "قيس الضغط على الريل", "ضغط واطي = طرمبة أو فلتر"]),
+            ("ضغط · Compression", ["قيس الانضغاط على البارد", "10–14 بار للبنزين", "أقل من 8 = شنبر أو صمامات", "فرق كبير بين أسطوانتين = توقيت", "قيس كل الأسطوانات مش واحدة"])]
+    for i, (title, lines) in enumerate(cols):
+        x = 30 + i * 290
+        o.append(f'<rect x="{x}" y="24" width="260" height="52" rx="10" class="box-a"/>')
+        o.append(txt(x + 130, 56, title, cls="svg-lbl"))
+        o.append(f'<rect x="{x}" y="84" width="260" height="206" rx="10" class="box"/>')
+        for j, ln in enumerate(lines):
+            o.append(txt(x + 130, 118 + j * 32, ln, cls="svg-sm"))
+    o.append('<rect x="20" y="302" width="860" height="62" rx="10" class="box-w"/>')
+    o.append(txt(450, 326, "التلاتة موجودين وبرضه مش بتدور؟", cls="svg-sm"))
+    o.append(txt(450, 350, "دوّر على التوقيت وإشارة الكرنك/الكام — من غيرها الكمبيوتر مش بيرش بنزين ولا بيشعل", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+# ---------- 22. fuel path ----------
+def fuel_path():
+    W, H = 900, 470
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="مسار البنزين من التانك للبخاخ" style="direction:ltr">', defs("fp")]
+    A = 'url(#arfp)'
+    o.append('<rect x="20" y="70" width="170" height="110" rx="10" class="box"/>')
+    o.append(txt(105, 96, "التانك", cls="svg-sm"))
+    o.append('<circle cx="105" cy="142" r="26" fill="#08101b" stroke="#19c6ff" stroke-width="3"/>')
+    o.append(txt(105, 147, "طرمبة", cls="svg-sm", size="10"))
+    o.append(f'<path d="M190 140 H250" stroke="#19c6ff" stroke-width="3" fill="none" marker-end="{A}"/>')
+    o.append('<rect x="250" y="108" width="150" height="64" rx="8" class="box"/>')
+    o.append(txt(325, 136, "فلتر بنزين", cls="svg-sm"))
+    o.append(txt(325, 158, "بيحجز الصدأ والمية", cls="svg-sm", size="10"))
+    o.append(f'<path d="M400 140 H450" stroke="#19c6ff" stroke-width="3" fill="none" marker-end="{A}"/>')
+    o.append('<rect x="450" y="100" width="190" height="80" rx="10" class="box-a"/>')
+    o.append(txt(545, 132, "الريل · Rail", cls="svg-lbl"))
+    o.append(txt(545, 156, "ضغط ثابت", cls="svg-sm"))
+    for x in (480, 530, 580, 630):
+        o.append(f'<rect x="{x-8}" y="180" width="16" height="30" rx="3" fill="#12202f" stroke="#19c6ff" stroke-width="2"/>')
+        for dx, dy in ((-7, 16), (0, 20), (7, 16)):
+            o.append(f'<line x1="{x}" y1="210" x2="{x+dx}" y2="{210+dy}" stroke="#ffb648" stroke-width="2"/>')
+    o.append('<rect x="440" y="236" width="230" height="90" rx="10" class="box"/>')
+    o.append(txt(555, 268, "المحرك · منافذ السحب", cls="svg-sm"))
+    o.append(txt(555, 292, "البخاخ بيرشّ قدام صمام السحب", cls="svg-sm", size="10"))
+    o.append('<path d="M640 140 H780 V350 H105 V182" stroke="#5b7a9e" stroke-width="2.5" stroke-dasharray="7 6" fill="none"/>')
+    o.append(txt(690, 338, "خط رجوع للتانك (الأنظمة القديمة)", cls="svg-sm", anchor="end"))
+    o.append('<rect x="20" y="392" width="420" height="58" rx="10" class="box-g"/>')
+    o.append(txt(230, 414, "ضغط الريل ثابت = الكمية بتتحدد بمدة", cls="svg-sm"))
+    o.append(txt(230, 434, "فتح البخاخ (2–15 مللي ثانية)", cls="svg-sm"))
+    o.append('<rect x="460" y="392" width="420" height="58" rx="10" class="box-w"/>')
+    o.append(txt(670, 414, "البخاخ المباشر GDI: الضغط 40–200 بار", cls="svg-sm"))
+    o.append(txt(670, 434, "والبخاخ جوه الأسطوانة مش في المنيفولد", cls="svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+
+
 # ---------- 19. CAN bus ----------
 def can_bus():
     W, H = 900, 470
@@ -930,5 +1033,8 @@ def can_bus():
     return "".join(o)
 
 
+DIAGRAMS["turbo_path"] = turbo_path()
+DIAGRAMS["no_start"] = no_start()
+DIAGRAMS["fuel_path"] = fuel_path()
 DIAGRAMS["ecu_loop"] = ecu_loop()
 DIAGRAMS["can_bus"] = can_bus()
