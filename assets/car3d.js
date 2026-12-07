@@ -560,14 +560,19 @@ export function buildCar(spec, mats){
     bevelSegments:3, steps:1, curveSegments:16
   });
   bodyGeo.translate(0, 0, -shellDepth/2);
+  // tumblehome (the greenhouse leans in above the shoulder) and plan taper (the nose and tail are
+  // narrower than the middle) are what stop the body reading as a slab
+  const tumble = (y) => {
+    const ky = Math.min(1, Math.max(0, (y - belt*0.80) / Math.max(0.01, roof - belt*0.80)));
+    return 1 - 0.20*ky;
+  };
+  const planTaper = (x) => 1 - 0.17*Math.pow(Math.min(1, Math.abs(x)/halfL), 2.2);
+  const halfWAt = (x, y) => lerpKeys(widthKeys, (x + halfL)/L) * tumble(y) * planTaper(x);
   {
     const p = bodyGeo.attributes.position;
     for (let i=0;i<p.count;i++){
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const ky = Math.min(1, Math.max(0, (y - belt*0.82) / Math.max(0.01, roof - belt*0.82)));
-      const kx = Math.min(1, Math.abs(x)/halfL);
-      const f = (1 - 0.12*ky) * (1 - 0.06*Math.pow(kx, 2.4));
-      p.setZ(i, z*f);
+      p.setZ(i, z * tumble(y) * planTaper(x));
     }
     bodyGeo.computeVertexNormals();
   }
@@ -650,15 +655,18 @@ export function buildCar(spec, mats){
   const doors = new THREE.Group();
   const dH = belt-y0-0.08;
   const xd0 = -halfL + (c0+0.06*(c1-c0))*L, xd1 = -halfL + (c1-0.05*(c1-c0))*L;
+  const seamZ = (x, y) => halfWAt(x, y) * 0.998;   // the seam is on the skin, not beside it
   [-1,1].forEach(s2=>{
-    // seam lines
-    doors.add(box(0.012, dH, 0.012, mats.paintDark, xd0, y0+0.05+dH/2, s2*(halfW*0.985)));
-    doors.add(box(0.012, dH, 0.012, mats.paintDark, (xd0+xd1)/2, y0+0.05+dH/2, s2*(halfW*0.985)));
-    doors.add(box(0.012, dH, 0.012, mats.paintDark, xd1, y0+0.05+dH/2, s2*(halfW*0.985)));
-    doors.add(box(0.14,0.026,0.018, mats.chrome, xd0+(xd1-xd0)*0.34, belt-0.11, s2*(halfW*0.99)));
-    doors.add(box(0.14,0.026,0.018, mats.chrome, xd0+(xd1-xd0)*0.84, belt-0.11, s2*(halfW*0.99)));
-    // mirror
-    doors.add(box(0.09,0.055,0.05, mats.paintDark, xa+0.10, belt-0.02, s2*(cabW+0.085)));
+    const zA = seamZ(xd0, y0+0.05+dH/2), zB = seamZ((xd0+xd1)/2, y0+0.05+dH/2), zC = seamZ(xd1, y0+0.05+dH/2);
+    doors.add(box(0.012, dH, 0.012, mats.paintDark, xd0, y0+0.05+dH/2, s2*zA));
+    doors.add(box(0.012, dH, 0.012, mats.paintDark, (xd0+xd1)/2, y0+0.05+dH/2, s2*zB));
+    doors.add(box(0.012, dH, 0.012, mats.paintDark, xd1, y0+0.05+dH/2, s2*zC));
+    const hx1 = xd0+(xd1-xd0)*0.34, hx2 = xd0+(xd1-xd0)*0.84, hy = belt-0.11;
+    doors.add(box(0.14,0.026,0.016, mats.chrome, hx1, hy, s2*seamZ(hx1, hy)*1.004));
+    doors.add(box(0.14,0.026,0.016, mats.chrome, hx2, hy, s2*seamZ(hx2, hy)*1.004));
+    const mx = xa + 0.06, my = belt - 0.01, mz = seamZ(mx, my);
+    doors.add(box(0.035,0.030,0.075, mats.paintDark, mx, my, s2*(mz+0.035)));
+    doors.add(box(0.075,0.055,0.045, mats.paintDark, mx, my+0.01, s2*(mz+0.085)));
   });
   addPart('doors', doors, [0,0,1.7]);
 
