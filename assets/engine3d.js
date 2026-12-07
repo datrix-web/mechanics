@@ -10,12 +10,12 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const M = {
-  iron:   new THREE.MeshPhysicalMaterial({ color: 0x4b5661, metalness: 0.85, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
-  alu:    new THREE.MeshPhysicalMaterial({ color: 0x9aa6b2, metalness: 1.0, roughness: 0.32, clearcoat: 0.4, clearcoatRoughness: 0.35 }),
-  aluCast:new THREE.MeshPhysicalMaterial({ color: 0x8b96a3, metalness: 0.95, roughness: 0.52 }),
-  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb8c2cc, metalness: 1.0, roughness: 0.18, clearcoat: 0.6 }),
+  iron:   new THREE.MeshPhysicalMaterial({ color: 0x4b5661, metalness: 0.88, roughness: 0.58, roughnessMap: BRUSH, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
+  alu:    new THREE.MeshPhysicalMaterial({ color: 0x9aa6b2, metalness: 1.0, roughness: 0.34, roughnessMap: BRUSH, anisotropy: 0.85, anisotropyRotation: 0, clearcoat: 0.4, clearcoatRoughness: 0.35 }),
+  aluCast:new THREE.MeshPhysicalMaterial({ color: 0x8b96a3, metalness: 0.95, roughness: 0.55, roughnessMap: BRUSH, anisotropy: 0.5 }),
+  steel:  new THREE.MeshPhysicalMaterial({ color: 0xb8c2cc, metalness: 1.0, roughness: 0.2, roughnessMap: BRUSH, anisotropy: 0.9, clearcoat: 0.6 }),
   chrome: new THREE.MeshPhysicalMaterial({ color: 0xd8dee6, metalness: 1.0, roughness: 0.08 }),
-  piston: new THREE.MeshPhysicalMaterial({ color: 0xc6ccd4, metalness: 1.0, roughness: 0.24 }),
+  piston: new THREE.MeshPhysicalMaterial({ color: 0xc6ccd4, metalness: 1.0, roughness: 0.26, roughnessMap: BRUSH, anisotropy: 0.7 }),
   ring:   new THREE.MeshPhysicalMaterial({ color: 0x2b3038, metalness: 1.0, roughness: 0.3 }),
   copper: new THREE.MeshPhysicalMaterial({ color: 0xb87333, metalness: 1.0, roughness: 0.28 }),
   bolt:   new THREE.MeshPhysicalMaterial({ color: 0x6d7883, metalness: 1.0, roughness: 0.35 }),
@@ -26,6 +26,25 @@ const M = {
   oil:    new THREE.MeshStandardMaterial({ color: 0x8a6b2f, metalness: 0.1, roughness: 0.2, transparent: true, opacity: 0.55 }),
 };
 
+// procedural brushed-metal streaks: no external texture needed
+function brushedTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) {
+    const y = Math.random() * 512, x = Math.random() * 512, w = 12 + Math.random() * 90;
+    const v = 110 + Math.random() * 60;
+    g.strokeStyle = `rgba(${v},${v},${v},${0.05 + Math.random() * 0.12})`;
+    g.lineWidth = 0.6 + Math.random() * 1.2;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y + (Math.random() - 0.5) * 1.5); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 3);
+  return t;
+}
+const BRUSH = brushedTexture();
 const BORE = 3.95, SPACING = 9.2, PIN_Y = -9.0, DECK = 11.0;
 const X = [-13.8, -4.6, 4.6, 13.8];          // bore centres
 const PHASE = [0, Math.PI, Math.PI, 0];      // crank throw phase per cylinder (1-3-4-2)
@@ -208,6 +227,10 @@ export function buildEngine(root) {
       add(root, cyl(1.1, 6.0), M.steel, [X[i], DECK + 5.3, s * 4.2], { id: 'port' + i + s, ar: 'مجرى ' + (s < 0 ? 'سحب' : 'عادم') + ' أسطوانة ' + (i + 1), en: 'Port', explode: [0, 17, 0], group: 'head' });
     }
   }
+  for (let i = 0; i < 4; i++) {                    // combustion chambers under the head
+    add(root, new THREE.SphereGeometry(3.6, 28, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.iron,
+      [X[i], DECK + 1.7, 0], { id: 'chamber' + i, ar: 'غرفة الاحتراق ' + (i + 1), en: 'Combustion chamber ' + (i + 1), explode: [0, 16, 0], group: 'head' });
+  }
   const headSeq = [2, 3, 1, 4, 0, 5, 7, 6];
   let hs = 0;
   for (let i = 0; i < 4; i++) {
@@ -226,10 +249,22 @@ export function buildEngine(root) {
       add(root, new THREE.ConeGeometry(1.35, 1.2, 24), M.chrome, [X[i], DECK + 0.7, z], { rot: [Math.PI, 0, 0], id: 'vhead' + i + s, ar: 'قرص الصمام ' + (s < 0 ? 'سحب' : 'عادم'), en: 'Valve head', explode: [0, 18, 0], group: 'valvetrain' });
       add(root, helix(1.0, 3.6, 6), M.steel, [X[i], DECK + 5.6, z], { id: 'spring' + i + s, ar: 'سوستة صمام', en: 'Valve spring', explode: [0, 20, 0], group: 'valvetrain', torque: 'شد السوستة: 25 N·m على الترتيب المتقاطع' });
       add(root, cyl(1.2, 0.5), M.steel, [X[i], DECK + 7.5, z], { id: 'ret' + i + s, ar: 'طبق السوستة', en: 'Retainer', explode: [0, 21, 0], group: 'valvetrain' });
+      add(root, cyl(0.62, 2.6), M.aluCast, [X[i], DECK + 3.9, z], { id: 'guide' + i + s, ar: 'دليل الصمام', en: 'Valve guide', explode: [0, 19, 0], group: 'valvetrain' });
+      add(root, cyl(1.15, 0.3), M.steel, [X[i], DECK + 4.4, z], { id: 'seat' + i + s, ar: 'قاعدة السوستة', en: 'Spring seat', explode: [0, 20, 0], group: 'valvetrain' });
+      for (const kk of [-0.35, 0.35]) {
+        add(root, new THREE.ConeGeometry(0.3, 0.7, 10), M.steel, [X[i] + kk, DECK + 7.9, z], { id: 'keeper' + i + s + kk, ar: 'نصف كلبش الصمام', en: 'Valve keeper', explode: [0, 21, 0], group: 'valvetrain' });
+      }
       add(root, cyl(1.25, 1.6), M.steel, [X[i], DECK + 8.6, z], { id: 'bucket' + i + s, ar: 'كباس التكيه', en: 'Bucket tappet', explode: [0, 22, 0], group: 'valvetrain', torque: 'خلوص الصمام: 0.20 سحب / 0.25 عادم (بمقاسات)' });
     }
   }
-  for (const s of [-1, 1]) {
+  for (const s of [-1, 1]) {                       // cam bearing caps and their bolts
+    for (let i = 0; i < 5; i++) {
+      const cx = -16 + i * 8;
+      add(root, box(2.6, 2.2, 4.2), M.aluCast, [cx, DECK + 9.4, s * 2.4], { id: 'camcap' + s + i, ar: 'كرسي الكامات', en: 'Cam bearing cap', explode: [0, 23, s * 3], group: 'valvetrain', torque: 'مسامير كرسي الكامات: 20 N·m' });
+      for (const d of [-1, 1]) {
+        bolt(root, [cx + d * 1.0, DECK + 10.7, s * 2.4], 'y', { id: 'camcapbolt' + s + i + d, ar: 'مسمار كرسي كامات', torque: '20 N·m', seq: i + 1, r: 0.4, len: 1.0, step: 6 });
+      }
+    }
     add(root, cyl(1.15, 36), M.steel, [0, DECK + 9.4, s * 2.4], { rot: [0, 0, Math.PI / 2], id: 'cam' + s, ar: 'عمود كامات ' + (s < 0 ? 'سحب' : 'عادم'), en: 'Camshaft', explode: [0, 24, s * 3], group: 'valvetrain', torque: 'مسامير الكامات: 20 N·m' });
     X.forEach((x, i) => {
       for (const d of [-1, 1]) {
@@ -464,7 +499,7 @@ export function mount(host) {
       const e = m.userData.explode;
       let d;
       if (m.userData.group === 'fastener') {
-        d = v.set(0, 1, 0).applyQuaternion(m.userData.home).multiplyScalar(5.5 * f);
+        d = v.set(0, 1, 0).applyQuaternion(m.userData.home).multiplyScalar(1.7 * f);
       } else {
         // one direction and one travel distance per assembly step, so the teardown
         // spreads into a readable exploded diagram instead of a stack
@@ -530,6 +565,27 @@ export function mount(host) {
       shown++;
     }
   }
+  let walking = false;
+  async function walkTorque() {
+    if (walking) return;
+    // the step that is currently being rebuilt: the highest one still fully out
+    const step = Math.max(0, MAXSTEP - Math.ceil(k) + 1);
+    const list = FASTENERS.filter((b) => b.userData.step === step).sort((a, b) => a.userData.seq - b.userData.seq);
+    if (!list.length) { stepLbl.textContent = 'مفيش مسامير في الخطوة دي'; return; }
+    walking = true;
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      const bx = new THREE.Box3().setFromObject(b);
+      const sz = bx.getSize(new THREE.Vector3()), c2 = bx.getCenter(new THREE.Vector3());
+      hl.scale.set(sz.x + 1.2, sz.y + 1.2, sz.z + 1.2); hl.position.copy(c2); hl.visible = true;
+      glow.scale.copy(hl.scale).multiplyScalar(1.1); glow.position.copy(c2); glow.visible = true;
+      stepLbl.textContent = `اربط بالترتيب: مسمار ${i + 1} من ${list.length} · ${b.userData.ar} · ${b.userData.torque}`;
+      await new Promise((r) => setTimeout(r, 900));
+    }
+    stepLbl.textContent = 'خلصت ترتيب الربط على الخطوة دي. ركّب الخطوة اللي بعدها.';
+    walking = false;
+  }
+  btn('اربط بالترتيب', walkTorque);
   btn('فك خطوة', () => setK(Math.floor(k + 0.001) + 1));
   btn('ركّب خطوة', () => setK(Math.ceil(k - 0.001) - 1));
   btn('فك تلقائي', () => { playing = true; dir = 1; });
