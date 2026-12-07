@@ -10,6 +10,7 @@ range rather than a maker figure, the page says so.
 FAMILIES = [
     {
         "slug": "inline-4",
+        "imgwhat": "رسم 3D مرخص لمقطع موتور 4 سلندر — مش صورة فوتوغرافية",
         "name": "4 سلندر خط (Inline-4)",
         "img": "i4-cutaway.png",
         "title": "مقطع محرك 4 سلندر خطي",
@@ -34,6 +35,7 @@ FAMILIES = [
     },
     {
         "slug": "inline-6",
+        "imgwhat": "صورة فوتوغرافية أبيض وأسود لموتور 6 سلندر خطي قديم (1932)، الموتور كامل مش مقطع",
         "name": "6 سلندر خط (Inline-6)",
         "img": "i6-adler-1932.jpg",
         "title": "محرك 6 سلندر خطي (أدلر، 1932)",
@@ -58,6 +60,7 @@ FAMILIES = [
     },
     {
         "slug": "v6",
+        "imgwhat": "صورة فوتوغرافية لعرض ليكسوس RX450h الهايبرد، الموتور ظاهر تحت جسم السيارة المقطوع",
         "name": "V6",
         "img": "v6-2gr-fe.jpg",
         "title": "مقطع V6 (تويوتا 2GR-FE)",
@@ -82,6 +85,7 @@ FAMILIES = [
     },
     {
         "slug": "v8",
+        "imgwhat": "صورة فوتوغرافية لموتور V8 معروض على ستاند في معرض، الموتور كامل مش مقطع",
         "name": "V8",
         "img": "v8-mustang.jpg",
         "title": "مقطع V8 (فورد بوس 302)",
@@ -106,6 +110,7 @@ FAMILIES = [
     },
     {
         "slug": "flat-four",
+        "imgwhat": "صورة بديلة: موتور V8 هولدن على ستاند — مش موتور بوكسر",
         "name": "بوكسر 4 سلندر (Flat-4)",
         "img": "v8-holden.jpg",
         "title": "مقطع محرك V8 (بديل مؤقت للبوكسر)",
@@ -131,6 +136,7 @@ FAMILIES = [
     },
     {
         "slug": "flat-six",
+        "imgwhat": "صورة بديلة: موتور ديزل MAN — مش موتور بوكسر",
         "name": "بوكسر 6 سلندر (Flat-6)",
         "img": "v8-man-diesel.jpg",
         "title": "مقطع محرك V8 ديزل (بديل مؤقت للبوكسر 6)",
@@ -156,6 +162,7 @@ FAMILIES = [
     },
     {
         "slug": "common-rail-diesel",
+        "imgwhat": "صورة فوتوغرافية لمقطع موتور نيسان M9R ديزل على ستاند عرض",
         "name": "ديزل كومون ريل (Common-rail)",
         "img": "diesel-nissan-m9r.jpg",
         "title": "محرك ديزل حديث (نيسان M9R)",
@@ -180,6 +187,7 @@ FAMILIES = [
     },
     {
         "slug": "hybrid-drive",
+        "imgwhat": "صورة فوتوغرافية للوحة عرض نظام تويوتا الهايبرد (HSD) بتوضح مسار الكهرباء والبنزين",
         "name": "هايبرد (Hybrid drive)",
         "img": "hybrid-hsd.jpg",
         "title": "منظومة هايبرد تويوتا (Hybrid Synergy Drive)",
@@ -204,6 +212,7 @@ FAMILIES = [
     },
     {
         "slug": "ev-motor",
+        "imgwhat": "صورة فوتوغرافية لموتور كهربائي مجرد على خلفية بيضا",
         "name": "موتور كهربائي (EV motor)",
         "img": "ev-motor-nara.jpg",
         "title": "مقطع موتور كهربائي ومنظومة تحكم لسيارة كهربائية",

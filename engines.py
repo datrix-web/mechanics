@@ -101,7 +101,7 @@ def family_page(f, root="../../"):
 <figure class="fig-photo">
 <img src="{root}assets/engines/{f["img"]}" alt="{esc(f["title"])}">
 {dots}
-<figcaption class="lic">{esc(f["title"])} — الترخيص: {esc(f["lic"])} — المصدر: {esc(f["by"])} — <a href="{esc(f["src"])}" target="_blank" rel="noopener">صفحة الصورة على كومنز</a>. الصورة مرخصة بنفس شروط ترخيصها المذكور، والتعديل الوحيد هو القص وتغيير المقاس.</figcaption>
+<figcaption class="lic"><b>الصورة:</b> {esc(f.get("imgwhat",""))} — {esc(f["title"])} — الترخيص: {esc(f["lic"])} — المصدر: {esc(f["by"])} — <a href="{esc(f["src"])}" target="_blank" rel="noopener">صفحة الصورة على كومنز</a>. الصورة مرخصة بنفس شروط ترخيصها المذكور، والتعديل الوحيد هو القص وتغيير المقاس.</figcaption>
 </figure>
 {hotnote}
 <h2 id="specs">مقاسات العائلة</h2>
