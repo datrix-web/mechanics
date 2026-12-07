@@ -560,7 +560,7 @@ const shellGhost = [];
 function setShellFade(on){
   if (on){
     if (shellGhost.length) return;
-    ['body', 'doors', 'trunk', 'glass'].forEach(key => {
+    ['body', 'roof', 'doors', 'trunk', 'glass', 'interior'].forEach(key => {
       const p = current.parts[key]; if (!p) return;
       p.obj.traverse(o => {
         if (!o.isMesh || !o.material) return;
@@ -570,7 +570,7 @@ function setShellFade(on){
           shellGhost.push([m, m.transparent, m.opacity, m.depthWrite, m.side]);
           m.userData.__ghost = true;
           m.transparent = true;
-          m.opacity = (key === 'glass') ? 0.10 : 0.115;
+          m.opacity = (key === 'interior') ? 0.05 : (key === 'glass' ? 0.10 : 0.115);
           m.depthWrite = false;
           m.side = THREE.DoubleSide;
         });
