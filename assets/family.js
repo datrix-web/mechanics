@@ -176,6 +176,23 @@ export function buildFamily(src, spec, opts = {}){
     node.scale.set(k / sx, k / sy, k / sz);
     node.updateMatrix(); node.updateMatrixWorld(true);
     // consistent rubber and alloys whatever the donor called them
+    // whatever the donor called them, the biggest mesh in a wheel is the tyre and the rest is alloy
+    if (opts.mats){
+      let big = null, bigV = -1;
+      node.traverse(o => {
+        if (!o.isMesh || !o.geometry) return;
+        o.geometry.computeBoundingBox();
+        const d = o.geometry.boundingBox.getSize(new THREE.Vector3());
+        const v = d.x * d.y * d.z;
+        if (v > bigV){ bigV = v; big = o; }
+      });
+      node.traverse(o => {
+        if (!o.isMesh || !o.material) return;
+        if (o === big) o.material = opts.mats.rubber;
+        else if (/disc|brake|caliper/i.test(o.material.name || '')) return;
+        else o.material = opts.mats.rim;
+      });
+    }
     node.traverse(o => {
       if (!o.isMesh || !o.material || !opts.mats) return;
       const n = (o.material.name || '');
