@@ -8,6 +8,9 @@ watch page (macroMarkersListItemRenderer), never estimated. Embeds only, via you
 |---|---|---|---|---|---|
 | brakes | awd4bLKcUIs | How a typical brake system works in a car | Clint Hightower | 7:27 | 0:37 components, 1:52 pads vs shoes, 4:27 lines/fluid/master |
 | suspension-steering | VDA9nu21aKc | Car Suspension Explained | Oliver Pickard | 45:38 | 12:02 springs, 22:37 shock absorbers, 24:21 double wishbone, 33:05 MacPherson |
+| dealer-tools | FXP8zHiEGV8 | إستخدام برنامج كشف أعطال مرسيدس (شرح من برنامج معتمد) | Equipment Engineering | هيثم عامر | — | none (vidwatch fallback) |
+| smart-charging | WxE_nwRzQUM | الدينمو الذكي ( smart alternator ) شرح كامل | Mohammed Alrahmani | — | none (vidwatch fallback) |
+| check-engine | 14OgLnq7Bgc | لمبة فحص المحرك نورت؟ إمتى تقلق وإمتى تمشي عادي | mohamed mahmoud _ محترف ذاتي | — | none (vidwatch fallback) |
 
 Checked and rejected for these two lessons (no chapter markers, so no groundable timestamps):
 X5mUOftPxAc (Bendix), 2JZTUPiKPtc (AMSOIL), 82qBBJ8iwcc, B8pbMwseuvo (AutoZone), Au_SRabG_64,
@@ -152,3 +155,7 @@ Callouts: برمجة وتكيف / قايمة الوظائف / قيم التصح�
 ## Status change (7 December, 07:00)
 
 Mahmoud asked for explanation videos from YouTube instead of our own builds, so every lesson now embeds one verified YouTube video and the six self-built photo videos below are retired: their mp4 files stay in `media/` but no page links them. The licence tables above remain as the record of what was used and how, in case they are ever brought back. The 22 YouTube embeds in use are listed in the table above that section.
+
+Swapped 2026-12-07 (user asked for better Arabic alternatives to the three weak ones): the old ids
+_km5zhYOw08 (English BMW-tools), NmdGxYe5ND8 (English Ford), wu5icNaNLSo (generic dashboard lights) are
+replaced above. Each new id re-checked with oEmbed (title + channel) and confirmed embeddable.
