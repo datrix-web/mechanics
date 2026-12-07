@@ -423,6 +423,17 @@ export function buildFamily(src, spec, opts = {}){
   putB(new THREE.BoxGeometry(0.09, CH * 0.22, 0.09), M_DARK, bayX + CL * 0.17, bayY + CH * 0.04, -WID * 0.31);
   // dipstick
   putB(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 6), M_COPPER, bayX - CL * 0.02, bayY + CH * 0.14, WID * 0.12, 0);
+  // nothing in the bay may stand taller than the closed bonnet: anything that did showed up as a
+  // dark block on the hood, which is the first place the eye lands on the front of the car
+  const bayCeil = bayY + CH * 0.15;
+  bay.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    o.geometry.computeBoundingBox();
+    const bb = o.geometry.boundingBox;
+    if (!bb) return;
+    const top = o.position.y + bb.max.y;
+    if (top > bayCeil) o.position.y -= (top - bayCeil);
+  });
   car.add(bay);
   bay.traverse(o => { o.userData.part = 'engine'; });
   parts.engine = { obj: bay, dir: toRoot([0.55, 0.6, 0]), home: new THREE.Vector3(0, 0, 0) };
