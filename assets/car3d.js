@@ -100,7 +100,7 @@ export function createViewer(canvas) {
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
-  new RGBELoader().load('./vendor/studio.hdr', (hdr) => {
+  new RGBELoader().load('../assets/vendor/studio.hdr', (hdr) => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     scene.environment = pmrem.fromEquirectangular(hdr).texture;
     hdr.dispose();

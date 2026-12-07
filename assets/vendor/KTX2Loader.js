@@ -69,7 +69,7 @@ import {
 	KHR_DF_PRIMARIES_UNSPECIFIED,
 	KHR_DF_PRIMARIES_BT709,
 	KHR_DF_PRIMARIES_DISPLAYP3
-} from '../libs/ktx-parse.module.js';
+} from './ktx-parse.module.js';
 import { ZSTDDecoder } from './zstddec.module.js';
 import { DisplayP3ColorSpace, LinearDisplayP3ColorSpace } from './ColorSpaces.js';
 
