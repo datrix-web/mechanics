@@ -150,14 +150,18 @@ def video_html_for(les, root="../", only_yt=False):
 
 # the part each lesson should open in the 3D viewer, so the lesson lands on its own component
 PART_FOR_LESSON = {
- "engine-parts":"engine", "engine-cycle":"engine", "ignition":"engine", "oil-leaks":"engine",
- "cooling":"radiator", "overheating":"radiator", "fuel-injection":"tank", "turbo":"turbo",
- "transmission":"gearbox", "transmission-faults":"gearbox", "brakes":"brakes",
- "suspension-steering":"susp", "suspension-noise":"susp", "body-electrics":"doors",
- "battery-charging":"battery", "no-start":"battery", "smart-charging":"hybat",
- "ecu":"ecu", "sensors":"ecu", "can-obd":"ecu", "dtc-reading":"ecu", "check-engine":"ecu",
- "live-data":"ecu", "scanners":"ecu", "scanners-guide":"ecu", "remap":"ecu",
- "coding-adaptation":"ecu", "dealer-tools":"ecu", "ac-not-cooling":"interior"
+ # only parts that actually exist in the licensed family bodies: body, hood, trunk, doors, glass,
+ # interior, steering, underbody, brakes and the four wheels. Engine and gearbox are not modelled
+ # (no licence), so engine-bay lessons open the hood that comes off to reach the bay.
+ "engine-parts":"hood", "engine-cycle":"hood", "ignition":"hood", "turbo":"hood",
+ "cooling":"hood", "overheating":"hood", "fuel-injection":"hood", "battery-charging":"hood",
+ "no-start":"hood", "oil-leaks":"underbody", "transmission":"underbody",
+ "transmission-faults":"underbody", "brakes":"brakes", "suspension-steering":"wheel_fl",
+ "suspension-noise":"wheel_fl", "body-electrics":"doors", "smart-charging":"interior",
+ "ecu":"interior", "sensors":"interior", "can-obd":"interior", "dtc-reading":"interior",
+ "check-engine":"interior", "live-data":"interior", "scanners":"interior",
+ "scanners-guide":"interior", "remap":"interior", "coding-adaptation":"interior",
+ "dealer-tools":"interior", "ac-not-cooling":"interior"
 }
 
 def render_lesson(les, idx):
