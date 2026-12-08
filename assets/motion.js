@@ -11,6 +11,25 @@
   }, {rootMargin:'0px 0px -6% 0px', threshold:0.06});
   els.forEach(function(el){ io.observe(el); });
 
+  // safety net: if the observer never fires on this device/browser, nothing below
+  // the hero would ever get .in and the page would look empty. Reveal everything
+  // when no element has been marked after 1.2s, and keep a second guard on load.
+  var revealed = 0;
+  var guard = function(force){
+    revealed = document.querySelectorAll('.reveal.in').length;
+    if (force || revealed === 0) { els.forEach(function(el){ el.classList.add('in'); }); }
+  };
+  setTimeout(function(){ guard(false); }, 1200);
+  window.addEventListener('load', function(){ setTimeout(function(){ guard(false); }, 300); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) guard(false); });
+  // anything already inside the viewport is never waiting for a scroll
+  setTimeout(function(){
+    els.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('in');
+    });
+  }, 60);
+
   var mesh = document.querySelector('.bgfx .mesh');
   if (!mesh) return;
   var ticking = false;
