@@ -357,7 +357,7 @@ def build_product(p):
     <a class="btn ghost" href="../cart.html">روح للسلة وكمّل</a>
     <div class="box" style="margin-top:16px">
       <h2 style="font-size:16px;margin:0 0 8px">التقسيط</h2>
-      <div class="seg" id="seg"><button class="on" data-m="6">٦ شهور</button><button data-m="12">١٢ شهر</button><button data-m="18">١٨ شهر</button></div>
+      <div class="seg" id="seg"><button class="on" data-m="6">6 شهور</button><button data-m="12">12 شهر</button><button data-m="18">18 شهر</button></div>
       <div class="row" style="margin-top:10px"><span>القسط الشهري</span><b id="inst">{round(p['price']/6):,} ج.م</b></div>
       <div class="note" id="instnote">بدون فوايد على ٦ شهور — أول قسط بعد شهر من الاستلام.</div>
     </div>
@@ -392,7 +392,7 @@ def build_product(p):
     [].forEach.call(this.children, function(x){{ x.classList.toggle('on', x===b); }});
     var m=+b.dataset.m, monthly=Math.round(price/m/10)*10;
     document.getElementById('inst').textContent=monthly.toLocaleString('en-US')+' ج.م';
-    document.getElementById('instnote').textContent = m===6 ? 'بدون فوايد على ٦ شهور — أول قسط بعد شهر من الاستلام.' : 'فايدة ٢٪ شهريًا على '+m+' شهر، والقسط شامل الفايدة.';
+    document.getElementById('instnote').textContent = m===6 ? 'بدون فوايد على ٦ شهور — أول قسط بعد شهر من الاستلام.' : 'فايدة 2% شهريًا على '+m+' شهر، والقسط شامل الفايدة.';
   }});
   document.getElementById('tbtn').onclick=function(){{
     var name=document.getElementById('tmodel').value.trim();
@@ -452,7 +452,7 @@ def build_cart():
     var name=document.getElementById('f-name').value.trim(), phone=document.getElementById('f-phone').value.trim(), addr=document.getElementById('f-addr').value.trim();
     var city=document.getElementById('f-city').value, pay=document.getElementById('f-pay').value, err=document.getElementById('err');
     if(name.length<3){ err.textContent='اكتب الاسم بالكامل'; return; }
-    if(!/^01[0-9]{9}$/.test(phone)){ err.textContent='رقم الموبايل لازم ١١ رقم ويبدأ بـ01'; return; }
+    if(!/^01[0-9]{9}$/.test(phone)){ err.textContent='رقم الموبايل لازم 11 رقم ويبدأ بـ01'; return; }
     if(addr.length<6){ err.textContent='اكتب العنوان بالتفصيل'; return; }
     err.textContent='';
     var t=totals(c), orders=M.read(M.ORD,[]);

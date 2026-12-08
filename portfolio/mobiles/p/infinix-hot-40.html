@@ -116,7 +116,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
     <a class="btn ghost" href="../cart.html">روح للسلة وكمّل</a>
     <div class="box" style="margin-top:16px">
       <h2 style="font-size:16px;margin:0 0 8px">التقسيط</h2>
-      <div class="seg" id="seg"><button class="on" data-m="6">٦ شهور</button><button data-m="12">١٢ شهر</button><button data-m="18">١٨ شهر</button></div>
+      <div class="seg" id="seg"><button class="on" data-m="6">6 شهور</button><button data-m="12">12 شهر</button><button data-m="18">18 شهر</button></div>
       <div class="row" style="margin-top:10px"><span>القسط الشهري</span><b id="inst">908 ج.م</b></div>
       <div class="note" id="instnote">بدون فوايد على ٦ شهور — أول قسط بعد شهر من الاستلام.</div>
     </div>
@@ -171,7 +171,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
     [].forEach.call(this.children, function(x){ x.classList.toggle('on', x===b); });
     var m=+b.dataset.m, monthly=Math.round(price/m/10)*10;
     document.getElementById('inst').textContent=monthly.toLocaleString('en-US')+' ج.م';
-    document.getElementById('instnote').textContent = m===6 ? 'بدون فوايد على ٦ شهور — أول قسط بعد شهر من الاستلام.' : 'فايدة ٢٪ شهريًا على '+m+' شهر، والقسط شامل الفايدة.';
+    document.getElementById('instnote').textContent = m===6 ? 'بدون فوايد على ٦ شهور — أول قسط بعد شهر من الاستلام.' : 'فايدة 2% شهريًا على '+m+' شهر، والقسط شامل الفايدة.';
   });
   document.getElementById('tbtn').onclick=function(){
     var name=document.getElementById('tmodel').value.trim();

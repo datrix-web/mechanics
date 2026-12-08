@@ -428,7 +428,7 @@ def build_cart():
     var name=document.getElementById('f-name').value.trim(), phone=document.getElementById('f-phone').value.trim(), addr=document.getElementById('f-addr').value.trim();
     var city=document.getElementById('f-city').value, err=document.getElementById('err');
     if(name.length<3){{ err.textContent='اكتب الاسم بالكامل'; return; }}
-    if(!/^01[0-9]{{9}}$/.test(phone)){{ err.textContent='رقم الموبايل لازم ١١ رقم ويبدأ بـ01'; return; }}
+    if(!/^01[0-9]{{9}}$/.test(phone)){{ err.textContent='رقم الموبايل لازم 11 رقم ويبدأ بـ01'; return; }}
     if(addr.length<6){{ err.textContent='اكتب العنوان بالتفصيل'; return; }}
     err.textContent='';
     var t=totals(c), orders=Z.read(Z.ORD,[]);
