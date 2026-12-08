@@ -4,7 +4,9 @@
   var els = [].slice.call(document.querySelectorAll('.card,.row,.sec-head,.stat,figure,.callout,.simwrap,.honest,.lesson h1,.lesson .sub,.audio'));
   els.forEach(function(el){ el.classList.add('reveal'); });
   if (reduce || !('IntersectionObserver' in window)) { els.forEach(function(el){ el.classList.add('in'); }); return; }
+  var ioFired = false;
   var io = new IntersectionObserver(function(entries){
+    ioFired = true;
     entries.forEach(function(e){
       if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
     });
@@ -14,10 +16,8 @@
   // safety net: if the observer never fires on this device/browser, nothing below
   // the hero would ever get .in and the page would look empty. Reveal everything
   // when no element has been marked after 1.2s, and keep a second guard on load.
-  var revealed = 0;
   var guard = function(force){
-    revealed = document.querySelectorAll('.reveal.in').length;
-    if (force || revealed === 0) { els.forEach(function(el){ el.classList.add('in'); }); }
+    if (force || !ioFired) { els.forEach(function(el){ el.classList.add('in'); }); }
   };
   setTimeout(function(){ guard(false); }, 1200);
   window.addEventListener('load', function(){ setTimeout(function(){ guard(false); }, 300); });
