@@ -3,7 +3,7 @@
   var KEY='zawq.cart', ORD='zawq.orders', STK='zawq.stock';
   function read(k,d){ try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } }
   function write(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-  function money(n){ return n.toLocaleString('ar-EG') + ' ج.م'; }
+  function money(n){ return n.toLocaleString('en-US') + ' ج.م'; }
   function count(){ return read(KEY,[]).reduce(function(a,i){ return a + i.qty; },0); }
   function badge(){
     var n=count(), els=document.querySelectorAll('[data-cartcount]');

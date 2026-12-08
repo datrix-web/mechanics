@@ -206,7 +206,7 @@ JS = r"""
   var KEY='zawq.cart', ORD='zawq.orders', STK='zawq.stock';
   function read(k,d){ try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } }
   function write(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-  function money(n){ return n.toLocaleString('ar-EG') + ' ج.م'; }
+  function money(n){ return n.toLocaleString('en-US') + ' ج.م'; }
   function count(){ return read(KEY,[]).reduce(function(a,i){ return a + i.qty; },0); }
   function badge(){
     var n=count(), els=document.querySelectorAll('[data-cartcount]');
@@ -487,7 +487,7 @@ def build_admin():
 (function(){{
   var o=Z.read(Z.ORD,[]);
   document.getElementById('k-ord').textContent=o.length;
-  document.getElementById('k-rev').textContent=o.reduce(function(a,x){{return a+x.total;}},0).toLocaleString('ar-EG')+' ج.م';
+  document.getElementById('k-rev').textContent=o.reduce(function(a,x){{return a+x.total;}},0).toLocaleString('en-US')+' ج.م';
   document.getElementById('k-low').textContent=document.querySelectorAll('.pill.low').length;
   document.getElementById('ords').innerHTML = o.length ? o.map(function(x){{
     return '<tr><td>'+x.id+'</td><td>'+x.name+'</td><td>'+x.city+'</td><td>'+x.items.reduce(function(a,i){{return a+i.qty;}},0)+'</td><td>'+Z.money(x.total)+'</td></tr>';
