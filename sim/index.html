@@ -41,6 +41,11 @@
 .creditline{font-size:11.5px;line-height:1.8;color:#6f7c8c;direction:ltr;text-align:end;margin-top:4px}
 .creditline a{color:#7f93ad}
 .canvasbox{position:relative;display:block;line-height:0}
+.ianote,.flatnote{display:block;border:1px solid #3a2d12;background:rgba(48,32,6,.55);color:#ffcf7a;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:12.6px;line-height:1.8;text-align:start}
+.flatnote{border-color:#12455a;background:rgba(8,32,42,.6);color:#a9e7f6}
+.ianote b,.flatnote b{display:block;color:#fff;font-size:13px;margin-bottom:3px}
+.ianote span,.flatnote span{display:block}
+.flatcar{display:block;width:100%;max-width:340px;height:auto;margin:16px auto 10px}
 .tapshint{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;background:rgba(6,12,20,.9);border:1px solid rgba(25,198,255,.35);color:#bfe4f2;font-size:12px;padding:6px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
 .plabels span{position:absolute;transform:translate(-50%,-50%);background:rgba(6,10,14,.86);
  border:1px solid rgba(90,190,220,.38);color:#d8eef6;font-size:11px;line-height:1;padding:4px 7px;
@@ -156,14 +161,8 @@ import { createViewer, makeMaterials, buildCar, TYPES, PART_INFO, loadBodyBase, 
 import { loadFamily, buildFamily, initFamily, FAMILY_FOR_BODY } from '../assets/family.js?v=75';
 import { pickSource } from '../assets/car-source.js?v=10';
 import { MODELS } from '../assets/models.js?v=b6e49413';
+import { flatSim, inAppNotice } from '../assets/sim-flat.js?v=1';
 
-const canvas = document.getElementById('c3d');
-const _blr = document.getElementById('blretry');
-if (_blr) _blr.addEventListener('click', () => location.reload());
-canvas.addEventListener('pointerdown', () => { const h = document.getElementById('tapshint'); if (h) h.style.display = 'none'; }, { once: true });
-const { renderer, scene, camera, controls, contact } = createViewer(canvas);
-renderer.localClippingEnabled = true;   // the donor's glass is cut to the shell with clipping planes
-try { initFamily(renderer); } catch(e) { console.warn('family init', e); }
 Object.assign(PART_INFO, {
   wheel_fl:{ar:'عجل أمامي شمال',en:'Front left wheel',d:'الطار والجنط والقرص. قطر الطار وقاعدة العجل هما أول حاجة تحدد ثبات العربية.'},
   wheel_fr:{ar:'عجل أمامي يمين',en:'Front right wheel',d:'نفس الفرق الأمامي على الناحية التانية؛ لو قطر العجل مختلف يمين وشمال العربية بتحدف.'},
@@ -175,6 +174,21 @@ Object.assign(PART_INFO, {
   interior:{ar:'الصالون',en:'Cabin',d:'الكراسي والطابلوه والفرش. ده اللي بيتشال آخر حاجة في التفكيك، وبيكشف أرضية الهيكل.'}
 });
 
+// An in-app browser (Facebook, Instagram) can be an old WebView with no WebGL at all, and
+// three's renderer throws when it cannot get a context, which used to kill the whole page and
+// leave an empty panel. Say so first, and hand those devices a still drawing plus the same
+// part descriptions instead of nothing.
+inAppNotice();
+const _glOK = (() => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
+if (!_glOK) { flatSim(PART_INFO); throw new Error('sim: no WebGL, flat diagram shown'); }
+
+const canvas = document.getElementById('c3d');
+const _blr = document.getElementById('blretry');
+if (_blr) _blr.addEventListener('click', () => location.reload());
+canvas.addEventListener('pointerdown', () => { const h = document.getElementById('tapshint'); if (h) h.style.display = 'none'; }, { once: true });
+const { renderer, scene, camera, controls, contact } = createViewer(canvas);
+renderer.localClippingEnabled = true;   // the donor's glass is cut to the shell with clipping planes
+try { initFamily(renderer); } catch(e) { console.warn('family init', e); }
 // ---- two-post lift: only shown when a part under the car is opened
 const LIFT_H = 2.40;
 const liftRig = new THREE.Group();

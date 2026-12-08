@@ -144,7 +144,7 @@ FAULTS = [
             "طرف الدينامو B+": {"v": "11.9 V — المفروض 13.8 إلى 14.4"},
             "البطارية - (أرضي)": {"cont": "استمرارية سليمة"},
         },
-        "hint": {"طرف الدينامو B+": "الجهد على طرف الدينامو نفسه واطي والمحرك شغال. لو كان الكابل هو المشكلة، الجهد على الطرف يبقى عالي والبطارية واطية. هنا الاتنين واطيين → الدينامو مش بيولّد."},
+        "hint": {"طرف الدينامو B+": "الجهد على طرف الدينامو نفسه واطي والمحرك شغال. لو كان الكابل هو المشكلة، الجهد على الطرف يبقى عالي والبطارية واطية. هنا الاتنين واطيين، يبقى الدينامو مش بيولّد."},
         "wave": {"شحن الدينامو": {"note": "موجة جهد مسطحة على 11.9 V — مفيش تمويج من الدينامو.", "pts": dc_wave(0.55)}},
         "why": "الدينامو المفروض يطلع 13.8–14.4 فولت والمحرك شغال. لو الطرف B+ واطي، الشحن واقف والبطارية بتفضى والأنوار بتهفت. البطارية نفسها مش السبب هنا لأن جهدها وهي واقفة 12.1 فولت — يعني شحنتها ناقصة بس لسه بتشتغل.",
     },
@@ -330,7 +330,8 @@ CSS = """<style>
 .panel{border:1px solid #1b2a3d;border-radius:16px;background:#080d15;padding:16px}
 .panel h3{margin:0 0 10px;font-size:17px}
 .car{position:relative;border:1px solid #16273a;border-radius:16px;background:radial-gradient(120% 120% at 50% 0%,#0d1a28 0%,#060a11 70%);padding:18px;min-height:210px}
-.carbody{font-size:64px;line-height:1;text-align:center;filter:drop-shadow(0 0 18px #1d4a66)}
+.carbody{line-height:1;text-align:center}
+.carbody img{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;filter:drop-shadow(0 10px 20px rgba(0,0,0,.55))}
 .state{margin-top:10px;text-align:center;font-size:14px;color:#9fb3c8}
 .state b{color:#ffd479}
 .rough{animation:sh .18s infinite}
@@ -557,7 +558,7 @@ def page(head, nav, footer, root):
 
 <div class="ch">
 <div>
-  <div class="car"><div class="carbody" id="carbody">🚗</div><div class="state" id="state">—</div></div>
+  <div class="car"><div class="carbody" id="carbody"><img src="../assets/car-side.svg" alt="رسم جانبي للعربية" width="300" height="140"></div><div class="state" id="state">اختار مستوى من فوق، وابدأ القياس</div></div>
 
   <div class="panel" style="margin-top:14px">
     <h3>الأفوميتر</h3>

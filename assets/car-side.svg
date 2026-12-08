@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 140" width="300" height="140" role="img" aria-label="رسم جانبي لعربية">
+  <defs>
+    <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f6fb"/><stop offset=".5" stop-color="#d3dde9"/><stop offset="1" stop-color="#93a3b7"/>
+    </linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#35566f"/><stop offset="1" stop-color="#0c1722"/>
+    </linearGradient>
+    <radialGradient id="sh" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="arch">
+      <rect width="300" height="140" fill="#fff"/>
+      <circle cx="84" cy="100" r="25" fill="#000"/>
+      <circle cx="220" cy="100" r="25" fill="#000"/>
+    </mask>
+  </defs>
+
+  <ellipse cx="152" cy="119" rx="122" ry="11" fill="url(#sh)"/>
+
+  <!-- wheels first: the body is masked with two arch openings so they sit in a real wheel well -->
+  <circle cx="84" cy="100" r="19" fill="#0e1720" stroke="#31465c" stroke-width="2"/>
+  <circle cx="84" cy="100" r="8" fill="#95a9bd"/><circle cx="84" cy="100" r="3" fill="#0e1720"/>
+  <circle cx="220" cy="100" r="19" fill="#0e1720" stroke="#31465c" stroke-width="2"/>
+  <circle cx="220" cy="100" r="8" fill="#95a9bd"/><circle cx="220" cy="100" r="3" fill="#0e1720"/>
+
+  <g mask="url(#arch)">
+    <path d="M20 100 L20 88 C20 84 22 83 27 82 L80 79 C92 56 100 52 112 52 L184 52 C198 52 208 58 218 68 L242 76 L272 81 C281 82 284 86 284 92 L284 100 Z"
+          fill="url(#bd)" stroke="#7c8da1" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M30 89 L266 89" stroke="#aab8c8" stroke-width="1" opacity=".55"/>
+    <path d="M152 57 L152 98" stroke="#8494a7" stroke-width="1.1" opacity=".65"/>
+    <rect x="160" y="79" width="12" height="3" rx="1.5" fill="#8494a7"/>
+    <rect x="270" y="85" width="10" height="6" rx="2.5" fill="#ffe6a3"/>
+    <rect x="20" y="84" width="8" height="8" rx="2.5" fill="#ff6f61"/>
+  </g>
+
+  <path d="M88 77 C96 60 104 55 114 55 L180 55 C196 56 206 62 216 69 L236 76 Z" fill="url(#gl)"/>
+  <rect x="150" y="55" width="5.5" height="22" fill="#0d1a26"/>
+</svg>
