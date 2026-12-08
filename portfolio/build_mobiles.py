@@ -8,8 +8,8 @@ Static pages; the cart, the orders and the branch stock live in the browser.
 import os, html
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(BASE, "mobiles")
-FONT = "../../assets/fonts/cairo.css"
+OUT = os.environ.get("OUT_DIR") or os.path.join(BASE, "mobiles")
+FONT = os.environ.get("FONT_PATH", "../../assets/fonts/cairo.css")
 
 C = {"ink": "#0f172a", "ink2": "#475569", "mut": "#8a94a6", "line": "#e3e8f0",
      "bg": "#f5f7fb", "card": "#ffffff", "acc": "#2563eb", "acc2": "#1d4ed8"}
@@ -70,14 +70,14 @@ PRODUCTS = [
          price=1290, old=1490, cond="جديد", color="#111827",
          variants=["أساسي", "بعزل ضوضاء"], colors=["أسود", "أبيض"],
          rate=4.4, sold=430, stock={"دمنهور": 12, "كفر الدوار": 8, "الإسكندرية": 15},
-         desc="٦ ساعات تشغيل متواصل و٢٤ ساعة مع العلبة، ومقاومة للعرق.",
+         desc="6 ساعات تشغيل متواصل و24 ساعة مع العلبة، ومقاومة للعرق.",
          specs=[("التشغيل", "6 ساعات + 18 بالعلبة"), ("الاتصال", "بلوتوث 5.3"),
                 ("المقاومة", "IPX4")]),
     dict(slug="powerbank-20k", name="باور بانك 20000", brand="Anker", cat="إكسسوارات", kind="power",
          price=1550, old=None, cond="جديد", color="#1e3a8a",
          variants=["20000 مللي"], colors=["أسود"],
          rate=4.6, sold=265, stock={"دمنهور": 7, "كفر الدوار": 4, "الإسكندرية": 11},
-         desc="بيشحن الموبايل ٤ مرات، ومخرجين شحن في نفس الوقت.",
+         desc="بيشحن الموبايل 4 مرات، ومخرجين شحن في نفس الوقت.",
          specs=[("السعة", "20000 مللي أمبير"), ("المخارج", "2 × USB-A + Type-C"),
                 ("الشحن السريع", "20 واط")]),
     dict(slug="case-silicone", name="جراب سيليكون", brand="Zawq", cat="إكسسوارات", kind="case",
@@ -146,7 +146,7 @@ select,input{font-family:inherit;font-size:13.5px;background:#fff;border:1px sol
 input[type=search]{flex:1;min-width:170px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin:16px 0 40px}
 .card{background:%(card)s;border:1px solid %(line)s;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.card .art{position:relative}
+.card .art{position:relative;background:#eef2f8}
 .tag{position:absolute;top:10px;inset-inline-start:10px;background:%(acc)s;color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}
 .tag.used{background:#b45309}
 .card .body{padding:10px 12px 14px}
@@ -156,6 +156,7 @@ input[type=search]{flex:1;min-width:170px}
 .rate{color:%(mut)s;font-size:12px}
 .pdp{display:grid;grid-template-columns:1fr;gap:20px;margin:20px 0 40px}
 @media(min-width:820px){.pdp{grid-template-columns:1fr 1fr;gap:36px}}
+.pdp .art img{display:block;width:100%%;aspect-ratio:4/5;object-fit:cover}
 .pdp .art{background:#eef2f8;border-radius:20px;border:1px solid %(line)s;overflow:hidden}
 .pdp h1{margin:0 0 6px;font-size:clamp(21px,5vw,30px);line-height:1.3}
 .lbl{font-size:12.5px;font-weight:700;color:%(mut)s;margin:16px 0 8px;display:block}
@@ -231,6 +232,9 @@ JS = r"""
 """
 
 
+HOME = os.environ.get("HOME_LINK", "../../index.html")
+
+
 def page(title, desc, body, root=""):
     return f"""<!doctype html>
 <html lang="ar" dir="rtl">
@@ -255,19 +259,26 @@ def page(title, desc, body, root=""):
 </div></header>
 {body}
 <footer><div class="wrap">
-  <div>موبايل زون — موبايلات وإكسسوارات. عرض تجريبي من ENG:Datrix، والدفع مش حقيقي.</div>
-  <div><a href="../../index.html">رجوع للموقع الرئيسي</a></div>
+  <div>موبايل زون — موبايلات وإكسسوارات. عرض تجريبي من ENG:Datrix، والدفع مش حقيقي. صور المنتجات من Pexels.</div>
+  <div><a href="{HOME}">رجوع للموقع الرئيسي</a></div>
 </div></footer>
 </body></html>
 """
 
 
-def card(p):
+
+def photo(p, root=""):
+    return (f'<img src="{root}img/{p["slug"]}.jpg" alt="{html.escape(p["name"])}" '
+            f'loading="lazy" width="640" height="800" '
+            f'style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover">')
+
+
+def card(p, root=""):
     tag = f'<span class="tag{" used" if p["cond"]=="مستعمل" else ""}">{p["cond"]}</span>'
     old = f'<s>{p["old"]}</s>' if p["old"] else ""
     return f"""<a class="card" href="p/{p['slug']}.html" data-cat="{p['cat']}" data-price="{p['price']}"
    data-name="{html.escape(p['name'])}" data-brand="{p['brand']}">
-  <div class="art">{art(p['kind'], p['color'])}{tag}</div>
+  <div class="art">{photo(p, root)}{tag}</div>
   <div class="body"><h3>{p['name']}</h3>
     <div class="rate">★ {p['rate']} · اتباع {p['sold']}</div>
     <div class="price">{p['price']:,} ج.م {old}</div>
@@ -282,7 +293,7 @@ def build_index():
     body = f"""<main class="wrap">
 <section class="hero">
   <h1>موبايلات أصلية، تقسيط من غير تعقيد، واستبدال لجهازك القديم</h1>
-  <p>فروع في دمنهور وكفر الدوار والإسكندرية، ضمان وكيل، والتقسيط لحد ١٨ شهر على فيزا أو محفظة.</p>
+  <p>فروع في دمنهور وكفر الدوار والإسكندرية، ضمان وكيل، والتقسيط لحد 18 شهر على فيزا أو محفظة.</p>
 </section>
 <div class="bar" id="cat">{chips}</div>
 <div class="bar">
@@ -332,12 +343,12 @@ def build_product(p):
         return f'<tr><td>{br}</td><td>{n}</td><td>{span}</td></tr>'
     stockrows = "".join(_cell(b, p["stock"].get(b, 0)) for b in BRANCHES)
     rel = [x for x in PRODUCTS if x["cat"] == p["cat"] and x["slug"] != p["slug"]][:3]
-    related = "\n".join(card(r) for r in rel) if rel else ""
+    related = "\n".join(card(r, "../") for r in rel) if rel else ""
     old = f'<s>{p["old"]:,} ج.م</s>' if p["old"] else ""
     m12 = round(p["price"] / 12 / 10) * 10
     body = f"""<main class="wrap">
 <div class="pdp">
-  <div class="art">{art(p['kind'], p['color'])}</div>
+  <div class="art">{photo(p, "../")}</div>
   <div>
     <h1>{p['name']}</h1>
     <div class="rate">★ {p['rate']} · اتباع {p['sold']} · {p['brand']}</div>
@@ -359,7 +370,7 @@ def build_product(p):
       <h2 style="font-size:16px;margin:0 0 8px">التقسيط</h2>
       <div class="seg" id="seg"><button class="on" data-m="6">6 شهور</button><button data-m="12">12 شهر</button><button data-m="18">18 شهر</button></div>
       <div class="row" style="margin-top:10px"><span>القسط الشهري</span><b id="inst">{round(p['price']/6):,} ج.م</b></div>
-      <div class="note" id="instnote">بدون فوايد على ٦ شهور — أول قسط بعد شهر من الاستلام.</div>
+      <div class="note" id="instnote">بدون فوايد على 6 شهور — أول قسط بعد شهر من الاستلام.</div>
     </div>
     <div class="box" style="margin-top:12px">
       <h2 style="font-size:16px;margin:0 0 8px">استبدال جهازك</h2>
@@ -392,7 +403,7 @@ def build_product(p):
     [].forEach.call(this.children, function(x){{ x.classList.toggle('on', x===b); }});
     var m=+b.dataset.m, monthly=Math.round(price/m/10)*10;
     document.getElementById('inst').textContent=monthly.toLocaleString('en-US')+' ج.م';
-    document.getElementById('instnote').textContent = m===6 ? 'بدون فوايد على ٦ شهور — أول قسط بعد شهر من الاستلام.' : 'فايدة 2% شهريًا على '+m+' شهر، والقسط شامل الفايدة.';
+    document.getElementById('instnote').textContent = m===6 ? 'بدون فوايد على 6 شهور — أول قسط بعد شهر من الاستلام.' : 'فايدة 2% شهريًا على '+m+' شهر، والقسط شامل الفايدة.';
   }});
   document.getElementById('tbtn').onclick=function(){{
     var name=document.getElementById('tmodel').value.trim();
@@ -419,7 +430,7 @@ def build_cart():
   <div class="field"><label>الموبايل</label><input id="f-phone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
   <div class="field"><label>المحافظة</label><select id="f-city"><option>البحيرة</option><option>الإسكندرية</option><option>القاهرة</option><option>الجيزة</option></select></div>
   <div class="field"><label>العنوان</label><input id="f-addr" placeholder="الشارع والعلامة المميزة"></div>
-  <div class="field"><label>طريقة الدفع</label><select id="f-pay"><option>كاش عند الاستلام</option><option>تقسيط ٦ شهور</option><option>تقسيط ١٢ شهر</option></select></div>
+  <div class="field"><label>طريقة الدفع</label><select id="f-pay"><option>كاش عند الاستلام</option><option>تقسيط 6 شهور</option><option>تقسيط 12 شهر</option></select></div>
   <div class="note" id="err" style="color:#a5391b"></div>
   <button class="btn" id="pay" style="margin-top:10px">أكّد الطلب</button>
 </div>

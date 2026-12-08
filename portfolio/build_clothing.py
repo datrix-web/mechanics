@@ -8,8 +8,9 @@ Everything is static; the cart, the orders and the stock live in the browser.
 import os, json, html
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(BASE, "clothing")
-FONT = "../../assets/fonts/cairo.css"
+OUT = os.environ.get("OUT_DIR") or os.path.join(BASE, "clothing")
+FONT = os.environ.get("FONT_PATH", "../../assets/fonts/cairo.css")
+HOME = os.environ.get("HOME_LINK", "../../index.html")
 
 C = {
     "ink": "#1b1714", "ink2": "#4a423c", "mut": "#8b8078", "line": "#e6ded5",
@@ -149,6 +150,7 @@ input[type=search]{flex:1;min-width:170px}
 .card{background:%(card)s;border:1px solid %(line)s;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .card .art{position:relative;background:#f3ece3}
 .card .art svg{display:block;width:100%%;height:auto}
+.card .art img{display:block;width:100%%;aspect-ratio:4/5;object-fit:cover}
 .tag{position:absolute;top:10px;inset-inline-start:10px;background:%(acc)s;color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}
 .card .body{padding:10px 12px 14px}
 .card h3{margin:0;font-size:14px;font-weight:700;line-height:1.5;min-height:42px}
@@ -157,6 +159,7 @@ input[type=search]{flex:1;min-width:170px}
 .rate{color:%(mut)s;font-size:12px}
 .pdp{display:grid;grid-template-columns:1fr;gap:20px;margin:22px 0 40px}
 @media(min-width:820px){.pdp{grid-template-columns:1.05fr .95fr;gap:36px}}
+.pdp .art img{display:block;width:100%%;aspect-ratio:4/5;object-fit:cover}
 .pdp .art{background:#f3ece3;border-radius:20px;border:1px solid %(line)s;overflow:hidden}
 .pdp h1{margin:0 0 6px;font-size:clamp(22px,5vw,32px);line-height:1.3}
 .lbl{font-size:12.5px;font-weight:700;color:%(mut)s;margin:16px 0 8px;display:block}
@@ -263,20 +266,27 @@ def page(title, desc, body, root="", extra_head=""):
 </div></header>
 {body}
 <footer><div class="wrap">
-  <div>ذوق — متجر ملابس مصري. عرض تجريبي من ENG:Datrix، والدفع مش حقيقي.</div>
-  <div><a href="../../index.html">رجوع للموقع الرئيسي</a></div>
+  <div>ذوق — متجر ملابس مصري. عرض تجريبي من ENG:Datrix، والدفع مش حقيقي. صور المنتجات من Pexels.</div>
+  <div><a href="{HOME}">رجوع للموقع الرئيسي</a></div>
 </div></footer>
 </body></html>
 """
 
 
-def card(p):
+
+def photo(p, root=""):
+    return (f'<img src="{root}img/{p["slug"]}.jpg" alt="{html.escape(p["name"])}" '
+            f'loading="lazy" width="640" height="800" '
+            f'style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover">')
+
+
+def card(p, root=""):
     off = f'<span class="tag">وفّر {p["old"]-p["price"]} ج.م</span>' if p["old"] else ""
     old = f'<s>{p["old"]}</s>' if p["old"] else ""
     return f"""<a class="card" href="p/{p['slug']}.html" data-cat="{p['cat']}" data-price="{p['price']}"
    data-sizes="{','.join(p['sizes'])}" data-colors="{','.join(p['colors'])}"
    data-name="{html.escape(p['name'])}">
-  <div class="art">{art(p['kind'], p['color'])}{off}</div>
+  <div class="art">{photo(p, root)}{off}</div>
   <div class="body">
     <h3>{p['name']}</h3>
     <div class="rate">★ {p['rate']} · اتباع {p['sold']}</div>
@@ -291,7 +301,7 @@ def build_index():
     body = f"""<main class="wrap">
 <section class="hero">
   <h1>هدوم بحس مصري، ومقاسات بتظبط من أول مرة</h1>
-  <p>قطن المحلة، كتان بيتنفس، وقصات مظبوطة على الجسم المصري. التوصيل لكل المحافظات، والاستبدال خلال ١٤ يوم.</p>
+  <p>قطن المحلة، كتان بيتنفس، وقصات مظبوطة على الجسم المصري. التوصيل لكل المحافظات، والاستبدال خلال 14 يوم.</p>
 </section>
 <div class="bar" id="cat">{chips}</div>
 <div class="bar">
@@ -342,11 +352,11 @@ def build_product(p):
     colors = "".join(f'<button class="sw{" on" if i==0 else ""}" data-color="{c}" style="background:{COLOR_HEX.get(c,"#ccc")}" aria-label="{c}"></button>' for i, c in enumerate(p["colors"]))
     specs = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in p["specs"])
     rel = [x for x in PRODUCTS if x["cat"] == p["cat"] and x["slug"] != p["slug"]][:3]
-    related = "\n".join(card(r) for r in rel) if rel else ""
+    related = "\n".join(card(r, "../") for r in rel) if rel else ""
     old = f'<s>{p["old"]} ج.م</s>' if p["old"] else ""
     body = f"""<main class="wrap">
 <div class="pdp">
-  <div class="art">{art(p['kind'], p['color'], 640, 640)}</div>
+  <div class="art">{photo(p, "../")}</div>
   <div>
     <h1>{p['name']}</h1>
     <div class="rate">★ {p['rate']} · اتباع {p['sold']} · متبقي {p['stock']} قطعة</div>
@@ -362,7 +372,7 @@ def build_product(p):
       <button class="btn" data-add="{p['slug']}" data-name="{html.escape(p['name'])}" data-price="{p['price']}">أضف للسلة</button>
     </div>
     <a class="btn ghost" href="../cart.html">روح للسلة وكمّل</a>
-    <p class="note">توصيل ٤٨ ساعة داخل البحيرة، ٣ أيام لباقي المحافظات. الدفع عند الاستلام متاح.</p>
+    <p class="note">توصيل 48 ساعة داخل البحيرة، 3 أيام لباقي المحافظات. الدفع عند الاستلام متاح.</p>
     <div class="box" style="margin-top:18px"><table>{specs}</table></div>
   </div>
 </div>
