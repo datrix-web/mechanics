@@ -174,6 +174,19 @@ input[type=search]{flex:1;min-width:170px}
 table{width:100%%;border-collapse:collapse;font-size:14px}
 th,td{padding:11px 8px;border-bottom:1px solid %(line)s;text-align:start}
 th{color:%(mut)s;font-size:12.5px;font-weight:700}
+.lines{display:flex;flex-direction:column}
+.line{padding:14px 0;border-bottom:1px solid %(line)s}
+.line:last-child{border-bottom:0}
+.lname{display:block;font-weight:700;font-size:15px;line-height:1.5}
+.lmeta{color:%(mut)s;font-size:12.5px;margin-top:3px}
+.lrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.lprice{margin-inline-start:auto;font-weight:900;font-size:15px}
+.totals{margin-top:14px}
+.totals .row{max-width:100%%}
+@media(max-width:640px){
+  th,td{padding:9px 5px;font-size:12.5px}
+  .box{padding:14px}
+}
 .box{background:#fff;border:1px solid %(line)s;border-radius:16px;padding:18px}
 .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
 .row.total{font-weight:900;font-size:17px;border-top:1px solid %(line)s;margin-top:8px;padding-top:12px}
@@ -394,12 +407,14 @@ def build_cart():
     var c=Z.read(Z.KEY,[]);
     if(!c.length){{ wrap.innerHTML='<div class="empty">السلة فاضية. <a href="index.html" style="color:{C['acc']}">اتفرج على المتجر</a></div>'; document.getElementById('checkout').style.display='none'; return; }}
     var t=totals(c);
-    wrap.innerHTML='<div class="box"><table><thead><tr><th>القطعة</th><th>المقاس</th><th>اللون</th><th>الكمية</th><th>السعر</th><th></th></tr></thead><tbody>'
-      + c.map(function(i,x){{ return '<tr><td><a href="p/'+i.slug+'.html">'+i.name+'</a></td><td>'+i.size+'</td><td>'+i.color+'</td>'
-        + '<td><div class="qty"><button data-m="'+x+'">−</button><span>'+i.qty+'</span><button data-p="'+x+'">+</button></div></td>'
-        + '<td>'+Z.money(i.price*i.qty)+'</td><td><button class="chip" data-x="'+x+'">شيل</button></td></tr>'; }}).join('')
-      + '</tbody></table>'
-      + '<div style="max-width:340px;margin-inline-start:auto;margin-top:14px">'
+    wrap.innerHTML='<div class="box"><div class="lines">'
+      + c.map(function(i,x){{ return '<div class="line">'
+        + '<a class="lname" href="p/'+i.slug+'.html">'+i.name+'</a>'
+        + '<div class="lmeta">المقاس '+i.size+(i.color?' · اللون '+i.color:'')+'</div>'
+        + '<div class="lrow"><div class="qty"><button type="button" data-m="'+x+'" aria-label="أقل">−</button><span>'+i.qty+'</span><button type="button" data-p="'+x+'" aria-label="أكتر">+</button></div>'
+        + '<b class="lprice">'+Z.money(i.price*i.qty)+'</b>'
+        + '<button type="button" class="chip" data-x="'+x+'">شيل</button></div></div>'; }}).join('')
+      + '</div><div class="totals">'
       + '<div class="row"><span>الإجمالي قبل الشحن</span><b>'+Z.money(t.sub)+'</b></div>'
       + '<div class="row"><span>الشحن</span><b>'+(t.ship?Z.money(t.ship):'مجاني')+'</b></div>'
       + '<div class="row total"><span>الإجمالي</span><b>'+Z.money(t.total)+'</b></div></div></div>';
@@ -432,7 +447,7 @@ def build_cart():
 def build_done():
     body = """<main class="wrap">
 <div class="box" style="max-width:620px;margin:40px auto;text-align:center">
-  <div style="font-size:44px">✓</div>
+  <div style="width:56px;height:56px;margin:0 auto;border-radius:50%;background:#eef7ef;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#2f6b3a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <h1 style="font-size:24px;margin:6px 0">طلبك اتسجل</h1>
   <p style="color:#4a423c">هنكلمك على الرقم اللي كتبته قبل ما نطلع الشحنة. الدفع عند الاستلام.</p>
   <div class="box" id="sum" style="text-align:start;margin-top:14px"></div>

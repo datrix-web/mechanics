@@ -60,6 +60,19 @@ input[type=search]{flex:1;min-width:170px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:11px 8px;border-bottom:1px solid #e6ded5;text-align:start}
 th{color:#8b8078;font-size:12.5px;font-weight:700}
+.lines{display:flex;flex-direction:column}
+.line{padding:14px 0;border-bottom:1px solid #e6ded5}
+.line:last-child{border-bottom:0}
+.lname{display:block;font-weight:700;font-size:15px;line-height:1.5}
+.lmeta{color:#8b8078;font-size:12.5px;margin-top:3px}
+.lrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.lprice{margin-inline-start:auto;font-weight:900;font-size:15px}
+.totals{margin-top:14px}
+.totals .row{max-width:100%}
+@media(max-width:640px){
+  th,td{padding:9px 5px;font-size:12.5px}
+  .box{padding:14px}
+}
 .box{background:#fff;border:1px solid #e6ded5;border-radius:16px;padding:18px}
 .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
 .row.total{font-weight:900;font-size:17px;border-top:1px solid #e6ded5;margin-top:8px;padding-top:12px}
