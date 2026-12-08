@@ -130,7 +130,7 @@ a{color:inherit;text-decoration:none}
 img,svg{max-width:100%%}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 header.top{position:sticky;top:0;z-index:20;background:rgba(251,248,244,.94);backdrop-filter:blur(10px);border-bottom:1px solid %(line)s}
-.topin{display:flex;align-items:center;gap:14px;padding:12px 0}
+.topin{display:flex;align-items:center;gap:14px;padding-block:12px}
 .logo{font-weight:900;font-size:20px;letter-spacing:-.5px}
 .logo span{color:%(acc)s}
 .nav{display:flex;gap:16px;font-size:14px;color:%(ink2)s;margin-inline-start:auto}
