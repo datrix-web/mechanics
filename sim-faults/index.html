@@ -326,12 +326,16 @@
 <div class="sfresult" id="result" hidden></div>
 
 <section class="sfcard" id="eng3dCard" style="margin-top:14px">
-  <h2>الطرف على المحرك نفسه (3D)</h2>
-  <p class="sflead" style="margin:0 0 10px">لف المحرك بالماوس، وبص على الجزء اللي عايز تقيسه، ودوس على النقطة اللي عليه. النقطة دي بتتحط في الأفوميتر زي أي بنطة في الدايرة، والقياس بيتسجل في السجل.</p>
-  <button type="button" id="eng3dBtn" class="sfbtn" style="cursor:pointer;background:#12283a;color:#dff0ff;border:1px solid #2b4a63;border-radius:10px;padding:9px 14px;font:700 14px Cairo,system-ui,sans-serif">افتح المحرك 3D</button>
+  <h2>الطرف على القطع نفسها (3D)</h2>
+  <p class="sflead" style="margin:0 0 10px">افتح المشهد، ولفه بالماوس، ودوس على النقطة اللي على الجزء. النقطة بتتحط في الأفوميتر زي أي بنطة في الدايرة، والقياس بيتسجل في السجل.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="eng3dBtn" style="cursor:pointer;background:#12283a;color:#dff0ff;border:1px solid #2b4a63;border-radius:10px;padding:9px 14px;font:700 14px Cairo,system-ui,sans-serif">المحرك (كويل · بخاخ · كرنك · أرضي)</button>
+    <button type="button" id="bay3dBtn" style="cursor:pointer;background:#12283a;color:#dff0ff;border:1px solid #2b4a63;border-radius:10px;padding:9px 14px;font:700 14px Cairo,system-ui,sans-serif">حوض المحرك (بطارية · دينامو · مارش)</button>
+  </div>
   <div id="eng3dWrap" hidden style="position:relative;margin-top:10px;height:520px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#070d14">
     <div id="eng3dMarks" style="position:absolute;inset:0;pointer-events:none;z-index:2"></div>
   </div>
+  <p id="eng3dHint" style="margin:8px 0 0;color:#8fa2b6;font-size:13px"></p>
 </section>
 </main>
 
@@ -965,35 +969,70 @@
 <script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script>
 <script type="module">
 (function(){
-  const btn = document.getElementById('eng3dBtn');
   const wrap = document.getElementById('eng3dWrap');
   const marks = document.getElementById('eng3dMarks');
-  if (!btn || !wrap) return;
-  const MAP = [
-    { id:'coil',     pin:'COIL_P',  label:'إشارة الكويل' },
-    { id:'injector', pin:'INJ_P',   label:'إشارة البخاخ' },
-    { id:'ckp',      pin:'CKP_SIG', label:'حساس الكرنك' },
-    { id:'block',    pin:'STRAP',   label:'أرضي البلوك' }
-  ];
-  btn.addEventListener('click', async function(){
-    btn.disabled = true; btn.textContent = 'بيحمّل المحرك...';
+  const hint = document.getElementById('eng3dHint');
+  const btnEngine = document.getElementById('eng3dBtn');
+  const btnBay = document.getElementById('bay3dBtn');
+  if (!wrap) return;
+
+  const SCENES = {
+    engine: {
+      file: '../assets/engine3d.js',
+      call: 'mount',
+      parts: 'PARTS',
+      note: 'المحرك: الكويل، البخاخ، حساس الكرنك، وأرضي البلوك. البطارية والدينامو مش في الموديل ده — افتح حوض المحرك.',
+      map: [
+        { id:'coil',     pin:'COIL_P',  label:'إشارة الكويل' },
+        { id:'injector', pin:'INJ_P',   label:'إشارة البخاخ' },
+        { id:'ckp',      pin:'CKP_SIG', label:'حساس الكرنك' },
+        { id:'block',    pin:'STRAP',   label:'أرضي البلوك' }
+      ]
+    },
+    bay: {
+      file: '../assets/bay3d.js',
+      call: 'mountBay',
+      parts: 'BAYPARTS',
+      note: 'حوض المحرك: قطب البطارية الموجب والسالب، طرف الدينامو B+، وشريط الأرضي بين البلوك والشاسيه.',
+      map: [
+        { id:'bat_pos',    pin:'BAT',    label:'قطب البطارية +', dy:-26 },
+        { id:'bat_neg',    pin:'P-',     label:'قطب البطارية −', dy:24 },
+        { id:'alt_bplus',  pin:'CH',     label:'دينامو B+' },
+        { id:'strap',      pin:'STRAP',  label:'شريط الأرضي' }
+      ]
+    }
+  };
+
+  let active = null;
+  function clear(){
+    marks.innerHTML = '';
+    wrap.querySelectorAll('canvas, figure').forEach(function(n){ n.remove(); });
+    active = null;
+  }
+
+  async function open(kind, btn){
+    const cfg = SCENES[kind];
+    if (!cfg) return;
+    clear();
+    btn.disabled = true; const old = btn.textContent; btn.textContent = 'بيحمّل...';
     try {
-      const mod = await import('../assets/engine3d.js');
+      const mod = await import(cfg.file);
       const fig = document.createElement('figure');
       fig.style.cssText = 'margin:0;width:100%;height:100%;position:relative;z-index:1';
       wrap.appendChild(fig);
       wrap.hidden = false;
-      const api = mod.mount(fig);
+      const api = mod[cfg.call](fig);
+      const all = mod[cfg.parts] || [];
       const v = api.camera.position.clone();
       const dots = [];
-      MAP.forEach(function(m){
-        const part = mod.PARTS.find(function(x){ return x.userData && x.userData.id && x.userData.id.indexOf(m.id) === 0; });
+      cfg.map.forEach(function(m){
+        const part = all.find(function(x){ return x.userData && x.userData.id && x.userData.id.indexOf(m.id) === 0; });
         if (!part) return;
         const el = document.createElement('button');
         el.type = 'button';
         el.textContent = m.label;
         el.title = 'حط الطرف هنا';
-        el.style.cssText = 'position:absolute;pointer-events:auto;transform:translate(-50%,-50%);cursor:pointer;'
+        el.style.cssText = 'position:absolute;pointer-events:auto;transform:translate(-50%,calc(-50% + ' + (m.dy||0) + 'px));cursor:pointer;'
           + 'font:700 11.5px Cairo,system-ui,sans-serif;color:#04121a;background:#37d6b0;border:0;border-radius:999px;'
           + 'padding:5px 9px;box-shadow:0 2px 10px rgba(0,0,0,.45);white-space:nowrap';
         el.addEventListener('click', function(ev){
@@ -1005,8 +1044,10 @@
         marks.appendChild(el);
         dots.push({ el: el, obj: part });
       });
-      btn.textContent = 'المحرك مفتوح — دوس على نقطة على الجزء';
+      hint.textContent = cfg.note;
+      active = api;
       (function tick(){
+        if (!active) return;
         const w = wrap.clientWidth, h = wrap.clientHeight;
         dots.forEach(function(d){
           d.obj.getWorldPosition(v);
@@ -1020,11 +1061,15 @@
         requestAnimationFrame(tick);
       })();
     } catch (e) {
-      btn.disabled = false;
-      btn.textContent = 'المحرك 3D مشتغلش — جرّب تاني';
+      hint.textContent = 'المشهد مشتغلش — جرّب تاني.';
       console.error('[probe3d]', e);
+    } finally {
+      btn.disabled = false; btn.textContent = old;
     }
-  });
+  }
+
+  if (btnEngine) btnEngine.addEventListener('click', function(){ open('engine', btnEngine); });
+  if (btnBay) btnBay.addEventListener('click', function(){ open('bay', btnBay); });
 })();
 </script>
 <script src="../assets/hits.js?v=2" defer></script>
