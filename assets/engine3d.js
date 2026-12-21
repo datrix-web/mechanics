@@ -32,7 +32,7 @@ const BRUSH = brushedTexture();
 // Poly Haven CC0 PBR sets: cast aluminium, machined steel, grimy metal, rubber
 const TL = new THREE.TextureLoader();
 function texSet(name, rep2) {
-  const base = `./engines/tex/${name}/${name}`;
+  const base = new URL(`./engines/tex/${name}/${name}`, import.meta.url).href;
   const mk = (f, srgb) => {
     const t = TL.load(`${base}_${f}_1k.jpg`);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -455,7 +455,7 @@ export function mount(host) {
   scene.background = new THREE.Color(0x0a0e13);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  new RGBELoader().load('./engines/hdri/studio_1k.hdr', (t) => {
+  new RGBELoader().load(new URL('./engines/hdri/studio_1k.hdr', import.meta.url).href, (t) => {
     t.mapping = THREE.EquirectangularReflectionMapping;
     try { scene.environment = pmrem.fromTexture(t, 0.02); } catch (e) { /* keep the room env */ }
   }, undefined, () => { /* keep the room env */ });
