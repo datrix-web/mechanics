@@ -993,12 +993,14 @@
       file: '../assets/bay3d.js',
       call: 'mountBay',
       parts: 'BAYPARTS',
-      note: 'حوض المحرك: قطب البطارية الموجب والسالب، طرف الدينامو B+، وشريط الأرضي بين البلوك والشاسيه.',
+      note: 'حوض المحرك: قطب البطارية الموجب والسالب، طرف الدينامو B+، شريط الأرضي بين البلوك والشاسيه، وعلبة الفيوزات والريلاي.',
       map: [
         { id:'bat_pos',    pin:'BAT',    label:'قطب البطارية +', dy:-26 },
         { id:'bat_neg',    pin:'P-',     label:'قطب البطارية −', dy:24 },
         { id:'alt_bplus',  pin:'CH',     label:'دينامو B+' },
-        { id:'strap',      pin:'STRAP',  label:'شريط الأرضي' }
+        { id:'strap',      pin:'STRAP',  label:'شريط الأرضي' },
+        { id:'fusebox',    pin:'FU',     label:'علبة الفيوزات' },
+        { id:'relay',      pin:'R30',    label:'الريلاي (30)', dy:-22 }
       ]
     }
   };
