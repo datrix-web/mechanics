@@ -985,7 +985,9 @@
       map: [
         { id:'coil',     pin:'COIL_P',  label:'إشارة الكويل' },
         { id:'injector', pin:'INJ_P',   label:'إشارة البخاخ' },
-        { id:'ckp',      pin:'CKP_SIG', label:'حساس الكرنك' },
+        { id:'ckp',      pin:'CKP_SIG', label:'حساس الكرنك — إشارة', dy:-30 },
+        { id:'ckp',      pin:'CKP_PWR', label:'حساس الكرنك — تغذية', dy:30 },
+        { id:'ckp',      pin:'CKP_GND', label:'حساس الكرنك — أرضي', dy:60 },
         { id:'block',    pin:'STRAP',   label:'أرضي البلوك' }
       ]
     },
@@ -999,8 +1001,11 @@
         { id:'bat_neg',    pin:'P-',     label:'قطب البطارية −', dy:24 },
         { id:'alt_bplus',  pin:'CH',     label:'دينامو B+' },
         { id:'strap',      pin:'STRAP',  label:'شريط الأرضي' },
-        { id:'fusebox',    pin:'FU',     label:'علبة الفيوزات' },
-        { id:'relay',      pin:'R30',    label:'الريلاي (30)', dy:-22 }
+        { id:'fusebox',    pin:'FU',     label:'علبة الفيوزات', dy:-44 },
+        { id:'relay',      pin:'R30',    label:'الريلاي (30)', dy:-6 },
+        { id:'relay',      pin:'R85',    label:'ريلاي — ملف (85)', dy:30 },
+        { id:'ecu_conn',   pin:'COIL_N', label:'كويل — طرف التحكم', dy:-20 },
+        { id:'ecu_conn',   pin:'INJ_N',  label:'بخاخ — طرف التحكم', dy:20 }
       ]
     }
   };
