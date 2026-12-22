@@ -709,7 +709,7 @@ export function mount(host) {
     glow.scale.copy(hl.scale).multiplyScalar(1.06); glow.position.copy(c); glow.visible = true;
     info.style.display = 'block';
     info.innerHTML = `<b style="color:#ffc23d">${u.ar}</b><br><span style="color:#8fa3b6">${u.en}</span>`
-      + (u.torque ? `<div style="margin-top:6px;color:#9fd6ff">عزم / ضبط: ${u.torque}</div>` : '')
+      + (u.torque ? `<div style="margin-top:6px;color:#9fd6ff">عزم / ضبط: ${u.torque}</div><div style="margin-top:4px;color:#6f8496;font-size:11.5px">رقم تعليمي للمقارنة — الرقم اللي تتربط بيه من كتالوج عربيتك</div>` : '')
       + (u.group === 'fastener' ? `<div style="margin-top:4px;color:#8fa3b6">ترتيب الربط: ${u.seq}</div>` : '')
       + `<div style="margin-top:6px;color:#6f8496;font-size:12px">خطوة ${MAXSTEP - u.step + 1} من ${MAXSTEP}</div>`;
   });
