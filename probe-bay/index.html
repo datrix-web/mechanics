@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تشخيص 3D — ENG:Datrix</title>
+<meta name="description" content="تلات سيناريوهات أعطال في حوض محرك 3D: أمر شغل، نقط قياس على الأجزاء، وأفوميتر، وحدّد السبب.">
+<meta name="theme-color" content="#04070d">
+<meta property="og:title" content="تشخيص 3D — ENG:Datrix">
+<meta property="og:description" content="تلات سيناريوهات أعطال في حوض محرك 3D: أمر شغل، نقط قياس على الأجزاء، وأفوميتر، وحدّد السبب.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo-mark.png">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<link rel="stylesheet" href="../assets/style.css?v=8">
+<style>
+.pb{--card:#0b1420;--card2:#0e1a28;--line:#1c2a3a;--line2:#274056;--ink:#e8f0f8;--ink2:#9fb3c8;--ink3:#7f97ae;--teal:#37d6b0;--amber:#ffcf7a;--red:#ff6b6b}
+.pb h1{font-size:26px;margin:18px 0 6px}
+.pb .lead{color:var(--ink2);font-size:15px;line-height:1.9;margin:0 0 14px}
+.pbgrid{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+.pbcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.pbcard h2{font-size:15px;margin:0 0 10px;color:var(--amber)}
+.wo dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0;font-size:13.5px;color:var(--ink2)}
+.wo dt{color:var(--ink3)} .wo dd{margin:0;color:var(--ink)}
+.stage{position:relative;height:520px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#070d14;margin-top:12px}
+.stage .marks{position:absolute;inset:0;pointer-events:none;z-index:2}
+.dmm{background:#08131d;border:1px solid var(--line2);border-radius:12px;padding:12px}
+.dmm .scr{background:#04120f;border:1px solid #1d4a3f;border-radius:8px;padding:10px;text-align:center;direction:ltr}
+.dmm .scr b{display:block;font-size:34px;color:#7dffd4;font-variant-numeric:tabular-nums}
+.dmm .scr span{font-size:12px;color:#5f8f82}
+.prow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pbtn{cursor:pointer;background:#12283a;color:#dff0ff;border:1px solid #2b4a63;border-radius:10px;padding:8px 12px;font:700 13px Cairo,system-ui,sans-serif}
+.pbtn.sel{background:#1d4f6b;border-color:#37d6b0}
+.pbtn.red{border-color:#8a3b3b} .pbtn.red.sel{background:#7a2a2a}
+.pbtn.blk{border-color:#4a4f57} .pbtn.blk.sel{background:#2a2f36}
+#log{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;color:var(--ink2);max-height:130px;overflow:auto}
+#log li{padding:4px 0;border-bottom:1px dashed #17222f}
+.cause{display:block;width:100%;text-align:right;margin:6px 0;padding:9px 11px;border-radius:10px;border:1px solid var(--line2);background:#0d1826;color:var(--ink);cursor:pointer;font:600 13.5px Cairo,system-ui,sans-serif}
+.cause.sel{border-color:var(--teal);background:#0f2a25}
+.done{border-color:var(--teal)!important}
+.dot{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);cursor:pointer;font:700 11.5px Cairo,system-ui,sans-serif;
+     color:#04121a;background:#37d6b0;border:0;border-radius:999px;padding:5px 9px;box-shadow:0 2px 10px rgba(0,0,0,.45);white-space:nowrap}
+.dot.act{background:#ffcf7a}
+@media(max-width:900px){.pbgrid{grid-template-columns:1fr}.stage{height:420px}}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
+<header class="hdr"><div class="wrap hdr-in">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt="ENG:Datrix"><span class="word">ENG<span class="colon">:</span>Datrix</span></a>
+<button class="burger" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="display:block"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+<nav class="nav"><a href="../">الرئيسية</a><a href="../path/">ابدأ من الصفر</a><a href="../challenge/">تحدي الأعطال</a><a href="../cars/">العربيات</a><a href="../engines/">المواتير</a><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+</div></header><main class="wrap pb">
+<div class="crumb"><a href="../index.html">الرئيسية</a> / <span>تشخيص 3D</span></div>
+<h1>شغل ورشة حقيقي: أمر شغل، عربية، وأفوميتر</h1>
+<p class="lead">تلات سيناريوهات أعطال في حوض المحرك. اقرا أمر الشغل، حط طرفي الأفوميتر على الأجزاء اللي في المشهد، وحدّد السبب.
+كل قراءة محسوبة من موديل الدايرة المكتوب تحت، فالأرقام بتتغير مع السيناريو وحالة المحرك (شغال/واقف).</p>
+
+<div class="pbgrid">
+<div>
+  <div class="pbcard wo">
+    <h2 id="scnTitle">—</h2>
+    <dl>
+      <dt>العربية</dt><dd id="woCar">—</dd>
+      <dt>الشكوى</dt><dd id="woComplaint">—</dd>
+      <dt>المطلوب</dt><dd id="woTask">—</dd>
+    </dl>
+    <div class="prow" style="margin-top:12px">
+      <button class="pbtn" id="engToggle" type="button">المحرك: واقف</button>
+      <button class="pbtn" id="resetBtn" type="button">امسح القياسات</button>
+      <button class="pbtn" id="nextBtn" type="button">السيناريو التالي</button>
+    </div>
+  </div>
+  <div class="stage" id="stage"><div class="marks" id="marks"></div></div>
+  <p style="color:#8fa2b6;font-size:13px;margin:8px 0 0">لف المشهد بالماوس. النقط بتتحرك مع الأجزاء، ولو الجزء رجع لورا النقطة بتختفي.</p>
+</div>
+
+<div>
+  <div class="pbcard">
+    <h2>الأفوميتر</h2>
+    <div class="dmm">
+      <div class="scr"><b id="dval">---</b><span id="dunit">فولت DC</span></div>
+      <div class="prow">
+        <button class="pbtn red sel" id="pRed" type="button">الطرف الأحمر</button>
+        <button class="pbtn blk" id="pBlack" type="button">الطرف الأسود</button>
+      </div>
+      <div style="font-size:12.5px;color:#8fa2b6;margin-top:8px">
+        أحمر: <b id="redT" style="color:#ffb0b0">مش موصول</b> · أسود: <b id="blackT" style="color:#cfd6de">مش موصول</b>
+      </div>
+    </div>
+    <ul id="log"><li>لسه مفيش قياسات.</li></ul>
+  </div>
+
+  <div class="pbcard">
+    <h2>السبب إيه؟</h2>
+    <div id="causes"></div>
+    <button class="pbtn" id="submitBtn" type="button" style="width:100%;margin-top:8px">أكّد السبب</button>
+    <div id="result" style="margin-top:10px;font-size:13.5px;line-height:1.9;color:#9fb3c8"></div>
+  </div>
+
+  <div class="pbcard" style="font-size:12.5px;color:#7f97ae;line-height:1.9">
+    موديل الدايرة: بطارية 12 فولت، شريط أرضي بمقاومة، كابل شحن، ومارش بسولينويد. القراءة = فرق الجهد بين النقطتين في الحالة المختارة،
+    ومفيش هنا أي رقم من عربية حقيقية — دي أرقام تعليمية محسوبة.
+  </div>
+</div>
+</div>
+</main><footer><div class="wrap foot">
+<a class="brand" href="../index.html"><img src="../assets/logo-mark.png" alt=""><span>ENG<span class="colon">:</span>Datrix</span></a>
+<nav><a href="../mechanics/">ميكانيكا</a><a href="../electrical/">كهرباء</a><a href="../control/">كنترول</a><a href="../tuning/">تيوننج</a><a href="../faults/">أعطال</a><a href="../scanners/">أجهزة الكشف</a><a href="../sim/">محاكاة</a></nav>
+<div>© 2026 ENG:Datrix</div>
+<div class="note-small" style="flex-basis:100%;margin-top:6px">مجسمات السيارات: ستة أجسام مرخّصة CC0 1.0 من tevy.dev، واحد لكل عائلة (سيدان، هاتشباك، SUV، بيك أب، كوبيه، فان). كل موديل بياخد جسم عيلته ومتحجّم على طوله وعرضه وارتفاعه وقاعدة عجلاته الحقيقية، فهو مش سكان مصنع ولا نسخة مطابقة للموديل.</div>
+</div>
+<div class="wrap note-small">المحتوى تعليمي مبني على مبادئ الهندسة الميكانيكية والكهربائية. أرقام الضبط النهائية دايمًا من كتالوج العربية نفسها.</div>
+</footer>
+<script src="../assets/app.js?v=5" defer></script><script src="../assets/hits.js?v=2" defer></script>
+<script src="../assets/motion.js?v=4" defer></script>
+</body></html>
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script>
+<script type="module">
+const SCN = [{"id": "ground", "title": "مش بتدوّر — طقطقة من ناحية المارش", "car": "تويوتا كورولا 1.6 · 2019 · 142٬300 كم", "complaint": "العربية مش بتدوّر خالص. صوت طقطقة سريعة من ناحية المارش، والأنوار بتضعف لما أحاول أدوّر. البطارية عمرها سنة.", "task": "حدّد سبب عدم الدوارة بالقياس، مش بالتخمين. عندك أفوميتر ونقط القياس على الأجزاء.", "off": {"bat_neg|bat_pos": 12.6, "bat_pos|strap": 10.4, "bat_pos|engine": 10.4, "bat_pos|starter_term": 12.55, "bat_neg|engine": 2.2, "bat_neg|strap": 2.2, "bat_neg|starter_term": 0.05, "alt_bplus|bat_pos": 12.6, "bat_neg|alt_bplus": 0.0, "solenoid_term|starter_term": 12.5}, "run": {}}, {"id": "battery", "title": "بتدوّر ببطء والنهاردة مادارتش", "car": "هيونداي إلنترا 1.6 · 2021 · 96٬800 كم", "complaint": "من أسبوع العربية بتدوّر ببطء، والنهاردة مادارتش خالص. الأنوار نورت خافت، ومفيش طقطقة من المارش.", "task": "قيس وقرر: البطارية ولا الشحن ولا المارش؟", "off": {"bat_neg|bat_pos": 11.9, "bat_pos|strap": 11.88, "bat_pos|engine": 11.88, "bat_pos|starter_term": 11.85, "bat_neg|engine": 0.02, "bat_neg|strap": 0.02, "bat_neg|starter_term": 0.03, "alt_bplus|bat_pos": 11.9, "bat_neg|alt_bplus": 0.0}, "run": {"bat_neg|bat_pos": 14.1, "bat_neg|alt_bplus": 14.2, "alt_bplus|bat_pos": 0.1}}, {"id": "charging", "title": "بتدوّر عادي بس لمبة البطارية منورة", "car": "شيفروليه أوبترا 1.5 · 2019 · 118٬400 كم", "complaint": "العربية بتدوّر عادي، بس لمبة البطارية منورة على التابلوه، والأنوار بتضعف بالليل والتكييف بيهدّي.", "task": "قياس واحد أو اتنين بيحسموها: مين المسؤول عن الشحن؟", "off": {"bat_neg|bat_pos": 12.4, "bat_pos|strap": 12.38, "bat_neg|engine": 0.02, "alt_bplus|bat_pos": 12.4, "bat_neg|alt_bplus": 0.0}, "run": {"bat_neg|bat_pos": 12.6, "bat_neg|alt_bplus": 12.7, "alt_bplus|bat_pos": 0.1}}];
+const CAUSES = [["البطارية فاضية", "شريط الأرضي بين البلوك والشاسيه مرتخي أو متأكسد", "المارش تالف"], ["البطارية مشحونة ناقصة أو تالفة", "الدينامو مش بيشحن", "المارش محتاج تغيير"], ["سير المجموعة مقطوع", "الدينامو أو المنظّم مش بيشحن", "البطارية محتاجة تتغير"]];
+const ANSWER = [1, 0, 1];
+const WHY = ["فولت البطارية سليم (12.6) والفرق بين قطب البطارية السالب وبلوك المحرك 2.2 فولت — يعني في سقوط جهد على شريط الأرضي، فالتيار مش لاقي طريق رجوع للمارش. الطقطقة هي السولينويد بيحاول والجهد بينهار. الحل: فك الشريط، نضّف نقاط التثبيت من الصدأ والبوية، واربطه بعزم الكتالوج.", "الفولت الساكن 11.9 (المفروض 12.5–12.8)، وبعد ما العربية دارت الفولت طلع 14.1 على البطارية و14.2 على الدينامو — يعني الشحن شغال تمام. المشكلة في البطارية نفسها: لازم اختبار حمل، ولو فشل تتغير. متغيرش دينامو سليم.", "بعد التشغيل المفروض تشوف 13.8–14.4 فولت على قطب البطارية. هنا الفولت 12.6 على البطارية و12.7 على الدينامو — يعني الدينامو مش بيشحن (أو المنظّم بايظ). لو السير مقطوع كانت البطارية هتقرا أقل بكتير وهتلاقي صوت/حرارة. لازم فحص الدينامو والمنظم قبل تغيير البطارية."];
+const POINTS = [{"id": "bat_pos", "label": "قطب البطارية +", "dy": -24}, {"id": "bat_neg", "label": "قطب البطارية −", "dy": 24}, {"id": "alt_bplus", "label": "دينامو B+", "dy": 0}, {"id": "strap", "label": "شريط الأرضي", "dy": -22}, {"id": "starter_term", "label": "طرف المارش 30", "dy": -20}, {"id": "solenoid_term", "label": "سولينويد 50", "dy": 26}, {"id": "engine", "label": "بلوك المحرك", "dy": 22}];
+
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), marks = $('marks');
+let api = null, dots = [], idx = 0, running = false, red = null, black = null, selected = 'red';
+let picks = null, measurements = 0, answered = false, score = 100;
+
+function pair(a, b) { return [a, b].sort().join('|'); }
+
+function reading() {
+  if (!red || !black || red === black) return null;
+  const s = SCN[idx];
+  const table = running && s.run && Object.keys(s.run).length ? Object.assign({}, s.off, s.run) : s.off;
+  const v = table[pair(red, black)];
+  return (v === undefined) ? { text: 'OL', unit: 'فولت', open: true } : { text: v.toFixed(2), unit: 'فولت', open: false };
+}
+
+function paintMeter() {
+  const r = reading();
+  $('dval').textContent = r ? r.text : '---';
+  $('dunit').textContent = r ? (r.open ? 'دايرة مفتوحة' : 'فولت DC') : 'فولت DC';
+  $('redT').textContent = red ? POINTS.find(p => p.id === red).label : 'مش موصول';
+  $('blackT').textContent = black ? POINTS.find(p => p.id === black).label : 'مش موصول';
+  $('pRed').classList.toggle('sel', selected === 'red');
+  $('pBlack').classList.toggle('sel', selected === 'black');
+  dots.forEach(d => d.el.classList.toggle('act', d.id === red || d.id === black));
+}
+
+function logLine(text) {
+  const log = $('log');
+  if (log.firstChild && log.firstChild.textContent === 'لسه مفيش قياسات.') log.innerHTML = '';
+  const li = document.createElement('li');
+  li.textContent = text;
+  log.prepend(li);
+}
+
+function attach(which, id) {
+  if (answered) return;
+  if (which === 'red') red = (red === id) ? null : id;
+  else black = (black === id) ? null : id;
+  paintMeter();
+  const r = reading();
+  if (r && red && black) {
+    measurements++;
+    score = Math.max(40, score - 4);
+    logLine(POINTS.find(p => p.id === red).label + ' / ' + POINTS.find(p => p.id === black).label + ' = ' + r.text + (r.open ? ' (OL)' : ' فولت'));
+  }
+}
+
+function paintScenario() {
+  const s = SCN[idx];
+  $('scnTitle').textContent = 'أمر شغل ' + (idx + 1) + ' من ' + SCN.length + ': ' + s.title;
+  $('woCar').textContent = s.car;
+  $('woComplaint').textContent = s.complaint;
+  $('woTask').textContent = s.task;
+  $('causes').innerHTML = '';
+  picks = null; answered = false; red = null; black = null; measurements = 0; score = 100;
+  CAUSES[idx].forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cause'; b.textContent = (i + 1) + ') ' + c;
+    b.onclick = () => {
+      if (answered) return;
+      picks = i;
+      [...$('causes').children].forEach((x, k) => x.classList.toggle('sel', k === i));
+    };
+    $('causes').appendChild(b);
+  });
+  $('result').innerHTML = '';
+  $('log').innerHTML = '<li>لسه مفيش قياسات.</li>';
+  $('engToggle').textContent = 'المحرك: واقف';
+  running = false;
+  paintMeter();
+}
+
+function submit() {
+  if (answered) return;
+  if (picks === null) { $('result').textContent = 'اختار السبب من التلاتة الأول.'; return; }
+  answered = true;
+  const ok = picks === ANSWER[idx];
+  if (!ok) score = Math.max(0, score - 25);
+  $('result').innerHTML = '<b style="color:' + (ok ? '#37d6b0' : '#ff8f8f') + '">' + (ok ? 'صح.' : 'مش صح.') + '</b> '
+    + WHY[idx] + '<br><span style="color:#7f97ae">قياسات: ' + measurements + ' · النتيجة: ' + score + '/100</span>';
+}
+
+async function mountScene() {
+  const mod = await import('../assets/bay3d.js');
+  const fig = document.createElement('figure');
+  fig.style.cssText = 'margin:0;width:100%;height:100%;position:relative;z-index:1';
+  stage.insertBefore(fig, marks);
+  api = mod.mountBay(fig);
+  const all = mod.BAYPARTS || [];
+  const v = api.camera.position.clone();
+  POINTS.forEach(p => {
+    const part = all.find(x => x.userData && x.userData.id === p.id);
+    if (!part) return;
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'dot'; el.textContent = p.label;
+    el.style.transform = 'translate(-50%, calc(-50% + ' + (p.dy || 0) + 'px))';
+    el.onclick = (ev) => { ev.stopPropagation(); attach(selected, p.id); };
+    marks.appendChild(el);
+    dots.push({ el, obj: part, id: p.id });
+  });
+  (function tick() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    dots.forEach(d => {
+      d.obj.getWorldPosition(v); v.project(api.camera);
+      const vis = v.z < 1;
+      d.el.style.display = vis ? 'block' : 'none';
+      if (!vis) return;
+      d.el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+      d.el.style.top = ((-v.y * 0.5 + 0.5) * h) + 'px';
+    });
+    requestAnimationFrame(tick);
+  })();
+}
+
+$('pRed').onclick = () => { selected = 'red'; paintMeter(); };
+$('pBlack').onclick = () => { selected = 'black'; paintMeter(); };
+$('engToggle').onclick = () => {
+  running = !running;
+  $('engToggle').textContent = running ? 'المحرك: شغال' : 'المحرك: واقف';
+  paintMeter();
+};
+$('resetBtn').onclick = () => { red = null; black = null; paintMeter(); };
+$('submitBtn').onclick = submit;
+$('nextBtn').onclick = () => { idx = (idx + 1) % SCN.length; paintScenario(); };
+
+paintScenario();
+mountScene().catch(e => { $('result').textContent = 'المشهد مشتغلش: ' + e.message; });
+</script>

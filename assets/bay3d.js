@@ -106,8 +106,8 @@ function buildBay(root) {
   root.add(st);
   add(st, cyl(5.2, 5.2, 13, 28), M.case, [0, 0, 0], { rot: [0, 0, Math.PI / 2], id: 'starter', ar: 'المارش (السلف)', en: 'Starter' });
   add(st, cyl(2.4, 2.4, 6.4, 20), M.case, [9.4, 0, 0], { rot: [0, 0, Math.PI / 2], id: 'solenoid', ar: 'السولينويد', en: 'Solenoid' });
-  add(st, cyl(0.9, 0.9, 2.2), M.brass, [9.4, 3.4, 0], { id: 'starter_term', ar: 'طرف المارش (30)', en: 'Starter B+' });
-  add(st, cyl(0.9, 0.9, 2.2), M.steel, [9.4, -3.4, 0], { id: 'solenoid_term', ar: 'طرف إشارة السولينويد (50)', en: 'Solenoid 50' });
+  add(st, cyl(0.9, 0.9, 2.2), M.brass, [9.4, 3.4, 0], { id: 'starter_term', ar: 'طرف المارش (30)', en: 'Starter B+', kind: 'probe' });
+  add(st, cyl(0.9, 0.9, 2.2), M.steel, [9.4, -3.4, 0], { id: 'solenoid_term', ar: 'طرف إشارة السولينويد (50)', en: 'Solenoid 50', kind: 'probe' });
 
   // ---- alternator on the belt side, with its B+ stud
   const alt = new THREE.Group();
@@ -152,6 +152,24 @@ function buildBay(root) {
   add(root, cyl(3.4, 3.4, 12, 24), M.alu, [-40, 12, -18], { id: 'coolant_bottle', ar: 'قربة المية', en: 'Coolant bottle' });
   add(root, box(10, 6, 8), M.plastic, [-30, 12, -20], { id: 'airbox', ar: 'علبة فلتر الهوا', en: 'Air box' });
   add(root, cyl(2.2, 2.2, 10, 20), M.plastic, [-22, 12, -18], { rot: [0, 0, Math.PI / 2], id: 'maf', ar: 'حساس MAF', en: 'MAF sensor' });
+  // ---- plumbing and belt: what makes a bay read as a bay and not as boxes
+  cable(root, [-41, 14, -8], [-16, 20, 0], 2.6, 1.5, M.rubber, { id: 'hose_upper', ar: 'خرطوم الردياتير العلوي', en: 'Upper radiator hose' });
+  cable(root, [-41, -4, 8], [-14, -6, 6], 2.2, 1.5, M.rubber, { id: 'hose_lower', ar: 'خرطوم الردياتير السفلي', en: 'Lower radiator hose' });
+  cable(root, [-30, 16, -20], [-6, 20, -8], 1.6, 1.2, M.plastic, { id: 'intake_pipe', ar: 'ماسورة سحب الهوا', en: 'Intake pipe' });
+  cable(root, [-40, 18, -18], [-36, 10, -14], 1.2, 0.7, M.rubber, { id: 'bottle_hose', ar: 'خرطوم قربة المية', en: 'Coolant bottle hose' });
+  add(root, rbox(30, 3, 18, 0.6), M.plastic, [-2, 25.4, 2], { id: 'engine_cover', ar: 'غطا المحرك (بلاستيك)', en: 'Engine cover' });
+  // pulleys on the belt side, and the belt itself as one loop
+  const pul = [[20, 2, 16, 6.2], [30, 4, 16, 3.2], [12, -6, 16, 7.2], [24, -8, 16, 2.6]];
+  pul.forEach((pp, i) => add(root, cyl(pp[3], pp[3], 1.8, 26), i === 2 ? M.steel : M.case,
+    [pp[0], pp[1], pp[2]], { rot: [Math.PI / 2, 0, 0], id: 'pulley' + i, ar: 'بكرة (سيور)', en: 'Pulley' }));
+  const beltPts = pul.map((pp) => new THREE.Vector3(pp[0], pp[1], pp[2]));
+  beltPts.push(beltPts[0]);
+  const beltCurve = new THREE.CatmullRomCurve3(beltPts, true);
+  add(root, new THREE.TubeGeometry(beltCurve, 60, 0.55, 8, true), M.rubber, [0, 0, 0],
+    { id: 'belt', ar: 'سير المجموعة', en: 'Drive belt' });
+  // battery label plate, so the + side reads at a glance
+  add(root, box(6, 3, 0.4), M.red, [-33.6, 2.4, 24.9], { id: 'bat_label', ar: 'ملصق البطارية', en: 'Battery label' });
+
 }
 
 export function mountBay(host) {
