@@ -65,7 +65,7 @@ def card(mk, m):
             f'{tag}</a>')
 
 
-def build(slug, source=None, source_gen=None, anchor=None):
+def build(slug, source=None, source_gen=None, anchor=None, source_name=None, source_host=None):
     by = {m["slug"]: (mk, m) for mk in catalog.MAKES for m in mk["models"]}
     if slug not in by:
         print("not in catalog:", slug)
@@ -78,9 +78,11 @@ def build(slug, source=None, source_gen=None, anchor=None):
     html = modernize(html)
     if source:
         gen_note = f" ({source_gen})" if source_gen else ""
-        note = ('<p class="note-small" id="src">مصدر الأرقام: بيانات الصانع المنشورة في صفحة الموديل على ويكيبيديا'
-                f'{gen_note}، <a href="{source}" rel="noopener" target="_blank">en.wikipedia.org</a>، '
-                'مراجَعة 22 ديسمبر 2026. النسخة المصرية قد تختلف في التجهيز، والأبعاد واحدة.</p>\n')
+        site_name = source_name or "ويكيبيديا"
+        host = source_host or "en.wikipedia.org"
+        note = (f'<p class="note-small" id="src">مصدر الأرقام: {site_name}'
+                f'{gen_note}، <a href="{source}" rel="noopener" target="_blank">{host}</a>، '
+                'مراجَعة 25 ديسمبر 2026. النسخة المصرية قد تختلف في التجهيز، والأبعاد واحدة.</p>\n')
         i = html.find('<h2 id="sim"')
         if i > 0:
             html = html[:i] + note + html[i:]
@@ -119,6 +121,8 @@ if __name__ == "__main__":
     ap.add_argument("models", nargs="+", help="slug or slug:anchor-slug")
     ap.add_argument("--source", default=None)
     ap.add_argument("--source-gen", default=None)
+    ap.add_argument("--source-name", default=None)
+    ap.add_argument("--source-host", default=None)
     a = ap.parse_args()
     ok = 0
     for spec in a.models:
@@ -126,5 +130,5 @@ if __name__ == "__main__":
             slug, anchor = spec.split(":", 1)
         else:
             slug, anchor = spec, None
-        ok += 1 if build(slug, a.source, a.source_gen, anchor) else 0
+        ok += 1 if build(slug, a.source, a.source_gen, anchor, a.source_name, a.source_host) else 0
     print("done", ok)
