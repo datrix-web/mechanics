@@ -2200,3 +2200,60 @@ def fuel_pump_circuit():
     return "".join(o)
 
 DIAGRAMS["fuel_pump_circuit"] = fuel_pump_circuit()
+
+
+def starter_circuit():
+    W, H = 900, 400
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="دائرة المارش: طرف 30 الدايم وطرف 50 من مفتاح الكونتاكت والسولينويد وشريط الأرضي" style="direction:ltr">', defs("st")]
+    # battery
+    o.append(_b(40, 170, 150, 84, "box"))
+    o.append(_t(115, 204, "بطارية", "svg-lbl", size=15))
+    o.append(_t(115, 226, "12.6 فولت", "svg-sm"))
+    o.append('<circle cx="58" cy="170" r="5" fill="#ffb648"/>')
+    o.append('<circle cx="172" cy="170" r="5" fill="rgba(120,180,255,.8)"/>')
+    o.append(_t(58, 158, "+", "svg-lbl", size=14))
+    o.append(_t(172, 158, "−", "svg-lbl", size=14))
+    # ignition switch
+    o.append(_b(250, 30, 170, 46, "box-a"))
+    o.append(_t(335, 58, "مفتاح الكونتاكت (ST)", "svg-lbl", size=13))
+    # neutral / clutch switch
+    o.append(_b(250, 106, 170, 46, "box-a"))
+    o.append(_t(335, 128, "سويتش الفتيس (Neutral)", "svg-lbl", size=12))
+    o.append(_t(335, 144, "أو دبرياج أوتوماتيك", "svg-sm"))
+    # starter + solenoid
+    o.append(_b(620, 96, 150, 54, "box-g"))
+    o.append(_t(695, 118, "سولينويد", "svg-lbl", size=14))
+    o.append(_t(695, 138, "طرف 50", "svg-sm"))
+    o.append('<circle cx="700" cy="222" r="56" class="box"/>')
+    o.append(_t(700, 216, "مارش", "svg-lbl", size=15))
+    o.append(_t(700, 236, "موتور", "svg-sm"))
+    o.append(_t(620, 176, "30", "svg-lbl", size=13, anchor="end"))
+    # engine block + ground strap
+    o.append(_b(430, 268, 170, 60, "box"))
+    o.append(_t(515, 296, "بلوك المحرك", "svg-lbl", size=14))
+    o.append(_t(515, 314, "أرضي المارش بيعدي من هنا", "svg-sm"))
+    # heavy cable battery + -> terminal 30
+    o.append('<path d="M190 170 H604 V150" class="ln-w" stroke-width="5"/>')
+    o.append(_t(420, 162, "كابل سميك (بيشيل 150–300 أمبير)", "svg-sm"))
+    # terminal 50 wire
+    o.append('<path d="M335 76 V106" class="ln-a"/>')
+    o.append('<path d="M420 128 H560 V122 H618" class="ln-a"/>')
+    o.append(_t(520, 110, "سلك رفيع — أمر تشغيل بس", "svg-sm"))
+    # solenoid -> motor
+    o.append('<path d="M695 150 V166" class="ln-w" stroke-width="4"/>')
+    # battery - -> engine block (strap)
+    o.append('<path d="M172 254 V298 H430" class="ln"/>')
+    o.append(_t(300, 292, "شريط الأرضي", "svg-sm"))
+    # engine block -> starter body ground
+    o.append('<path d="M600 298 H644 V252" class="ln"/>')
+    # notes
+    o.append(_b(30, 336, 410, 52, "box-w"))
+    o.append(_t(235, 358, "طرف 30 فيه 12 فولت دايم من البطارية.", "svg-sm"))
+    o.append(_t(235, 378, "طرف 50 مبيبقاش فيه فولت غير وقت التدوير — لأنه أمر، مش تغذية.", "svg-sm"))
+    o.append(_b(460, 336, 412, 52, "box-g"))
+    o.append(_t(666, 358, "50 فيه 12 والمارش ساكت؟ مارش أو أرضي.", "svg-sm"))
+    o.append(_t(666, 378, "30 فيه 12 و50 صفر؟ المشكلة في المفتاح أو سويتش الفتيس أو الريلاي.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+DIAGRAMS["starter_circuit"] = starter_circuit()
