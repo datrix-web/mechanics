@@ -2138,3 +2138,65 @@ for _k, _f in [("tool_kit", tool_kit), ("safety_zones", safety_zones), ("system_
                ("oil_steps", oil_steps), ("filter_belt_check", filter_belt_check), ("tyre_wear", tyre_wear),
                ("engine_map", engine_map), ("trans_pressures", trans_pressures), ("tuning_limits", tuning_limits)]:
     DIAGRAMS[_k] = _f()
+
+
+def fuel_pump_circuit():
+    W, H = 900, 400
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="دائرة طرمبة البنزين: فيوز وريلاي وأطراف 30 و87 و85 و86 وأرضي" style="direction:ltr">', defs("fp")]
+    # battery
+    o.append(_b(40, 160, 150, 84, "box"))
+    o.append(_t(115, 194, "بطارية", "svg-lbl", size=15))
+    o.append(_t(115, 216, "12.6 فولت", "svg-sm"))
+    o.append(f'<circle cx="58" cy="160" r="5" fill="#ffb648"/>')
+    o.append(f'<circle cx="172" cy="160" r="5" fill="rgba(120,180,255,.8)"/>')
+    o.append(_t(58, 148, "+", "svg-lbl", size=14))
+    o.append(_t(172, 148, "−", "svg-lbl", size=14))
+    # fuse
+    o.append(_b(250, 96, 130, 52, "box-a"))
+    o.append(_t(315, 120, "فيوز 15A", "svg-lbl", size=14))
+    o.append(_t(315, 138, "يحمي السلك", "svg-sm"))
+    # relay
+    o.append(_b(430, 78, 190, 130, "box"))
+    o.append(_t(525, 104, "ريلاي الطرمبة", "svg-lbl", size=15))
+    o.append(_t(452, 132, "30", "svg-sm", anchor="start"))
+    o.append(_t(452, 176, "87", "svg-sm", anchor="start"))
+    o.append(_t(598, 132, "86", "svg-sm", anchor="end"))
+    o.append(_t(598, 176, "85", "svg-sm", anchor="end"))
+    o.append(f'<path d="M470 126 H500 V182 H470" fill="none" stroke="#19c6ff" stroke-width="2"/>')
+    o.append(_t(525, 156, "ملف + كونتاكت", "svg-sm"))
+    # pump
+    o.append(f'<circle cx="770" cy="196" r="46" class="box"/>')
+    o.append(_t(770, 190, "طرمبة", "svg-lbl", size=15))
+    o.append(_t(770, 210, "بنزين", "svg-sm"))
+    # ECU
+    o.append(_b(430, 262, 190, 66, "box-g"))
+    o.append(_t(525, 288, "الكمبيوتر (ECU)", "svg-lbl", size=14))
+    o.append(_t(525, 308, "بيأرضي طرف 85", "svg-sm"))
+    # ignition
+    o.append(_b(250, 8, 150, 44, "box-a"))
+    o.append(_t(325, 36, "كونتاكت +12", "svg-lbl", size=13))
+    # wires
+    o.append('<path d="M190 160 V122 H248" class="ln-w" stroke-width="5"/>')          # battery+ -> fuse
+    o.append('<path d="M380 122 H430" class="ln-w" stroke-width="5"/>')               # fuse -> 30
+    o.append('<path d="M620 130 H700 V170 H726" class="ln-w" stroke-width="5"/>')     # 87 -> pump
+    o.append(_t(660, 158, "طرف 87", "svg-sm"))
+    o.append('<path d="M325 52 V96" class="ln-a"/>')                                  # ignition -> 86 (via fuse area)
+    o.append('<path d="M325 52 H600 V108" class="ln-a"/>')
+    o.append('<path d="M525 208 V262" class="ln-a"/>')                                # 85 -> ECU
+    o.append('<path d="M770 242 V296" class="ln"/>')                                  # pump - -> ground
+    o.append('<path d="M744 296 h52 M752 302 h36 M760 308 h20" stroke="#5b7a9e" stroke-width="2.5"/>')
+    o.append(_t(770, 328, "أرضي الشاسيه", "svg-sm"))
+    o.append('<path d="M115 244 V286" class="ln"/>')                                  # battery - -> ground
+    o.append('<path d="M89 286 h52 M97 292 h36 M105 298 h20" stroke="#5b7a9e" stroke-width="2.5"/>')
+    o.append(_t(115, 318, "أرضي", "svg-sm"))
+    # notes
+    o.append(_b(30, 336, 400, 52, "box-w"))
+    o.append(_t(230, 358, "طرف 30 دايم فيه 12 فولت حتى والمفتاح مقفول.", "svg-sm"))
+    o.append(_t(230, 378, "طرف 87 هو اللي بيروح للطرمبة، ومبيبقاش فيه فولت غير لما الريلاي يشتغل.", "svg-sm"))
+    o.append(_b(452, 336, 420, 52, "box-g"))
+    o.append(_t(662, 358, "30 فيه فولت و87 مفيش؟ يبقى الريلاي أو أمر الكمبيوتر على 85.", "svg-sm"))
+    o.append(_t(662, 378, "87 فيه فولت والطرمبة مش شغالة؟ يبقى الأرضي أو الطرمبة نفسها.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+DIAGRAMS["fuel_pump_circuit"] = fuel_pump_circuit()
