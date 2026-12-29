@@ -2311,3 +2311,48 @@ def vdrop_test():
     return "".join(o)
 
 DIAGRAMS["vdrop_test"] = vdrop_test()
+
+
+def starter_inside():
+    W, H = 900, 420
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="المارش من جوه: السولينويد والبنيون والكونتاكت والموتور والفرش" style="direction:ltr">', defs("si")]
+    # body
+    o.append(_b(150, 90, 560, 220, "box"))
+    o.append(_t(430, 78, "جسم المارش", "svg-lbl", size=14))
+    # solenoid
+    o.append(_b(180, 110, 170, 80, "box-g"))
+    o.append(_t(265, 136, "سولينويد", "svg-lbl", size=14))
+    o.append(_t(265, 158, "ملف سحب + ملف تثبيت", "svg-sm"))
+    o.append(_t(265, 176, "طرف 50 بيدخله أمر", "svg-sm"))
+    # contact
+    o.append(_b(380, 118, 120, 64, "box-a"))
+    o.append(_t(440, 142, "كونتاكت", "svg-lbl", size=13))
+    o.append(_t(440, 162, "30 ← الموتور", "svg-sm"))
+    # pinion
+    o.append('<circle cx="560" cy="150" r="34" class="box"/>')
+    o.append(_t(560, 146, "بنيون", "svg-lbl", size=13))
+    o.append(_t(560, 164, "ترس", "svg-sm"))
+    o.append('<circle cx="650" cy="150" r="46" fill="none" stroke="#5b7a9e" stroke-width="2" stroke-dasharray="5 5"/>')
+    o.append(_t(650, 214, "ترس الفلاي ويل", "svg-sm"))
+    # motor
+    o.append(_b(200, 220, 300, 70, "box"))
+    o.append(_t(350, 246, "موتور المارش", "svg-lbl", size=14))
+    o.append(_t(350, 268, "أرماتور + فرش (فحمات)", "svg-sm"))
+    # lever
+    o.append('<path d="M300 202 H552 V188" class="ln-a"/>')
+    o.append(_t(430, 196, "الذراع بيزق البنيون", "svg-sm"))
+    # wires
+    o.append('<path d="M60 60 H430 V118" class="ln-w" stroke-width="5"/>')
+    o.append(_t(60, 48, "من البطارية (30)", "svg-sm", anchor="start"))
+    o.append('<path d="M60 340 H265 V192" class="ln-a"/>')
+    o.append(_t(60, 356, "أمر التشغيل (50)", "svg-sm", anchor="start"))
+    o.append('<path d="M440 182 V220" class="ln-w" stroke-width="4"/>')
+    # notes
+    o.append(_b(30, 372, 410, 40, "box-w"))
+    o.append(_t(235, 396, "50 بيدخل: السولينويد بيزق البنيون للترس وبعدها يقفل الكونتاكت.", "svg-sm"))
+    o.append(_b(460, 372, 412, 40, "box-g"))
+    o.append(_t(666, 396, "30 بيدخل: الكونتاكت بيوصّله للموتور، والرجوع أرضي من جسم المارش.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+DIAGRAMS["starter_inside"] = starter_inside()
