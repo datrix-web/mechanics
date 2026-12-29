@@ -2356,3 +2356,50 @@ def starter_inside():
     return "".join(o)
 
 DIAGRAMS["starter_inside"] = starter_inside()
+
+
+def clutch_hydraulic():
+    W, H = 900, 400
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="دايرة الدبرياج الهيدروليكية: الدواسة والماستر وخط السائل والسلايف وبليه الفصل" style="direction:ltr">', defs("cl")]
+    # pedal
+    o.append('<path d="M60 300 L60 150" stroke="#8fb4d8" stroke-width="6" stroke-linecap="round"/>')
+    o.append('<rect x="40" y="296" width="44" height="14" rx="5" class="box-a"/>')
+    o.append(_t(62, 334, "الدواسة", "svg-sm"))
+    o.append(_t(62, 128, "شوط حر 10–25 مم", "svg-sm"))
+    o.append('<path d="M60 150 H150" class="ln"/>')
+    # reservoir
+    o.append(_b(150, 40, 130, 56, "box"))
+    o.append(_t(215, 64, "خزان السائل", "svg-lbl", size=13))
+    o.append(_t(215, 84, "DOT4", "svg-sm"))
+    # master
+    o.append('<path d="M215 96 V150" class="ln"/>')
+    o.append(_b(150, 150, 150, 90, "box-a"))
+    o.append(_t(225, 180, "الماستر", "svg-lbl", size=14))
+    o.append(_t(225, 202, "بيحوّل الدوسة لضغط", "svg-sm"))
+    o.append(_t(225, 222, "فيه صمام رجوع", "svg-sm"))
+    # line
+    o.append('<path d="M300 195 H470" class="ln-a"/>')
+    o.append(_t(385, 184, "خط السائل", "svg-sm"))
+    o.append('<path d="M470 195 H560" class="ln-a"/>')
+    # slave
+    o.append(_b(560, 150, 150, 90, "box-g"))
+    o.append(_t(635, 180, "السلايف", "svg-lbl", size=14))
+    o.append(_t(635, 202, "بيحرّك الذراع", "svg-sm"))
+    o.append(_t(635, 222, "فيه مسمار تنفيس", "svg-sm"))
+    # release bearing + clutch
+    o.append(f'<circle cx="800" cy="195" r="46" class="box"/>')
+    o.append(_t(800, 190, "بلية", "svg-lbl", size=13))
+    o.append(_t(800, 210, "الفصل", "svg-sm"))
+    o.append('<path d="M710 195 H754" class="ln-w" stroke-width="4"/>')
+    # air bubble note
+    o.append('<circle cx="430" cy="195" r="9" fill="rgba(255,182,72,.25)" stroke="#ffb648"/>')
+    o.append(_t(430, 226, "هوا هنا = فصل ناقص", "svg-sm"))
+    # notes
+    o.append(_b(30, 344, 410, 44, "box-w"))
+    o.append(_t(235, 370, "سائل ناقص أو هوا في الخط = الدواسة بتنزل للأرض والعربية بتقرقش.", "svg-sm"))
+    o.append(_b(460, 344, 412, 44, "box-g"))
+    o.append(_t(666, 370, "التنفيس من الأبعد للأقرب، والسائل الجديد فوق طول الوقت.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+DIAGRAMS["clutch_hydraulic"] = clutch_hydraulic()
