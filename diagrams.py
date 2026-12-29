@@ -2257,3 +2257,57 @@ def starter_circuit():
     return "".join(o)
 
 DIAGRAMS["starter_circuit"] = starter_circuit()
+
+
+def vdrop_test():
+    W, H = 900, 520
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="اختبار سقوط الجهد: مكان طرفي الأفوميتر على كابل الموجب وعلى شريط الأرضي أثناء التدوير" style="direction:ltr">', defs("vd")]
+    # battery
+    o.append(_b(30, 50, 140, 80, "box"))
+    o.append(_t(100, 82, "بطارية", "svg-lbl", size=14))
+    o.append(_t(100, 102, "12.6 فولت", "svg-sm"))
+    o.append('<circle cx="46" cy="50" r="5" fill="#ffb648"/>')
+    o.append('<circle cx="154" cy="50" r="5" fill="rgba(120,180,255,.8)"/>')
+    # starter
+    o.append('<circle cx="790" cy="90" r="50" class="box"/>')
+    o.append(_t(790, 84, "مارش", "svg-lbl", size=14))
+    o.append(_t(790, 104, "طرف 30", "svg-sm"))
+    # engine block
+    o.append(_b(690, 190, 180, 54, "box"))
+    o.append(_t(780, 214, "بلوك المحرك", "svg-lbl", size=13))
+    o.append(_t(780, 232, "نقطة أرضي الشاسيه", "svg-sm"))
+    # heavy positive cable with a bad joint
+    o.append('<path d="M170 50 H420 V90 H738" class="ln-w" stroke-width="5"/>')
+    o.append('<circle cx="420" cy="90" r="7" fill="rgba(255,120,120,.5)" stroke="#ff7b7b" stroke-width="1.5"/>')
+    o.append(_t(420, 72, "كلامب / وصلة", "svg-sm"))
+    # ground strap
+    o.append('<path d="M154 130 V250 H690" class="ln"/>')
+    o.append(_t(420, 244, "شريط الأرضي", "svg-sm"))
+    # meter leads sketch: red/black dots
+    o.append('<circle cx="170" cy="50" r="6" fill="#ff5a5a"/>')
+    o.append('<circle cx="738" cy="90" r="6" fill="#0b0c0f" stroke="#9fb3c8"/>')
+    o.append('<circle cx="154" cy="130" r="6" fill="#ff5a5a"/>')
+    o.append('<circle cx="690" cy="250" r="6" fill="#0b0c0f" stroke="#9fb3c8"/>')
+    # boxes
+    o.append(_b(30, 320, 270, 150, "box-a"))
+    o.append(_t(165, 348, "أ) سقوط على الموجب", "svg-lbl", size=14))
+    o.append(_t(165, 376, "أحمر على قطب البطارية +", "svg-sm"))
+    o.append(_t(165, 398, "أسود على طرف 30", "svg-sm"))
+    o.append(_t(165, 428, "0.42 فولت = سليم", "svg-lbl", size=13))
+    o.append(_t(165, 452, "(أقل من 0.5)", "svg-sm"))
+    o.append(_b(315, 320, 270, 150, "box-a"))
+    o.append(_t(450, 348, "ب) سقوط على الأرضي", "svg-lbl", size=14))
+    o.append(_t(450, 376, "أحمر على قطب البطارية −", "svg-sm"))
+    o.append(_t(450, 398, "أسود على بلوك المحرك", "svg-sm"))
+    o.append(_t(450, 428, "0.05 فولت = سليم", "svg-lbl", size=13))
+    o.append(_t(450, 452, "(أقل من 0.5)", "svg-sm"))
+    o.append(_b(600, 320, 270, 150, "box-w"))
+    o.append(_t(735, 348, "القاعدة", "svg-lbl", size=14))
+    o.append(_t(735, 376, "0.5 فولت أقصى على أي جانب", "svg-sm"))
+    o.append(_t(735, 398, "أكتر من كده = مقاومة عالية", "svg-sm"))
+    o.append(_t(735, 428, "قيس وإنت بتدوّر (تحت حمل)", "svg-lbl", size=13))
+    o.append(_t(735, 452, "مش والعربية واقفة", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+DIAGRAMS["vdrop_test"] = vdrop_test()
