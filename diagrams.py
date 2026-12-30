@@ -2403,3 +2403,52 @@ def clutch_hydraulic():
     return "".join(o)
 
 DIAGRAMS["clutch_hydraulic"] = clutch_hydraulic()
+
+
+def abs_loop():
+    W, H = 900, 400
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="دورة ABS: حساس سرعة وترس نبض ووحدة وصمامات وكاليبر" style="direction:ltr">', defs("ab")]
+    # wheel + tone ring
+    o.append('<circle cx="740" cy="170" r="74" class="box"/>')
+    o.append('<circle cx="740" cy="170" r="46" fill="none" stroke="#5b7a9e" stroke-width="2" stroke-dasharray="4 4"/>')
+    o.append(_t(740, 164, "العجلة", "svg-lbl", size=14))
+    o.append(_t(740, 184, "ترس النبض", "svg-sm"))
+    # sensor
+    o.append(_b(614, 96, 96, 44, "box-a"))
+    o.append(_t(662, 124, "حساس سرعة", "svg-sm"))
+    o.append('<path d="M662 140 V156" class="ln-a"/>')
+    o.append(_t(560, 84, "بيقرا الأسنان", "svg-sm"))
+    # module
+    o.append(_b(370, 120, 180, 96, "box-g"))
+    o.append(_t(460, 146, "وحدة ABS", "svg-lbl", size=14))
+    o.append(_t(460, 168, "بتقارن سرعة الأربع", "svg-sm"))
+    o.append(_t(460, 186, "وبتحكم في الضغط", "svg-sm"))
+    # sensor -> module
+    o.append('<path d="M614 118 H550" class="ln-a"/>')
+    # valve block
+    o.append(_b(170, 120, 150, 96, "box"))
+    o.append(_t(245, 146, "بلوك الصمامات", "svg-lbl", size=13))
+    o.append(_t(245, 168, "يفتح ويقفل", "svg-sm"))
+    o.append(_t(245, 186, "ويقلل الضغط", "svg-sm"))
+    o.append('<path d="M370 168 H320" class="ln"/>')
+    # caliper
+    o.append(_b(40, 130, 110, 76, "box-a"))
+    o.append(_t(95, 156, "الكاليبر", "svg-lbl", size=13))
+    o.append(_t(95, 176, "على الطنبورة", "svg-sm"))
+    o.append('<path d="M170 168 H150" class="ln-w" stroke-width="4"/>')
+    # pedal note
+    o.append(_t(95, 236, "من الماستر", "svg-sm"))
+    o.append('<path d="M95 206 V130" class="ln" stroke-dasharray="0"/>')
+    # notes
+    o.append(_b(30, 300, 410, 84, "box-w"))
+    o.append(_t(235, 326, "الحساس بيبعت نبضات بعدد أسنان الترس اللي بتعدي.", "svg-sm"))
+    o.append(_t(235, 348, "الترس متشقق أو متسخ = نبضات ناقصة، والوحدة بتفصل المنظومة.", "svg-sm"))
+    o.append(_t(235, 370, "عشان كده اللمبة بتنور من غير ما يكون فيه عطل في الفرامل نفسها.", "svg-sm"))
+    o.append(_b(460, 300, 412, 84, "box-g"))
+    o.append(_t(666, 326, "الوحدة بتقارن سرعة كل عجلة بالباقي.", "svg-sm"))
+    o.append(_t(666, 348, "عجلة بطأت أكتر من الباقي = بداية قفل، فالوحدة بتقلل الضغط عليها.", "svg-sm"))
+    o.append(_t(666, 370, "النتيجة: العجلة بتفضل بتلف، والدركسيون بيفضل تحت السيطرة.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+DIAGRAMS["abs_loop"] = abs_loop()
