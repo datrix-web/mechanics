@@ -2452,3 +2452,61 @@ def abs_loop():
     return "".join(o)
 
 DIAGRAMS["abs_loop"] = abs_loop()
+
+
+
+def fan_circuit():
+    W, H = 900, 430
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="دائرة مروحة التبريد: بطارية، فيوز، ريلاي، موتور، وأرضي، وتحكم من ECU" style="direction:ltr">', defs("fc")]
+    # battery
+    o.append(_b(30, 50, 120, 60, "box-a"))
+    o.append(_t(90, 78, "البطارية", "svg-lbl", size=13))
+    o.append(_t(90, 98, "12.6 فولت", "svg-sm"))
+    # fuse
+    o.append(_b(178, 58, 104, 40, "box"))
+    o.append(_t(230, 84, "فيوز 30 أمبير", "svg-sm"))
+    o.append('<path d="M150 78 H178" class="ln-w" stroke-width="4"/>')
+    # relay
+    o.append(_b(320, 26, 168, 142, "box-g"))
+    o.append(_t(404, 48, "ريلاي المروحة", "svg-lbl", size=13))
+    o.append(_b(336, 60, 132, 34, "box"))
+    o.append(_t(402, 82, "كونتاكت القدرة", "svg-sm"))
+    o.append(_b(336, 110, 132, 34, "box"))
+    o.append(_t(402, 132, "ملف التحكم", "svg-sm"))
+    o.append('<path d="M282 78 H336" class="ln-w" stroke-width="4"/>')
+    o.append('<path d="M468 78 H656" class="ln-w" stroke-width="4"/>')
+    o.append(_t(404, 186, "الملف بيقفل الكونتاكت", "svg-sm"))
+    # motor
+    o.append('<circle cx="700" cy="78" r="44" class="box"/>')
+    o.append(_t(700, 72, "موتور", "svg-lbl", size=13))
+    o.append(_t(700, 92, "المروحة", "svg-sm"))
+    # ground
+    o.append('<path d="M700 122 V148" class="ln"/>')
+    o.append('<path d="M676 148 H724" class="ln" stroke-width="3"/>')
+    o.append('<path d="M684 156 H716" class="ln"/>')
+    o.append('<path d="M692 164 H708" class="ln"/>')
+    o.append(_t(700, 182, "أرضي الشاسيه", "svg-sm"))
+    # ECU
+    o.append(_b(320, 222, 175, 78, "box-w"))
+    o.append(_t(407, 248, "ECU", "svg-lbl", size=13))
+    o.append(_t(407, 270, "بيشغّل الريلاي عند 95°م", "svg-sm"))
+    o.append(_t(407, 290, "وبيفصله عند 90°م", "svg-sm"))
+    o.append('<path d="M402 222 V144" class="ln-a"/>')
+    # sensor
+    o.append(_b(110, 230, 150, 62, "box"))
+    o.append(_t(185, 256, "حساس حرارة", "svg-lbl", size=12))
+    o.append(_t(185, 278, "في المية", "svg-sm"))
+    o.append('<path d="M260 260 H320" class="ln"/>')
+    # notes
+    o.append(_b(30, 328, 412, 86, "box-w"))
+    o.append(_t(236, 352, "المروحة واقفة والموتور سخن: قيس 12 فولت على فيشة المروحة.", "svg-sm"))
+    o.append(_t(236, 374, "فولت موجود = الموتور أو الأرضي. مفيش فولت = فيوز أو ريلاي أو إشارة ECU.", "svg-sm"))
+    o.append(_t(236, 396, "قيس الفيوز بالاستمرارية مش بالعين، والريلاي بيتأكد بالكليك والسمع.", "svg-sm"))
+    o.append(_b(458, 328, 412, 86, "box-g"))
+    o.append(_t(664, 352, "فيه كليك والكونتاكت مقفول والمروحة واقفة = الموتور أو الأرضي.", "svg-sm"))
+    o.append(_t(664, 374, "مفيش كليك خالص = الملف أو إشارة الـECU أو الحساس.", "svg-sm"))
+    o.append(_t(664, 396, "المروحة بتشتغل متأخر أوي = الحساس أو الريلاي، مش الرادياتير.", "svg-sm"))
+    o.append('</svg>')
+    return "".join(o)
+
+DIAGRAMS["fan_circuit"] = fan_circuit()
