@@ -128,6 +128,15 @@ let api = null, dots = [], idx = 0, running = false, red = null, black = null, s
 let picks = null, measurements = 0, answered = false, score = 100;
 
 function pair(a, b) { return [a, b].sort().join('|'); }
+// normalize stored measurement keys to the sorted form pair() produces
+SCN.forEach(s => ['off', 'run'].forEach(m => {
+  const t = s[m]; if (!t) return;
+  Object.keys(t).forEach(k => {
+    const parts = k.split('|'); if (parts.length !== 2) return;
+    const nk = pair(parts[0], parts[1]);
+    if (nk !== k) { t[nk] = t[k]; delete t[k]; }
+  });
+}));
 
 function reading() {
   if (!red || !black || red === black) return null;
