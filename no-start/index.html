@@ -13,6 +13,12 @@
 <link rel="stylesheet" href="../assets/fonts/cairo.css">
 <link rel="stylesheet" href="../assets/style.css?v=8">
 
+<style>
+.qa details{border:1px solid var(--line2);border-radius:var(--r2);padding:12px 16px;margin:12px 0;background:rgba(120,180,255,.045)}
+.qa summary{cursor:pointer;font-weight:600;color:var(--ink);line-height:1.8}
+.qa summary::marker{color:var(--acc3)}
+.qa p{margin:10px 0 0;color:var(--mut);line-height:1.9;font-size:15px}
+</style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
@@ -71,9 +77,19 @@
 <div class="callout key"><b class="t">بعد الإصلاح</b>دوّر العربية 3 مرات متتالية وسيبها دقيقة بينهم. لو الفولت بينزل تحت 12.4 بعد كل مرة، البطارية أو الشحن محتاج مراجعة قبل ما تسلّم العربية.</div>
 <div class="pager"><a href="../turbo/"><span>الدرس السابق</span><b>التيربو: قدرة من الهوا</b></a><a class="next" href="../check-engine/"><span>الدرس التالي</span><b>لمبة المحرك: منوّرة ثابتة ولا بتقطع؟</b></a></div>
 <div class="credit"><p>الموقع من شغل <b>ENG:Datrix</b> — مواقع وأنظمة لورش الصيانة · <span class="credit-num" dir="ltr">01091870978</span></p><a class="credit-wa" href="https://wa.me/201091870978?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B4%D9%81%D8%AA%20%D9%85%D9%88%D9%82%D8%B9%20ENG%3ADatrix%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D9%86%D8%B8%D8%A7%D9%85%20%D9%84%D9%88%D8%B1%D8%B4%D8%A9%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/></svg>كلمنا على واتساب</a></div>
+<h2 id="selftest">اختبر نفسك</h2>
+<p>ست حالات من نفس الدرس. قرّر إجابتك الأول، وبعدين افتح الإجابة وقارنها بالقياسات اللي فوق.</p>
+<div class="qa">
+<details><summary>بتسمع طقطقة سريعة من ناحية المارش والأنوار بتضعف لما تدوّر. ده أنهي حالة، وتبدأ بإيه؟</summary><p>دي «مش بتلف». الطقطقة مع ضعف النور معناها فولت واصل ضعيف، فابدأ بفولت البطارية الساكن (أقل من 12.2 = بطارية أو شحن)، وبعدها نظّف الأطراف والأرضي، وبعدها قيس سقوط الجهد على كابل المارش.</p></details>
+<details><summary>العربية بتلف بسرعة غير طبيعية ومش بتدور. إيه أول احتمال تشوفه؟</summary><p>سرعة اللف الزيادة معناها مفيش ضغط انضغاط، فالخطوة الأولى اختبار ضغط الأسطوانات (10–14 بار للبنزين) قبل أي حاجة في الكهربا أو الوقود.</p></details>
+<details><summary>فولت البطارية وقت التشغيل نزل لـ8.9 فولت. ده طبيعي؟</summary><p>لأ. الطبيعي 9.6 فولت أو أكتر وقت التدوير، وأقل من كده معناه بطارية أو كابل أو مارش — مش «بطارية ضعيفة» وخلاص، لازم تقيس سقوط الجهد على الكابل والأرضي قبل ما تغيّر.</p></details>
+<details><summary>العربية بتدوّر ثانية أو اتنين وتموت فورًا، ولمبة المفتاح منوّرة على التابلوه. فين تبص؟</summary><p>لمبة المفتاح المنوّرة معناها الإيموبليزر مش متعرّف على المفتاح. رتّبها مع مضخة الوقود وMAF زي ما الجدول فوق بيقول، لكن ابدأ بالإيموبليزر لأنه أرخص وأسرع فحص.</p></details>
+<details><summary>ضغط الوقود على الريل 1.5 بار في محرك حقن عادي. تعمل إيه؟</summary><p>الطبيعي 3–4 بار للحقن العادي، فـ1.5 بار واطي. ابدأ بالفلتر والريلاي والطرمبة بالترتيب، مش بالبخاخات.</p></details>
+<details><summary>فيه شرارة زرقا قوية، والعربية مش بتدور. تروح على الوقود ولا الكهربا؟</summary><p>الشرارة اتأكدت، فالمسار هو الوقود: اسمع الطرمبة عند الكونتاكت، وقيس الضغط على الريل، وبص على ريحة البنزين بعد تدوير طويل — ريحة قوية معناها حقن شغال، ومفيش ريحة معناها الحقن واقف.</p></details>
+</div>
 </article>
 <aside class="side">
-<div class="toc"><b>في الدرس</b><a href="#q1">السؤال الأول</a><a href="#caseA">الحالة أ: مش بتلف</a><a href="#caseB">الحالة ب: بتلف ومش بتدور</a><a href="#measures">القياسات الحاسمة</a><a href="#repair">خطوات الإصلاح بالأرقام</a></div>
+<div class="toc"><b>في الدرس</b><a href="#q1">السؤال الأول</a><a href="#caseA">الحالة أ: مش بتلف</a><a href="#caseB">الحالة ب: بتلف ومش بتدور</a><a href="#measures">القياسات الحاسمة</a><a href="#repair">خطوات الإصلاح بالأرقام</a><a href="#selftest">اختبر نفسك</a></div>
 <div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/?part=hood" style="color:var(--acc3)">افتح المحاكاة على القطعة دي <i class="ar" aria-hidden="true"></i></a></div>
 </aside>
 </div></main><footer><div class="wrap foot">
