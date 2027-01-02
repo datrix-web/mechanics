@@ -13,6 +13,12 @@
 <link rel="stylesheet" href="../assets/fonts/cairo.css">
 <link rel="stylesheet" href="../assets/style.css?v=8">
 
+<style>
+.qa details{border:1px solid var(--line2);border-radius:var(--r2);padding:12px 16px;margin:12px 0;background:rgba(120,180,255,.045)}
+.qa summary{cursor:pointer;font-weight:600;color:var(--ink);line-height:1.8}
+.qa summary::marker{color:var(--acc3)}
+.qa p{margin:10px 0 0;color:var(--mut);line-height:1.9;font-size:15px}
+</style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="mesh"></div><div class="scan"></div></div>
@@ -70,9 +76,18 @@
 <div class="callout key"><b class="t">بعد الإصلاح</b>لو العربية لسه بترجّ، ارجع لعداد الـmisfire: أسطوانة واحدة = كويل/بخاخ، كلهم = وقود أو هوا.</div>
 <div class="pager"><a href="../battery-charging/"><span>الدرس السابق</span><b>البطارية والشحن: الفولت اللي بيقولك كل حاجة</b></a><a class="next" href="../sensors/"><span>الدرس التالي</span><b>الحساسات: عيون الكمبيوتر</b></a></div>
 <div class="credit"><p>الموقع من شغل <b>ENG:Datrix</b> — مواقع وأنظمة لورش الصيانة · <span class="credit-num" dir="ltr">01091870978</span></p><a class="credit-wa" href="https://wa.me/201091870978?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B4%D9%81%D8%AA%20%D9%85%D9%88%D9%82%D8%B9%20ENG%3ADatrix%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D9%88%20%D9%86%D8%B8%D8%A7%D9%85%20%D9%84%D9%88%D8%B1%D8%B4%D8%A9%20%D8%B5%D9%8A%D8%A7%D9%86%D8%A9." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/></svg>كلمنا على واتساب</a></div>
+<h2 id="selftest">اختبر نفسك</h2>
+<p>خمس حالات من نفس الدرس. قرّر الأول، وبعدين افتح الإجابة وقارنها بالأرقام فوق.</p>
+<div class="qa">
+<details><summary>إزاي 12 فولت بيبقوا 25–40 كيلو فولت على البوجيه؟</summary><p>الكويل ملفين: ابتدائي بلفات قليلة وثانوي بآلاف اللفات. بنمرر تيار في الابتدائي مدة dwell، وبعدين نقطع التيار فجأة فينهار المجال المغناطيسي ويتولد جهد عالي في الثانوي — نسبة اللفات هي اللي بتضاعف الفولت.</p></details>
+<details><summary>أزوّد زمن الشحن (dwell) عشان شرارة أقوى؟</summary><p>لأ. الطبيعي 2–4 مللي ثانية. الزيادة بتسخّن الكويل والابتدائي من غير شرارة أقوى، وممكن تحرق الكويل.</p></details>
+<details><summary>التوقيت عندي 35 درجة على السلانسيه. تمام؟</summary><p>لأ. على السلانسيه التقديم 10–15 درجة، وبيزيد لـ30–35 على السرعات العالية والحمل الخفيف، وبيقل لـ5–10 تحت الحمل الثقيل عشان ما يحصلش سحق.</p></details>
+<details><summary>بسمع صوت حديد بيتكسر تحت الحمل. ده شد موتور؟</summary><p>ده سحق (knock)، ومش «شد» — معناها التوقيت متقدم أكتر من اللازم أو بنزين أقل من المطلوب. حساس السحق المفروض يأخّر التوقيت؛ لو الصوت مستمر يبقى الحساس أو التوقيت محتاج فحص.</p></details>
+<details><summary>رعشة على السلانسيه وكود P0301. أبدأ منين؟</summary><p>الكود بيحدد الأسطوانة رقم 1، فابدأ من بوجيه وكويل الأسطوانة دي بالتبديل قبل أي حاجة تانية، وبعدها اختبر تحت حمل لأن الكويل الضعيف بيبان تحت الضغط مش على الوقوف.</p></details>
+</div>
 </article>
 <aside class="side">
-<div class="toc"><b>في الدرس</b><a href="#step-up">إزاي شرارة 12 فولت بقت 30 ألف</a><a href="#timing">التوقيت — الرقم اللي بيعمل الفرق</a><a href="#faults">الأعطال</a><a href="#measured">فحص الإشعال بالأرقام</a><a href="#order">ترتيب الفحص</a><a href="#repair">خطوات الإصلاح بالأرقام</a></div>
+<div class="toc"><b>في الدرس</b><a href="#step-up">إزاي شرارة 12 فولت بقت 30 ألف</a><a href="#timing">التوقيت — الرقم اللي بيعمل الفرق</a><a href="#faults">الأعطال</a><a href="#measured">فحص الإشعال بالأرقام</a><a href="#order">ترتيب الفحص</a><a href="#repair">خطوات الإصلاح بالأرقام</a><a href="#selftest">اختبر نفسك</a></div>
 <div class="box2"><b>جرّبها بنفسك</b>المحاكاة التفاعلية بتوريك نفس اللي بتقراه بيتحرك قدامك: <a href="../sim/?part=hood" style="color:var(--acc3)">افتح المحاكاة على القطعة دي <i class="ar" aria-hidden="true"></i></a></div>
 </aside>
 </div></main><footer><div class="wrap foot">
